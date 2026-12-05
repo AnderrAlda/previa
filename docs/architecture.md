@@ -1,0 +1,64 @@
+# Arquitectura de previa
+
+Este documento es el contrato de la base. Las funcionalidades de `vision.md` se
+construyen encima sin cambiar estas decisiones. Si una funcionalidad necesita
+otra forma, cambia primero este documento.
+
+## Stack
+
+| Pieza | Elección | Por qué |
+|---|---|---|
+| App | Expo (React Native) + expo-router, TypeScript estricto | Un solo código para iOS y Android. `expo-camera` permite la foto doble en el momento sin abrir la galería. |
+| Backend | Supabase (Postgres, Auth, Storage, Edge Functions) | La privacidad de lo secreto es una regla sobre filas. Con RLS, Postgres la aplica a cualquier cliente. |
+| Dominio | `packages/core` (zod) | Enums, IDs con marca y la ficha de vibe. Lo usan la app y las pruebas. |
+
+## Estructura
+
+```
+apps/mobile/          app Expo
+packages/core/        dominio compartido: enums, ids, ficha de vibe
+supabase/migrations/  esquema, RLS, filtro, vistas
+supabase/tests/       pgTAP: RLS y filtro
+supabase/seed.sql     ciudades de arranque y sitios de ejemplo
+```
+
+## Modelo de datos
+
+Cada regla de `vision.md` está en el esquema y no en condicionales de la app.
+
+| Regla de la visión | Dónde vive |
+|---|---|
+| Solo puntúas si has estado | `ratings` tiene como clave `checkin_id`. Una nota sin check-in no se puede guardar. |
+| Ficha de vibe completa | Todas las columnas de `ratings` son `not null` y `music` tiene al menos un género. |
+| Foto doble sin galería | `checkins.photo_front` y `photo_back` son `not null`. La app solo hace fotos con la cámara. |
+| Ruta de la noche | `checkins(night_id, position)` es único. La ruta es la lista de check-ins de una noche ordenada por `position`. |
+| Sitios y listas secretos | Columna `visibility` (`public`, `followers`, `chosen`) y la función `can_see(owner, visibility)`, que usan todas las políticas RLS. `chosen` significa que el viewer está en `audience_members` del dueño. |
+| Ubicación solo para amigos, aproximada y con modo fantasma | `presence` guarda una celda de ~1 km, nunca coordenadas. Solo la leen los amigos (seguimiento mutuo) y no se ve con `profiles.ghost_mode`. |
+| Termómetro en directo | Vista `venue_heat`: check-ins de las últimas 3 horas por sitio. |
+| Locales con insignia | Vista `local_badges`: noches por usuario y ciudad por encima de un umbral. |
+| Filtro de contenido | Tabla `blocked_terms` y un trigger `before insert or update` en cada columna de texto libre. Normaliza tildes, mayúsculas y leetspeak. Postgres es la única frontera, así que el filtro no se puede saltar desde ningún cliente. |
+| Búsqueda por vibe | Vista `venue_vibe` (moda y medias de las fichas) filtrada con `VibeQuery` de core. |
+
+Tablas: `cities`, `profiles`, `follows`, `audience_members`, `venues`, `nights`,
+`night_companions`, `checkins`, `ratings`, `lists`, `list_items`, `route_saves`,
+`presence`, `push_tokens`, `blocked_terms`.
+
+Las funcionalidades que se calculan a partir de los datos (insignias con humor,
+resumen anual) se escriben como funciones puras sobre estas tablas cuando se
+construyan. No necesitan tablas propias.
+
+## Fuente única de verdad
+
+- Los enums se declaran en `packages/core/src/enums.ts`. La migración usa las
+  mismas etiquetas. `supabase gen types` genera
+  `packages/core/src/database.types.ts`, y `enums.parity.ts` rompe el typecheck
+  si los dos no coinciden.
+- Los datos externos (filas, respuestas de Supabase) se parsean con zod en la
+  frontera. Dentro de la app se confía en los tipos.
+
+## Estilo
+
+Los tokens están en `apps/mobile/src/theme.ts`: fondo `#000`, texto `#FFF`,
+gris `#8A8A8A` y un único acento `#FF4D2E` (el punto rojo de "grabando"), que
+se usa poco. Una sola familia tipográfica (Space Grotesk), en minúsculas, sin
+sombras, gradientes ni brillos.

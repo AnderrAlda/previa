@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.expo/
+ios/
+android/
+*.log
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+.DS_Store
