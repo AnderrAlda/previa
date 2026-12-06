@@ -335,14 +335,14 @@ isOneToOne: false
                   ]
                 },"venues": {
                   Row: {
-                    "city_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["venue_kind"],"name": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "city_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["venue_kind"],"lat": number | null,"lng": number | null,"name": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "city_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["venue_kind"],"name": string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "city_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["venue_kind"],"lat"?: number | null,"lng"?: number | null,"name": string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "city_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["venue_kind"],"name"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "city_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["venue_kind"],"lat"?: number | null,"lng"?: number | null,"name"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {

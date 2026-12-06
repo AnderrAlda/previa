@@ -40,6 +40,12 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "previa usa tu ubicación para ordenar los sitios por cercanía. nunca la comparte."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "previa usa la cámara para la foto doble del check-in. solo en el momento, nunca de la galería.",

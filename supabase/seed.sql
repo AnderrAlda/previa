@@ -4,30 +4,30 @@ insert into public.cities (name) values
   ('Madrid'), ('Barcelona'), ('Valencia'), ('Bilbao')
 on conflict (name) do nothing;
 
-insert into public.venues (city_id, name, kind)
-select c.id, v.name, v.kind::public.venue_kind
+insert into public.venues (city_id, name, kind, lat, lng)
+select c.id, v.name, v.kind::public.venue_kind, v.lat, v.lng
 from (values
-  ('Madrid', 'La Polilla Insomne', 'bar'),
-  ('Madrid', 'Vermut y Vinilo', 'cocktail_bar'),
-  ('Madrid', 'Sótano Nueve', 'club'),
-  ('Madrid', 'Nave Lumbre', 'rave'),
-  ('Madrid', 'Sala Quinqué', 'concert'),
-  ('Barcelona', 'El Gat Desvetllat', 'bar'),
-  ('Barcelona', 'Coctelería Marea Baixa', 'cocktail_bar'),
-  ('Barcelona', 'Fàbrica de Fum', 'club'),
-  ('Barcelona', 'Terrat Elèctric', 'party'),
-  ('Barcelona', 'Sala Rellotge', 'concert'),
-  ('Valencia', 'La Barraca Blava', 'bar'),
-  ('Valencia', 'Horchata y Hielo', 'cocktail_bar'),
-  ('Valencia', 'Club Albufera Nocturna', 'club'),
-  ('Valencia', 'Nau Taronja', 'rave'),
-  ('Valencia', 'Festa del Carrer Fosc', 'event'),
-  ('Bilbao', 'Txoko Desvelado', 'bar'),
-  ('Bilbao', 'Ría de Gin', 'cocktail_bar'),
-  ('Bilbao', 'Herrería Club', 'club'),
-  ('Bilbao', 'Pabellón Óxido', 'concert'),
-  ('Bilbao', 'Lonja Ruido', 'party')
-) as v(city, name, kind)
+  ('Madrid', 'La Polilla Insomne', 'bar', 40.4203, -3.7052),
+  ('Madrid', 'Vermut y Vinilo', 'cocktail_bar', 40.4155, -3.7074),
+  ('Madrid', 'Sótano Nueve', 'club', 40.4228, -3.6991),
+  ('Madrid', 'Nave Lumbre', 'rave', 40.4121, -3.7015),
+  ('Madrid', 'Sala Quinqué', 'concert', 40.4189, -3.7118),
+  ('Barcelona', 'El Gat Desvetllat', 'bar', 41.3874, 2.1686),
+  ('Barcelona', 'Coctelería Marea Baixa', 'cocktail_bar', 41.3921, 2.1754),
+  ('Barcelona', 'Fàbrica de Fum', 'club', 41.3849, 2.1772),
+  ('Barcelona', 'Terrat Elèctric', 'party', 41.3955, 2.1631),
+  ('Barcelona', 'Sala Rellotge', 'concert', 41.3902, 2.1698),
+  ('Valencia', 'La Barraca Blava', 'bar', 39.4699, -0.3763),
+  ('Valencia', 'Horchata y Hielo', 'cocktail_bar', 39.4737, -0.3791),
+  ('Valencia', 'Club Albufera Nocturna', 'club', 39.4662, -0.3721),
+  ('Valencia', 'Nau Taronja', 'rave', 39.4721, -0.3842),
+  ('Valencia', 'Festa del Carrer Fosc', 'event', 39.4688, -0.3809),
+  ('Bilbao', 'Txoko Desvelado', 'bar', 43.263, -2.935),
+  ('Bilbao', 'Ría de Gin', 'cocktail_bar', 43.2604, -2.9312),
+  ('Bilbao', 'Herrería Club', 'club', 43.2578, -2.9246),
+  ('Bilbao', 'Pabellón Óxido', 'concert', 43.2651, -2.9289),
+  ('Bilbao', 'Lonja Ruido', 'party', 43.2617, -2.9401)
+) as v(city, name, kind, lat, lng)
 join public.cities c on c.name = v.city;
 
 -- Verification user (.claude/skills/verify). A returning user with a profile,

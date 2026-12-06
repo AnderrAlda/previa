@@ -1,11 +1,11 @@
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DateStamp } from '../check-in/DateStamp';
-import { color, radius, space } from '../theme';
-import { Button, Screen, Text } from '../ui';
+import { DateStamp } from '../../check-in/DateStamp';
+import { color, radius, space } from '../../theme';
+import { Button, Screen, Text } from '../../ui';
 
 type Shot = Pick<CameraCapturedPicture, 'uri' | 'width' | 'height'>;
 
@@ -20,8 +20,15 @@ type Capture =
   | { phase: 'done'; front: Shot; back: Shot; at: Date }
   | { phase: 'failed' };
 
-export default function CheckInScreen() {
+// The whole modal closes, not just this step: back to the tabs.
+function leave() {
+  router.dismissTo('/');
+}
+
+export default function CameraScreen() {
+  const { venueName } = useLocalSearchParams<{ venueName?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
+  const name = venueName ?? '';
 
   if (!permission) return <SafeAreaView style={styles.fill} />;
   if (!permission.granted) {
@@ -29,6 +36,9 @@ export default function CheckInScreen() {
       <Screen edges={['top', 'bottom']}>
         <Close />
         <Text variant="title">la cámara</Text>
+        <Text tone="muted" variant="label">
+          {name}
+        </Text>
         <Text tone="muted">sin cámara no hay check-in. solo fotos del momento, nada de galería.</Text>
         {permission.canAskAgain ? (
           <Button label="dar acceso" onPress={() => void requestPermission()} />
@@ -38,10 +48,10 @@ export default function CheckInScreen() {
       </Screen>
     );
   }
-  return <Camera />;
+  return <Camera venueName={name} />;
 }
 
-function Camera() {
+function Camera({ venueName }: { venueName: string }) {
   const camera = useRef<CameraView>(null);
   const [capture, setCapture] = useState<Capture>({ phase: 'warming' });
 
@@ -70,7 +80,7 @@ function Camera() {
     setCapture(back ? { ...capture, phase: 'done', back } : { phase: 'failed' });
   }
 
-  if (capture.phase === 'done') return <Review capture={capture} onRetake={() => setCapture({ phase: 'warming' })} />;
+  if (capture.phase === 'done') return <Review venueName={venueName} capture={capture} onRetake={() => setCapture({ phase: 'warming' })} />;
 
   if (capture.phase === 'failed') {
     return (
@@ -97,7 +107,12 @@ function Camera() {
         onMountError={() => setCapture({ phase: 'failed' })}
       />
       <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
-        <Close />
+        <View style={styles.top}>
+          <Close />
+          <Text tone="muted" variant="label">
+            {venueName}
+          </Text>
+        </View>
         <View style={styles.footer}>
           <Text tone="muted" variant="label">
             {capture.phase === 'back' ? 'ahora lo que ves' : 'primero tú, luego lo que ves'}
@@ -118,14 +133,19 @@ function Camera() {
 }
 
 function Review({
+  venueName,
   capture,
   onRetake,
 }: {
+  venueName: string;
   capture: Extract<Capture, { phase: 'done' }>;
   onRetake: () => void;
 }) {
   return (
     <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
+      <Text tone="muted" variant="label" style={styles.venue}>
+        {venueName}
+      </Text>
       <View style={styles.frames}>
         {[capture.front, capture.back].map((shot) => (
           <View key={shot.uri} style={styles.frame}>
@@ -139,7 +159,7 @@ function Review({
           <Button variant="ghost" label="repetir" onPress={onRetake} />
         </View>
         <View style={styles.action}>
-          <Button label="vale" onPress={() => router.back()} />
+          <Button label="vale" onPress={leave} />
         </View>
       </View>
     </SafeAreaView>
@@ -148,7 +168,7 @@ function Review({
 
 function Close() {
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close} hitSlop={space.md}>
+    <Pressable accessibilityRole="button" onPress={leave} style={styles.close} hitSlop={space.md}>
       <Text tone="muted">cerrar</Text>
     </Pressable>
   );
@@ -157,6 +177,8 @@ function Close() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
   overlay: { flex: 1, justifyContent: 'space-between', padding: space.lg },
+  top: { gap: space.xs },
+  venue: { paddingHorizontal: space.lg, paddingTop: space.md },
   close: { alignSelf: 'flex-start' },
   footer: { alignItems: 'center', gap: space.md },
   shutter: {
