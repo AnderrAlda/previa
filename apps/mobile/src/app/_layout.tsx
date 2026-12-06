@@ -42,6 +42,10 @@ export default function RootLayout() {
       >
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="check-in"
+            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="sign-in" />

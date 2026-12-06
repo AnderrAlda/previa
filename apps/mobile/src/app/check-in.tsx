@@ -1,0 +1,177 @@
+import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { DateStamp } from '../check-in/DateStamp';
+import { color, radius, space } from '../theme';
+import { Button, Screen, Text } from '../ui';
+
+type Shot = Pick<CameraCapturedPicture, 'uri' | 'width' | 'height'>;
+
+// The double photo is taken in one go: front first, then the camera flips
+// and the back shot fires as soon as the back lens is ready. There is no
+// gallery path anywhere; a shot only exists if this camera took it.
+type Capture =
+  | { phase: 'warming' }
+  | { phase: 'aiming' }
+  | { phase: 'front' }
+  | { phase: 'back'; front: Shot; at: Date }
+  | { phase: 'done'; front: Shot; back: Shot; at: Date }
+  | { phase: 'failed' };
+
+export default function CheckInScreen() {
+  const [permission, requestPermission] = useCameraPermissions();
+
+  if (!permission) return <SafeAreaView style={styles.fill} />;
+  if (!permission.granted) {
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <Close />
+        <Text variant="title">la cámara</Text>
+        <Text tone="muted">sin cámara no hay check-in. solo fotos del momento, nada de galería.</Text>
+        {permission.canAskAgain ? (
+          <Button label="dar acceso" onPress={() => void requestPermission()} />
+        ) : (
+          <Button label="abrir ajustes" onPress={() => void Linking.openSettings()} />
+        )}
+      </Screen>
+    );
+  }
+  return <Camera />;
+}
+
+function Camera() {
+  const camera = useRef<CameraView>(null);
+  const [capture, setCapture] = useState<Capture>({ phase: 'warming' });
+
+  async function take(): Promise<Shot | null> {
+    const cam = camera.current;
+    if (!cam) return null;
+    try {
+      const { uri, width, height } = await cam.takePictureAsync({ quality: 0.8 });
+      return { uri, width, height };
+    } catch {
+      return null;
+    }
+  }
+
+  async function shootFront() {
+    setCapture({ phase: 'front' });
+    const at = new Date();
+    const front = await take();
+    setCapture(front ? { phase: 'back', front, at } : { phase: 'failed' });
+  }
+
+  async function onReady() {
+    if (capture.phase === 'warming') setCapture({ phase: 'aiming' });
+    if (capture.phase !== 'back') return;
+    const back = await take();
+    setCapture(back ? { ...capture, phase: 'done', back } : { phase: 'failed' });
+  }
+
+  if (capture.phase === 'done') return <Review capture={capture} onRetake={() => setCapture({ phase: 'warming' })} />;
+
+  if (capture.phase === 'failed') {
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <Close />
+        <Text variant="title">sin foto</Text>
+        <Text tone="muted">la cámara no ha respondido. en el simulador no hay lente.</Text>
+        <Button label="otra vez" onPress={() => setCapture({ phase: 'warming' })} />
+      </Screen>
+    );
+  }
+
+  const facing = capture.phase === 'back' ? 'back' : 'front';
+  return (
+    <View style={styles.fill}>
+      {/* Keyed by lens so each flip remounts and fires onCameraReady again. */}
+      <CameraView
+        key={facing}
+        ref={camera}
+        style={StyleSheet.absoluteFill}
+        facing={facing}
+        animateShutter={false}
+        onCameraReady={() => void onReady()}
+        onMountError={() => setCapture({ phase: 'failed' })}
+      />
+      <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
+        <Close />
+        <View style={styles.footer}>
+          <Text tone="muted" variant="label">
+            {capture.phase === 'back' ? 'ahora lo que ves' : 'primero tú, luego lo que ves'}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="disparar"
+            disabled={capture.phase !== 'aiming'}
+            onPress={() => void shootFront()}
+            style={({ pressed }) => [styles.shutter, (pressed || capture.phase !== 'aiming') && styles.dim]}
+          >
+            <View style={styles.shutterDot} />
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+function Review({
+  capture,
+  onRetake,
+}: {
+  capture: Extract<Capture, { phase: 'done' }>;
+  onRetake: () => void;
+}) {
+  return (
+    <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
+      <View style={styles.frames}>
+        {[capture.front, capture.back].map((shot) => (
+          <View key={shot.uri} style={styles.frame}>
+            <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <DateStamp at={capture.at} />
+          </View>
+        ))}
+      </View>
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Button variant="ghost" label="repetir" onPress={onRetake} />
+        </View>
+        <View style={styles.action}>
+          <Button label="vale" onPress={() => router.back()} />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function Close() {
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close} hitSlop={space.md}>
+      <Text tone="muted">cerrar</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: color.bg },
+  overlay: { flex: 1, justifyContent: 'space-between', padding: space.lg },
+  close: { alignSelf: 'flex-start' },
+  footer: { alignItems: 'center', gap: space.md },
+  shutter: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.full,
+    borderWidth: 3,
+    borderColor: color.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shutterDot: { width: 24, height: 24, borderRadius: radius.full, backgroundColor: color.accent },
+  dim: { opacity: 0.4 },
+  frames: { flex: 1, gap: space.xs },
+  frame: { flex: 1, backgroundColor: color.line, overflow: 'hidden' },
+  actions: { flexDirection: 'row', gap: space.md, padding: space.lg },
+  action: { flex: 1 },
+});
