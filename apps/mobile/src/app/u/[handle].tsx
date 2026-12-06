@@ -59,7 +59,7 @@ function UserProfile({ page }: { page: UserPage }) {
       <Text tone="muted">@{profile.username}</Text>
       <Text tone="muted">{profile.city.name.toLowerCase()}</Text>
       <Text>
-        {followers} seguidores · {following} siguiendo
+        {followers} {followers === 1 ? 'seguidor' : 'seguidores'} · {following} siguiendo
       </Text>
       {isSelf ? (
         <Text tone="muted">eres tú</Text>

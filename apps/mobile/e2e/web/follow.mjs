@@ -17,7 +17,7 @@ const openProfile = (handle) =>
     window.history.pushState({}, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, `/u/${handle}`);
-const hidden =(text) => page.getByText(text, { exact: true }).waitFor({ state: 'hidden' });
+const hidden = (text) => page.getByText(text, { exact: true }).waitFor({ state: 'hidden' });
 try {
   await signIn(page, APP_URL);
   await openProfile('noctambula');
@@ -34,7 +34,7 @@ try {
   await page.getByText('Rincón del Murciélago', { exact: true }).waitFor();
   await page.getByText('Después de las tres', { exact: true }).waitFor();
   await page.getByText('solo seguidores', { exact: true }).first().waitFor();
-  await page.getByText('1 seguidores · 0 siguiendo', { exact: true }).waitFor();
+  await page.getByText('1 seguidor · 0 siguiendo', { exact: true }).waitFor();
   await hidden('Trastero Sin Nombre');
   await shot('2-siguiendo');
 

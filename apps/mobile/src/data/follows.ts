@@ -9,7 +9,7 @@ import {
   Username,
   Venue,
   VENUE_SELECT,
-  type UserId,
+  UserId,
 } from '@previa/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ export type UserPage = {
 
 function useMyId(): UserId | null {
   const auth = useAuth();
-  return 'session' in auth ? (auth.session.user.id as UserId) : null;
+  return 'session' in auth ? UserId.parse(auth.session.user.id) : null;
 }
 
 const count = (res: { count: number | null; error: Parameters<typeof toDataError>[0] | null }) =>
@@ -68,7 +68,7 @@ export function useUserPage(handle: string) {
   const me = useMyId();
   return useQuery({
     queryKey: ['user', handle],
-    queryFn: () => fetchUserPage(handle, me as UserId),
+    queryFn: () => (me === null ? null : fetchUserPage(handle, me)),
     enabled: me !== null,
   });
 }
