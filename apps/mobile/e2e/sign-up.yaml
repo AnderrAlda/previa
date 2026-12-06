@@ -1,0 +1,67 @@
+# A brand-new email signs up: code, onboarding, then the noche tab. On the way
+# the taken username of the seeded user and a filtered name are rejected.
+appId: ${APP_ID}
+---
+- runScript: scripts/new-user.js
+- runFlow:
+    file: enter-code.yaml
+    env:
+      EMAIL: ${output.email}
+- extendedWaitUntil:
+    visible: "una cosa más"
+    timeout: 20000
+- tapOn:
+    id: username
+- inputText: prueba
+- tapOn:
+    id: display-name
+- inputText: Nueva
+- hideKeyboard
+- tapOn: "bilbao"
+- takeScreenshot: 1-onboarding
+- tapOn: "listo"
+- extendedWaitUntil:
+    visible: "ese usuario ya lo tiene alguien.*"
+    timeout: 10000
+- takeScreenshot: 2-username-taken
+- tapOn:
+    id: username
+- eraseText: 30
+- inputText: ${output.username}
+- tapOn:
+    id: display-name
+- eraseText: 50
+- inputText: reina de los kanis
+- hideKeyboard
+- tapOn: "listo"
+- extendedWaitUntil:
+    visible: "ese nombre no pasa el filtro.*"
+    timeout: 10000
+- takeScreenshot: 3-name-blocked
+- tapOn:
+    id: display-name
+- eraseText: 50
+- inputText: Nueva
+- hideKeyboard
+- tapOn: "listo"
+- extendedWaitUntil:
+    visible:
+      id: tab-index
+    timeout: 20000
+- assertVisible: ".*nadie ha salido.*"
+- takeScreenshot: 4-noche
+- tapOn:
+    id: tab-tu
+- tapOn: "cerrar sesión"
+- extendedWaitUntil:
+    visible: "mándame el código"
+    timeout: 10000
+# Back with the same email: the profile exists, so no onboarding this time.
+- runFlow:
+    file: enter-code.yaml
+    env:
+      EMAIL: ${output.email}
+- extendedWaitUntil:
+    visible:
+      id: tab-index
+    timeout: 20000

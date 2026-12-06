@@ -1,21 +1,70 @@
 import type { Session } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 
+// signedOut -> (code verified) -> needsProfile -> (onboarding) -> ready.
+// A returning user goes straight from signedOut to ready.
 export type AuthState =
   | { status: 'loading' }
   | { status: 'signedOut' }
-  | { status: 'signedIn'; session: Session };
+  | { status: 'needsProfile'; session: Session }
+  | { status: 'ready'; session: Session }
+  // Signed in, but the profile lookup failed, so we cannot tell which of the two.
+  | { status: 'unreachable'; session: Session };
 
-// onAuthStateChange emits INITIAL_SESSION on subscribe, so it alone resolves
-// 'loading' from the persisted session; no separate getSession call.
+let state: AuthState = { status: 'loading' };
+const listeners = new Set<() => void>();
+
+function set(next: AuthState) {
+  state = next;
+  for (const listener of listeners) listener();
+}
+
+// Only the newest lookup may write: a sign-out or another sign-in can land
+// while an older one is still in flight.
+let lookup = 0;
+
+async function resolve(session: Session) {
+  const mine = ++lookup;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('id', session.user.id)
+    .maybeSingle();
+  if (mine !== lookup) return;
+  if (error) set({ status: 'unreachable', session });
+  else set({ status: data ? 'ready' : 'needsProfile', session });
+}
+
+// Emits INITIAL_SESSION on subscribe, so the persisted session resolves 'loading'.
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (!session) {
+    lookup++;
+    set({ status: 'signedOut' });
+    return;
+  }
+  // A token refresh for the same user changes nothing the gate decides on.
+  if (
+    (state.status === 'needsProfile' || state.status === 'ready') &&
+    state.session.user.id === session.user.id
+  ) {
+    set({ ...state, session });
+    return;
+  }
+  // supabase-js holds its auth lock during this callback; querying inside it deadlocks.
+  setTimeout(() => void resolve(session), 0);
+});
+
+// After onboarding writes the profile, and to retry an unreachable lookup.
+export function recheckProfile() {
+  if ('session' in state) void resolve(state.session);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function useAuth(): AuthState {
-  const [state, setState] = useState<AuthState>({ status: 'loading' });
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setState(session ? { status: 'signedIn', session } : { status: 'signedOut' });
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return state;
+  return useSyncExternalStore(subscribe, () => state);
 }

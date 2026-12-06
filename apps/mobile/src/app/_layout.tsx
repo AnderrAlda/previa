@@ -20,14 +20,13 @@ export default function RootLayout() {
   });
   const auth = useAuth();
   if (fontError) throw fontError;
-  const ready = fontsLoaded && auth.status !== 'loading';
+  const booted = fontsLoaded && auth.status !== 'loading';
 
   useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
+    if (booted) SplashScreen.hide();
+  }, [booted]);
 
-  if (!ready) return null;
-  const signedIn = auth.status === 'signedIn';
+  if (!booted) return null;
 
   return (
     <>
@@ -40,14 +39,20 @@ export default function RootLayout() {
           animationDuration: 150,
         }}
       >
-        <Stack.Protected guard={signedIn}>
+        <Stack.Protected guard={auth.status === 'ready'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="check-in"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={auth.status === 'needsProfile'}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={auth.status === 'unreachable'}>
+          <Stack.Screen name="unreachable" />
+        </Stack.Protected>
+        <Stack.Protected guard={auth.status === 'signedOut'}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>

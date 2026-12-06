@@ -4,8 +4,9 @@ create extension if not exists pgtap with schema extensions;
 select plan(12);
 
 insert into auth.users (id, email) values ('a0000000-0000-0000-0000-000000000001', 'alice@test.local');
-insert into public.profiles (id, username, display_name)
-values ('a0000000-0000-0000-0000-000000000001', 'alice', 'Alice');
+insert into public.profiles (id, username, display_name, home_city_id)
+values ('a0000000-0000-0000-0000-000000000001', 'alice', 'Alice',
+  (select id from public.cities where name = 'Bilbao'));
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "a0000000-0000-0000-0000-000000000001"}';

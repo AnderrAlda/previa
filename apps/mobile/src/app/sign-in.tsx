@@ -12,7 +12,7 @@ const Code = z.string().regex(/^\d{6,10}$/);
 type Step = { kind: 'email' } | { kind: 'code'; email: string };
 
 // On a verified code supabase emits SIGNED_IN; the root layout's guard then
-// swaps this screen for the tabs. Nothing here navigates.
+// swaps this screen for onboarding or the tabs. Nothing here navigates.
 export default function SignInScreen() {
   const [step, setStep] = useState<Step>({ kind: 'email' });
   const [value, setValue] = useState('');

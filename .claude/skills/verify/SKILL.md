@@ -37,13 +37,15 @@ The first bundle takes about 20 s after a `--clear`. Flows wait up to 180 s for 
 
 ## Doctor
 
-`$S doctor` first prints this worktree's slot, project id, database container and app port. It exits 0 only when all of these hold: auth answers at the URL in `.env`; the seed is loaded (4 cities and `prueba@previa.test`); mailpit answers; `.env` matches the running stack's URL and key; Metro answers and belongs to this skill; Expo Go is on the booted simulator; Maestro runs. It also prints the Android device, or `none`. Run it first whenever anything looks off.
+`$S doctor` first prints this worktree's slot, project id, database container and app port. It exits 0 only when all of these hold: auth answers at the URL in `.env`; the seed is loaded (4 cities and the `prueba` profile of `prueba@previa.test`); mailpit answers; `.env` matches the running stack's URL and key; Metro answers and belongs to this skill; Expo Go is on the booted simulator; Maestro runs. It also prints the Android device, or `none`. Run it first whenever anything looks off.
 
 ## Drive
 
 The driver is Maestro 2.13 (`~/.maestro/maestro/bin/maestro`). It needs Java 17, and the script sets `JAVA_HOME=/opt/homebrew/opt/openjdk@17` when unset. Flows live in `apps/mobile/e2e/`:
 
-- `sign-in.yaml` clears Expo Go, opens `${APP_URL}`, dismisses Expo Go's developer-menu intro, enters `prueba@previa.test`, and taps `mándame el código`. It reads the code from mailpit with `scripts/otp.js`, enters it, and waits for `id: tab-index`. Start every flow with `- runFlow: sign-in.yaml`.
+- `enter-code.yaml` is a subflow. It clears Expo Go, opens `${APP_URL}`, dismisses Expo Go's developer-menu intro, enters `EMAIL`, and taps `mándame el código`. It reads the code from mailpit with `scripts/otp.js`, enters it, and taps `entrar`.
+- `sign-in.yaml` runs `enter-code.yaml` for `prueba@previa.test`, who has a profile, and waits for `id: tab-index`. Start every flow with `- runFlow: sign-in.yaml`.
+- `sign-up.yaml` signs up a fresh email through onboarding, with a taken username and a filtered name on the way, then signs out and back in.
 - `tabs.yaml` signs in, then for each tab taps `id: tab-<route>`, asserts the screen's copy, and screenshots it.
 - `check-in.yaml` signs in, opens the camera, takes the double photo, and screenshots the viewfinder and the review.
 
