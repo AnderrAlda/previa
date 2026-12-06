@@ -29,3 +29,25 @@ from (values
   ('Bilbao', 'Lonja Ruido', 'party')
 ) as v(city, name, kind)
 join public.cities c on c.name = v.city;
+
+-- Verification user (.claude/skills/verify). Exists in auth only; no profile,
+-- so it signs in like any returning email. The code arrives in local mailpit.
+-- GoTrue scans the token columns as strings, so they must be '' and not null.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-00000000000f',
+  'authenticated', 'authenticated', 'prueba@previa.test', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', '', '', '', '', ''
+);
+
+insert into auth.identities (user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+values (
+  'f0000000-0000-0000-0000-00000000000f', 'f0000000-0000-0000-0000-00000000000f', 'email',
+  '{"sub": "f0000000-0000-0000-0000-00000000000f", "email": "prueba@previa.test", "email_verified": true}',
+  now(), now(), now()
+);
