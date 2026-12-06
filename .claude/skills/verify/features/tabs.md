@@ -22,6 +22,7 @@ Preconditions:
 
 - **All four.** Run `verify.sh flow` (it runs `apps/mobile/e2e/tabs.yaml`). It asserts each tab's empty-state line and writes `1-noche.png`, `2-buscar.png`, `3-listas.png` and `4-tu.png` to the run folder.
 - **One tab.** `- tapOn: { id: tab-listas }`, then `- assertVisible: ".*la tuya aún está vacía.*"`.
+- **On web.** After `up web`, `verify.sh flow` runs `apps/mobile/e2e/web/tabs.mjs`, which writes the same four PNGs.
 
 ## Gotchas
 

@@ -26,6 +26,7 @@ Preconditions:
 - **Read code.** Run `- runScript: { file: scripts/otp.js, env: { EMAIL: prueba@previa.test } }`. Then `${output.otp}` holds the newest code from mailpit (`http://127.0.0.1:54324`).
 - **Verify.** Tap `código`, type `${output.otp}`, and tap `entrar`. `id: tab-index` becomes visible.
 - **Whole path.** `- runFlow: sign-in.yaml` does all three steps.
+- **On web.** `await signIn(page, process.env.APP_URL)` from `apps/mobile/e2e/web/sign-in.mjs` does the whole path in Playwright, reading the code from mailpit.
 - **Sign out.** Tap `id: tab-tu`, then tap `cerrar sesión`. `mándame el código` is visible again.
 
 ## Gotchas

@@ -4,7 +4,7 @@ This directory is the maintained source for verifying what a previa user can do 
 
 ## Baseline preconditions
 
-- Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on 8081, and the iOS simulator with Expo Go.
+- Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on 8081, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on 8081.
 - `verify.sh doctor` exits 0.
 - The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with no profile.
 - Never drive a stack that another session started or is using.
@@ -15,6 +15,7 @@ This directory is the maintained source for verifying what a previa user can do 
 - Use `appId: ${APP_ID}`. Name screenshots without a folder, as in `takeScreenshot: 1-noche`.
 - Prefer `id:` handles (`tab-index`, `tab-buscar`, `tab-listas`, `tab-tu`), then accessibility labels (`check-in`, `disparar`), then visible Spanish copy as a full-match regex.
 - Run flows with `verify.sh flow apps/mobile/e2e/<flow>.yaml [ios|android]`.
+- On web, write the flow as `apps/mobile/e2e/web/<flow>.mjs`, sign in with `signIn` from `sign-in.mjs`, and run it with `verify.sh flow apps/mobile/e2e/web/<flow>.mjs`. Find handles with `page.getByTestId('<id>')` and copy with `page.getByText`.
 
 ## Proof and skip reporting
 

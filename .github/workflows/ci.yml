@@ -22,7 +22,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: npx expo export --platform ios --platform android
+      - run: npx expo export --platform ios --platform android --platform web
         working-directory: apps/mobile
 
   database:
