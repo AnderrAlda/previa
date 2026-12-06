@@ -60,7 +60,7 @@ select is((select count(*)::int from public.venues where id = 'f0000000-0000-000
   'stranger cannot see a followers venue');
 select is((select count(*)::int from public.venues where id = 'f0000000-0000-0000-0000-0000000000cc'), 0,
   'stranger cannot see a chosen venue');
-select is((select count(*)::int from public.venues where visibility = 'public'), 20,
+select is((select count(*)::int from public.venues where visibility = 'public'), 21,
   'stranger sees public seed venues');
 select is((select count(*)::int from public.checkins where night_id = '10000000-0000-0000-0000-000000000001'), 1,
   'stranger sees only the check-in at the public venue of a public night');

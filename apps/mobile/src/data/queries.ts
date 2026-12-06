@@ -1,4 +1,4 @@
-import { City, decode, OWN_PROFILE_SELECT, OwnProfile } from '@previa/core';
+import { City, decode, PROFILE_SELECT, Profile } from '@previa/core';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useAuth } from '../lib/auth';
@@ -18,7 +18,7 @@ export function useOwnProfile() {
   return useQuery({
     queryKey: ['profile', userId],
     queryFn: async () =>
-      decode(OwnProfile, await supabase.from('profiles').select(OWN_PROFILE_SELECT).eq('id', userId).single()),
+      decode(Profile, await supabase.from('profiles').select(PROFILE_SELECT).eq('id', userId).single()),
     enabled: userId !== null,
   });
 }

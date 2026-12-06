@@ -1,6 +1,12 @@
+import * as Linking from 'expo-linking';
+import { Share } from 'react-native';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
 import { Button, Screen, Text } from '../../ui';
+
+function shareProfile(username: string) {
+  Share.share({ message: Linking.createURL(`/u/${username}`) }).catch((e) => console.warn('share failed', e));
+}
 
 export default function TuScreen() {
   const profile = useOwnProfile();
@@ -12,6 +18,11 @@ export default function TuScreen() {
           <Text variant="title">{profile.data.displayName}</Text>
           <Text tone="muted">@{profile.data.username}</Text>
           <Text tone="muted">{profile.data.city.name.toLowerCase()}</Text>
+          <Button
+            variant="ghost"
+            label="compartir tu perfil"
+            onPress={() => shareProfile(profile.data.username)}
+          />
         </>
       ) : profile.isError ? (
         <>

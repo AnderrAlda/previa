@@ -57,3 +57,45 @@ values (
   'f0000000-0000-0000-0000-00000000000f', 'prueba', 'Prueba',
   (select id from public.cities where name = 'Madrid')
 );
+
+-- A second user for the social flows (follow, someone else's profile). `prueba` does not follow
+-- them, so only the public venue and list are visible until the follow happens.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-0000000000b0',
+  'authenticated', 'authenticated', 'noche@previa.test', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', '', '', '', '', ''
+);
+
+insert into auth.identities (user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+values (
+  'f0000000-0000-0000-0000-0000000000b0', 'f0000000-0000-0000-0000-0000000000b0', 'email',
+  '{"sub": "f0000000-0000-0000-0000-0000000000b0", "email": "noche@previa.test", "email_verified": true}',
+  now(), now(), now()
+);
+
+insert into public.profiles (id, username, display_name, home_city_id)
+values (
+  'f0000000-0000-0000-0000-0000000000b0', 'noctambula', 'Noctámbula',
+  (select id from public.cities where name = 'Madrid')
+);
+
+insert into public.venues (city_id, name, kind, visibility, created_by, lat, lng)
+select c.id, v.name, v.kind::public.venue_kind, v.visibility::public.visibility,
+  'f0000000-0000-0000-0000-0000000000b0', v.lat, v.lng
+from (values
+  ('Terraza Luciérnaga', 'bar', 'public', 40.4172, -3.7031),
+  ('Rincón del Murciélago', 'cocktail_bar', 'followers', 40.4196, -3.7089),
+  ('Trastero Sin Nombre', 'party', 'chosen', 40.4143, -3.6998)
+) as v(name, kind, visibility, lat, lng)
+cross join (select id from public.cities where name = 'Madrid') c;
+
+insert into public.lists (user_id, title, visibility)
+values
+  ('f0000000-0000-0000-0000-0000000000b0', 'Para empezar la noche', 'public'),
+  ('f0000000-0000-0000-0000-0000000000b0', 'Después de las tres', 'followers');
