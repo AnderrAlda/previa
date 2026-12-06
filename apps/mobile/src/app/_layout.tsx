@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { queryClient } from '../data/client';
 import { useAuth } from '../lib/auth';
-import { registerForPush } from '../push';
+import { registerForPush, useNotificationTaps } from '../push';
 import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -33,6 +33,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (userId) registerForPush().catch((e) => console.warn('push registration failed', e));
   }, [userId]);
+  useNotificationTaps(booted && auth.status === 'ready');
 
   if (!booted) return null;
 

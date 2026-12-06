@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"cities": {
                   Row: {
-                    "country_code": string,"created_at": string,"id": string,"name": string
+                    "country_code": string,"created_at": string,"id": string,"name": string,"time_zone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "country_code"?: string,"created_at"?: string,"id"?: string,"name": string
+                    "country_code"?: string,"created_at"?: string,"id"?: string,"name": string,"time_zone"?: string
                   }
                   Update: {
-                    "country_code"?: string,"created_at"?: string,"id"?: string,"name"?: string
+                    "country_code"?: string,"created_at"?: string,"id"?: string,"name"?: string,"time_zone"?: string
                   }
                   Relationships: [
                     
@@ -198,6 +198,26 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"night_prompts": {
+                  Row: {
+                    "city_id": string,"fires_at": string,"sent_at": string | null,"week_of": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"fires_at": string,"sent_at"?: string | null,"week_of": string
+                  }
+                  Update: {
+                    "city_id"?: string,"fires_at"?: string,"sent_at"?: string | null,"week_of"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "night_prompts_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
       referencedColumns: ["id"]
     }
                   ]
@@ -419,8 +439,22 @@ isOneToOne: false
 "can_see":
 { Args: { "owner": string,"vis": Database["public"]['Enums']["visibility"] }; Returns: boolean
                            },
+"claim_night_prompts":
+{ Args: { "p_now"?: string }; Returns: {
+              "city_id": string,"user_ids": (string)[]
+            }[]
+                           },
 "find_blocked_term":
 { Args: { "input": string }; Returns: string
+                           },
+"invoke_night_prompt":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"is_time_zone":
+{ Args: { "p_time_zone": string }; Returns: boolean
+                           },
+"night_prompt_fires_at":
+{ Args: { "p_city": string,"p_time_zone": string,"p_week_of": string }; Returns: string
                            },
 "normalize_text":
 { Args: { "input": string }; Returns: string
