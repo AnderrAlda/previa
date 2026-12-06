@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Venue, distanceMeters, parseNewVenue, rankVenues, venueInsertProblem, type LatLng } from './venues';
+import { Venue, distanceMeters, offersCreate, parseNewVenue, rankVenues, venueInsertProblem, type LatLng } from './venues';
 
 const madrid = '6f1c1d2e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
 const here: LatLng = { lat: 40.4168, lng: -3.7038 };
@@ -117,5 +117,18 @@ describe('venueInsertProblem', () => {
     ['a lost connection', { code: '', message: 'Failed to fetch', details: null }],
   ])('maps %s to unknown', (_, error) => {
     expect(venueInsertProblem(error)).toEqual({ kind: 'unknown' });
+  });
+});
+
+describe('offersCreate', () => {
+  const ranked = rankVenues([sotano, near], { here, query: '' });
+
+  it('offers a new name and hides the offer for one already listed, ignoring case and accents', () => {
+    expect(offersCreate(ranked, 'Sótano')).toBe(true);
+    expect(offersCreate(ranked, '  sotano NUEVE ')).toBe(false);
+  });
+
+  it('offers nothing for an empty search', () => {
+    expect(offersCreate(ranked, '   ')).toBe(false);
   });
 });

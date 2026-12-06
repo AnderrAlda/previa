@@ -61,6 +61,12 @@ export function rankVenues(
     });
 }
 
+// Whether the search should offer to create a venue: only when no listed venue already has that name.
+export function offersCreate(ranked: readonly RankedVenue[], query: string): boolean {
+  const name = normalize(query);
+  return name !== '' && !ranked.some(({ venue }) => normalize(venue.name) === name);
+}
+
 const Coordinates = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 
 export const NewVenue = z.object({

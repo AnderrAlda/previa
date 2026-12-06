@@ -22,6 +22,8 @@ const openCheckIn = async () => {
   await page.getByLabel('check-in').click();
   await page.getByTestId('venue-search').waitFor();
 };
+// On web the stack keeps the venue list mounted under the camera, so two `cerrar` exist.
+const close = () => page.getByRole('button', { name: 'cerrar', exact: true }).filter({ visible: true }).click();
 try {
   await signIn(page, APP_URL);
   await openCheckIn();
@@ -50,17 +52,18 @@ try {
   await page.getByText('la cámara', { exact: true }).waitFor();
   await shot('4-camara-del-sitio');
 
-  await page.getByText('cerrar', { exact: true }).click();
+  await close();
   await page.getByTestId('tab-index').waitFor();
   await openCheckIn();
   await page.getByTestId('venue-search').fill(secretName);
   const row = page.getByText(secretName, { exact: true });
   await row.waitFor();
   await page.getByLabel('secreto').first().waitFor();
+  await page.getByTestId('venue-create').waitFor({ state: 'hidden' });
   await shot('5-con-candado');
 
   await page.getByTestId('venue-search').fill('');
-  await page.getByText('cerrar', { exact: true }).click();
+  await close();
   await page.getByTestId('tab-tu').click();
   await page.getByText('cerrar sesión', { exact: true }).click();
   await page.getByText('mándame el código', { exact: true }).waitFor();

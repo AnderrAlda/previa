@@ -1,4 +1,4 @@
-import { rankVenues, type RankedVenue } from '@previa/core';
+import { offersCreate, rankVenues, type RankedVenue } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -62,7 +62,7 @@ export default function WhereScreen() {
           renderItem={({ item }) => <VenueRow item={item} />}
           ListEmptyComponent={<Text tone="muted">{name ? 'ese sitio no está.' : 'aún no hay sitios en tu ciudad.'}</Text>}
           ListFooterComponent={
-            name ? (
+            offersCreate(ranked, name) ? (
               <Pressable
                 accessibilityRole="button"
                 testID="venue-create"
