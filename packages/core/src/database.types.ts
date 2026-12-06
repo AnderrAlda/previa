@@ -1,0 +1,547 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "audience_members": {
+                  Row: {
+                    "created_at": string,"member_id": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"member_id": string,"owner_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"member_id"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audience_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audience_members_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"blocked_terms": {
+                  Row: {
+                    "created_at": string,"term": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"term": string
+                  }
+                  Update: {
+                    "created_at"?: string,"term"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"checkins": {
+                  Row: {
+                    "created_at": string,"id": string,"night_id": string,"photo_back": string,"photo_front": string,"position": number,"user_id": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"night_id": string,"photo_back": string,"photo_front": string,"position": number,"user_id"?: string,"venue_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"night_id"?: string,"photo_back"?: string,"photo_front"?: string,"position"?: number,"user_id"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkins_night_id_user_id_fkey"
+      columns: ["night_id","user_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "checkins_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cities": {
+                  Row: {
+                    "country_code": string,"created_at": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_code"?: string,"created_at"?: string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "country_code"?: string,"created_at"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"follows": {
+                  Row: {
+                    "created_at": string,"followee_id": string,"follower_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"followee_id": string,"follower_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"followee_id"?: string,"follower_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "follows_followee_id_fkey"
+      columns: ["followee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"list_items": {
+                  Row: {
+                    "created_at": string,"list_id": string,"note": string,"position": number,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"list_id": string,"note"?: string,"position": number,"venue_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"list_id"?: string,"note"?: string,"position"?: number,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "list_items_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "lists"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lists": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"title": string,"user_id": string,"visibility": Database["public"]['Enums']["visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"title": string,"user_id"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"title"?: string,"user_id"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"night_companions": {
+                  Row: {
+                    "night_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "night_id": string,"user_id": string
+                  }
+                  Update: {
+                    "night_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "night_companions_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "night_companions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"nights": {
+                  Row: {
+                    "city_id": string,"created_at": string,"id": string,"night_of": string,"review": string,"user_id": string,"visibility": Database["public"]['Enums']["visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"created_at"?: string,"id"?: string,"night_of"?: string,"review"?: string,"user_id"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Update: {
+                    "city_id"?: string,"created_at"?: string,"id"?: string,"night_of"?: string,"review"?: string,"user_id"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nights_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nights_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"presence": {
+                  Row: {
+                    "cell": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cell": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "cell"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "presence_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string,"ghost_mode": boolean,"id": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"ghost_mode"?: boolean,"id": string,"username": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"ghost_mode"?: boolean,"id"?: string,"username"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "created_at": string,"platform": string,"token": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"platform": string,"token": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"platform"?: string,"token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_tokens_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ratings": {
+                  Row: {
+                    "ambience": Database["public"]['Enums']["ambience"],"beer_cents": number,"checkin_id": string,"created_at": string,"crowd_age": Database["public"]['Enums']["crowd_age"],"door_ease": Database["public"]['Enums']["door_ease"],"dress_code": Database["public"]['Enums']["dress_code"],"drink_cents": number,"empties_at_hour": number,"entry_cents": number,"fills_at_hour": number,"music": (Database["public"]['Enums']["music_genre"])[],"review": string,"score": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ambience": Database["public"]['Enums']["ambience"],"beer_cents": number,"checkin_id": string,"created_at"?: string,"crowd_age": Database["public"]['Enums']["crowd_age"],"door_ease": Database["public"]['Enums']["door_ease"],"dress_code": Database["public"]['Enums']["dress_code"],"drink_cents": number,"empties_at_hour": number,"entry_cents": number,"fills_at_hour": number,"music": (Database["public"]['Enums']["music_genre"])[],"review"?: string,"score": number
+                  }
+                  Update: {
+                    "ambience"?: Database["public"]['Enums']["ambience"],"beer_cents"?: number,"checkin_id"?: string,"created_at"?: string,"crowd_age"?: Database["public"]['Enums']["crowd_age"],"door_ease"?: Database["public"]['Enums']["door_ease"],"dress_code"?: Database["public"]['Enums']["dress_code"],"drink_cents"?: number,"empties_at_hour"?: number,"entry_cents"?: number,"fills_at_hour"?: number,"music"?: (Database["public"]['Enums']["music_genre"])[],"review"?: string,"score"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ratings_checkin_id_fkey"
+      columns: ["checkin_id"]
+isOneToOne: true
+      referencedRelation: "checkins"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"route_saves": {
+                  Row: {
+                    "created_at": string,"night_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"night_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"night_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "route_saves_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "route_saves_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"venues": {
+                  Row: {
+                    "city_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["venue_kind"],"name": string,"visibility": Database["public"]['Enums']["visibility"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["venue_kind"],"name": string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Update: {
+                    "city_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["venue_kind"],"name"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venues_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venues_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "local_badges": {
+                  Row: {
+                    "city_id": string,"nights": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "nights_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nights_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"venue_heat": {
+                  Row: {
+                    "checkins_3h": number | null,"last_checkin_at": string | null,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "checkins_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"venue_vibe": {
+                  Row: {
+                    "ambience": Database["public"]['Enums']["ambience"] | null,"avg_score": number | null,"crowd_age": Database["public"]['Enums']["crowd_age"] | null,"door_ease": Database["public"]['Enums']["door_ease"] | null,"dress_code": Database["public"]['Enums']["dress_code"] | null,"empties_at_hour": number | null,"fills_at_hour": number | null,"free_entry_share": number | null,"genre_counts": Json | null,"genres": (Database["public"]['Enums']["music_genre"])[] | null,"median_beer_cents": number | null,"median_drink_cents": number | null,"median_entry_cents": number | null,"ratings_count": number | null,"top_genre": Database["public"]['Enums']["music_genre"] | null,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "checkins_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "are_friends":
+{ Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"can_see":
+{ Args: { "owner": string,"vis": Database["public"]['Enums']["visibility"] }; Returns: boolean
+                           },
+"find_blocked_term":
+{ Args: { "input": string }; Returns: string
+                           },
+"normalize_text":
+{ Args: { "input": string }; Returns: string
+                           }
+          }
+          Enums: {
+            "ambience": "talk"|"dance"|"lose_yourself","crowd_age": "age_18_21"|"age_22_25"|"age_26_30"|"age_31_35"|"age_36_plus","door_ease": "walk_in"|"queue"|"guest_list","dress_code": "none"|"casual"|"smart","music_genre": "techno"|"house"|"electronic"|"indie"|"rock"|"pop"|"commercial"|"reggaeton"|"latin"|"hiphop"|"jazz"|"funk_soul"|"live"|"other","venue_kind": "bar"|"cocktail_bar"|"club"|"concert"|"rave"|"party"|"event","visibility": "public"|"followers"|"chosen"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "ambience": ["talk", "dance", "lose_yourself"],"crowd_age": ["age_18_21", "age_22_25", "age_26_30", "age_31_35", "age_36_plus"],"door_ease": ["walk_in", "queue", "guest_list"],"dress_code": ["none", "casual", "smart"],"music_genre": ["techno", "house", "electronic", "indie", "rock", "pop", "commercial", "reggaeton", "latin", "hiphop", "jazz", "funk_soul", "live", "other"],"venue_kind": ["bar", "cocktail_bar", "club", "concert", "rave", "party", "event"],"visibility": ["public", "followers", "chosen"]
+          }
+        }
+} as const
