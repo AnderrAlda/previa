@@ -39,6 +39,10 @@ Cada regla de `vision.md` está en el esquema y no en condicionales de la app.
 | Locales con insignia | Vista `local_badges`: noches por usuario y ciudad por encima de un umbral. |
 | Filtro de contenido | Tabla `blocked_terms` y un trigger `before insert or update` en cada columna de texto libre. Normaliza tildes, mayúsculas y leetspeak. Postgres es la única frontera, así que el filtro no se puede saltar desde ningún cliente. |
 | Búsqueda por vibe | Vista `venue_vibe` (moda y medias de las fichas) filtrada con `VibeQuery` de core. |
+| Notificación aleatoria el finde | `night_prompts` guarda una fila por ciudad y semana con su hora (`night_prompt_fires_at`, de 23:00 a 02:00 del viernes o el sábado en `cities.time_zone`). pg_cron llama cada 5 minutos a la Edge Function `night-prompt`, que reclama las filas vencidas con `claim_night_prompts` y envía por `push`. La clave primaria y `sent_at` hacen que no se programe ni se envíe dos veces. Una fila con más de 30 minutos de retraso no se envía. |
+
+En producción, el job `night-prompt` necesita dos secretos en Vault:
+`project_url` y `service_role_key`. Sin ellos no hace nada.
 
 El filtro lanza `SQLSTATE PV001` con el mensaje `content_blocked`. El detalle es
 JSON `{column, term}` y la pista es una frase en español para la app.
@@ -46,7 +50,7 @@ JSON `{column, term}` y la pista es una frase en español para la app.
 
 Tablas: `cities`, `profiles`, `follows`, `audience_members`, `venues`, `nights`,
 `night_companions`, `checkins`, `ratings`, `lists`, `list_items`, `route_saves`,
-`presence`, `push_tokens`, `blocked_terms`.
+`presence`, `push_tokens`, `night_prompts`, `blocked_terms`.
 
 Las funcionalidades que se calculan a partir de los datos (insignias con humor,
 resumen anual) se escriben como funciones puras sobre estas tablas cuando se

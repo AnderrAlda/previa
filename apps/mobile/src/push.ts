@@ -1,6 +1,9 @@
+import { notificationRoute } from '@previa/core';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { supabase } from './lib/supabase';
 
@@ -51,3 +54,20 @@ export async function forgetPushToken(): Promise<void> {
   // supabase-js reports failures in the result; a stale row must not block sign-out.
   await supabase.from('push_tokens').delete().eq('token', token);
 }
+
+// Opens the screen a tapped notification points to, cold start included.
+// `ready` waits for a signed-in user and a mounted navigator; a tap made
+// before then is handled once they are.
+export const useNotificationTaps: (ready: boolean) => void =
+  Platform.OS === 'web'
+    ? () => {}
+    : (ready) => {
+        const response = Notifications.useLastNotificationResponse();
+        useEffect(() => {
+          if (!ready || !response) return;
+          if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+          Notifications.clearLastNotificationResponse();
+          const route = notificationRoute(response.notification.request.content.data);
+          if (route) router.push(route);
+        }, [ready, response]);
+      };

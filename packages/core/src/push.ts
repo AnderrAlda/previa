@@ -2,14 +2,23 @@ import { z } from 'zod';
 import { UserId } from './ids.ts';
 
 export const EXPO_PUSH_BATCH = 100;
+export const PUSH_MAX_USERS = 1000;
 
 export const PushRequest = z.object({
-  user_ids: z.array(UserId).min(1).max(1000),
+  user_ids: z.array(UserId).min(1).max(PUSH_MAX_USERS),
   title: z.string().min(1).max(100),
   body: z.string().min(1).max(240),
   data: z.record(z.string(), z.unknown()).optional(),
 });
 export type PushRequest = z.infer<typeof PushRequest>;
+
+// The push function's success body. On 502 it carries the same counts.
+export const PushResult = z.object({
+  sent: z.number().int(),
+  removed: z.number().int(),
+  failed: z.number().int(),
+});
+export type PushResult = z.infer<typeof PushResult>;
 
 const ExpoTicketSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('ok'), id: z.string() }),
