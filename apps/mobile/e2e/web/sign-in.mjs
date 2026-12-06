@@ -1,6 +1,6 @@
 // Web twin of ../sign-in.yaml: signs the seeded user in through the real
-// email-code screen, reading the code from local mailpit.
-const MAILPIT = 'http://127.0.0.1:54324/api/v1';
+// email-code screen, reading the code from local mailpit at MAIL_URL (set by verify.sh).
+const MAILPIT = `${process.env.MAIL_URL}/api/v1`;
 export const EMAIL = 'prueba@previa.test';
 
 export async function signIn(page, url, email = EMAIL) {
