@@ -7,6 +7,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useAuth } from '../lib/auth';
 import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -17,14 +18,16 @@ export default function RootLayout() {
     SpaceGrotesk_500Medium,
     SpaceGrotesk_700Bold,
   });
+  const auth = useAuth();
   if (fontError) throw fontError;
-  const ready = fontsLoaded;
+  const ready = fontsLoaded && auth.status !== 'loading';
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
   }, [ready]);
 
   if (!ready) return null;
+  const signedIn = auth.status === 'signedIn';
 
   return (
     <>
@@ -37,7 +40,12 @@ export default function RootLayout() {
           animationDuration: 150,
         }}
       >
-        <Stack.Screen name="(tabs)" />
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
       </Stack>
     </>
   );
