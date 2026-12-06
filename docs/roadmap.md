@@ -40,6 +40,13 @@ e imprime el orden por oleadas.
 - Se ve: un flujo de Maestro abre la app, inicia sesión con un usuario del seed y hace una captura de cada pestaña.
 - Verificación: ejecutar la skill dos veces seguidas desde cero y obtener las mismas capturas.
 
+### P28 · chore(verify): un Supabase local aislado por worktree
+- Depende de: P02
+- Toca: `.claude/skills/verify/`, `supabase/config.jsonc`
+- Cambio: cada worktree arranca su propio stack con un `project_id` y un bloque de puertos derivados de la ruta del worktree. Así varios agentes prueban en paralelo sin resetear la base de datos de otro. Metro usa también un puerto propio. CI no cambia.
+- Se ve: dos worktrees ejecutan `verify.sh up` a la vez y cada uno inicia sesión y hace sus capturas.
+- Verificación: en vivo, dos `up` y `flow` simultáneos desde dos worktrees, y `down` en uno no para el otro.
+
 ### P03 · feat(auth): registro e inicio de sesión de punta a punta
 - Depende de: P02
 - Toca: `apps/mobile/src/app/sign-in.tsx`, `supabase/migrations/`
@@ -48,7 +55,7 @@ e imprime el orden por oleadas.
 - Verificación: unit para el parseo del perfil. En vivo, un registro completo con Inbucket local y un handle repetido rechazado.
 
 ### P04 · feat(data): capa de datos tipada
-- Depende de: P03
+- Depende de: P03, P28
 - Toca: `apps/mobile/src/data/`, `packages/core/src/`
 - Cambio: un patrón único de acceso a datos. Las consultas de Supabase pasan por parsers de zod en la frontera y TanStack Query se encarga de la caché y de reintentar. Los errores de RLS y del filtro se traducen a un tipo de error de dominio. Primer uso: lista de ciudades y perfil propio.
 - Se ve: la pestaña `tú` muestra el perfil real.
@@ -154,7 +161,7 @@ e imprime el orden por oleadas.
 ## Fase 5 — En directo
 
 ### P18 · feat(push): notificaciones push
-- Depende de: P03
+- Depende de: P03, P28
 - Toca: `apps/mobile/src/push.ts`, `supabase/functions/push/`, `supabase/migrations/`
 - Cambio: registrar el token de Expo en `push_tokens` y una Edge Function que envía a una lista de usuarios. Los tokens inválidos se borran cuando Expo devuelve error.
 - Se ve: una notificación de prueba llega al dispositivo.
