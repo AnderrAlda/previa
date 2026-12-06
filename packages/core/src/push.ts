@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { UserId } from './ids.ts';
 
 export const EXPO_PUSH_BATCH = 100;
 
 export const PushRequest = z.object({
-  user_ids: z.array(z.uuid()).min(1).max(1000),
+  user_ids: z.array(UserId).min(1).max(1000),
   title: z.string().min(1).max(100),
   body: z.string().min(1).max(240),
   data: z.record(z.string(), z.unknown()).optional(),

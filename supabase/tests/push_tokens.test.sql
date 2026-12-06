@@ -1,4 +1,3 @@
--- Push tokens: a well-formed token only, registered to whoever is signed in on the device.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(8);

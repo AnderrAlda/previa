@@ -11,6 +11,11 @@ describe('PushRequest', () => {
     expect(PushRequest.safeParse({ ...valid, data: { url: '/x' } }).success).toBe(true);
   });
 
+  it('accepts the seed user id, which has no RFC version digit', () => {
+    const seedUser = 'f0000000-0000-0000-0000-00000000000f';
+    expect(PushRequest.safeParse({ ...valid, user_ids: [seedUser] }).success).toBe(true);
+  });
+
   it('rejects empty or oversized fields', () => {
     expect(PushRequest.safeParse({ ...valid, user_ids: [] }).success).toBe(false);
     expect(PushRequest.safeParse({ ...valid, user_ids: Array(1001).fill(uuid) }).success).toBe(false);

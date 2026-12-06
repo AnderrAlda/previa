@@ -1,9 +1,6 @@
--- Push tokens: guard the format at the database and let a device move between accounts.
 alter table public.push_tokens
   add constraint push_tokens_token_format check (token ~ '^Expo(nent)?PushToken\[[^\]]+\]$');
 
--- A device token belongs to whoever is signed in on it now. A plain upsert would
--- fail RLS when the row still belongs to the previous user, hence security definer.
 create function public.register_push_token(p_token text, p_platform text)
 returns void
 language plpgsql

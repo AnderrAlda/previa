@@ -61,7 +61,6 @@ export function recheckProfile() {
   if ('session' in state) void resolve(state.session);
 }
 
-// The token row goes first: once signed out, RLS no longer lets the device delete it.
 export async function signOut() {
   await forgetPushToken();
   await supabase.auth.signOut();

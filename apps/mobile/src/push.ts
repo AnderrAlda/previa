@@ -48,9 +48,6 @@ export async function forgetPushToken(): Promise<void> {
   const token = registeredToken;
   if (!token) return;
   registeredToken = null;
-  try {
-    await supabase.from('push_tokens').delete().eq('token', token);
-  } catch {
-    // Sign-out must not wait on a stale token row.
-  }
+  // supabase-js reports failures in the result; a stale row must not block sign-out.
+  await supabase.from('push_tokens').delete().eq('token', token);
 }
