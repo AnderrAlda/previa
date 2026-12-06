@@ -6,3 +6,4 @@ export * from './data';
 export * from './rows';
 export type { Database } from './database.types';
 export * from './push';
+export * from './venues';
