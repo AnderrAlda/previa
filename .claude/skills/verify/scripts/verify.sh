@@ -144,7 +144,7 @@ up() {
 # RLS hides seed rows from anon, so this asks Postgres directly.
 seed_loaded() {
   docker exec "supabase_db_$PROJECT" psql -U postgres -tAc \
-    "select (select count(*) from public.cities) = 4 and exists (select 1 from auth.users where email = 'prueba@previa.test')" |
+    "select (select count(*) from public.cities) = 4 and exists (select 1 from public.profiles where username = 'prueba')" |
     grep -qx t
 }
 our_server() {
@@ -156,7 +156,7 @@ doctor() {
   check() { if "${@:2}" >/dev/null 2>&1; then log "ok    $1"; else log "FAIL  $1"; bad=1; fi; }
   log "info  target: $(target), slot $SLOT, project $PROJECT (db container supabase_db_$PROJECT), app :$APP_PORT"
   check "apps/mobile/.env points at a live supabase auth" curl -sf -m 3 "$(env_url)/auth/v1/health"
-  check "seed loaded (4 cities, user prueba@previa.test)" seed_loaded
+  check "seed loaded (4 cities, profile prueba)" seed_loaded
   check "mailpit answers on :$SUPABASE_LOCAL_SMTP_PORT" curl -sf -m 3 "$MAIL/api/v1/info"
   check "apps/mobile/.env matches the running stack" test -n "$(env_key)" -a "$(env_key)" = "$(stack_key)" -a "$(env_url)" = "$(api_url)"
   check "app server started by this skill answers on :$APP_PORT" our_server

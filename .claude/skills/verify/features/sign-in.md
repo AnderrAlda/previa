@@ -34,4 +34,4 @@ Preconditions:
 - The seeded user gets the `magic_link` email (measured). A brand-new email may get `confirmation` instead (not tested). Both use `supabase/templates/code.html`, which carries `{{ .Token }}`. Without it the mail has only a link and sign-in cannot finish.
 - `clearState` also wipes Expo Go, so its developer-menu intro and the menu itself open over the app and hide it from Maestro. `sign-in.yaml` dismisses both.
 - `auth.rate_limit.email_sent` is 2 per hour, but local mailpit does not enforce it. Three sign-ins on one stack within an hour all got their codes (measured).
-- The seeded user has no profile row. Once a profile step exists, a flow for it must create the profile or seed one.
+- The seeded user has a profile, so it lands on the tabs. A new email lands on onboarding; see [onboarding.md](./onboarding.md).

@@ -249,17 +249,23 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"ghost_mode": boolean,"id": string,"username": string
+                    "created_at": string,"display_name": string,"ghost_mode": boolean,"home_city_id": string,"id": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"ghost_mode"?: boolean,"id": string,"username": string
+                    "created_at"?: string,"display_name": string,"ghost_mode"?: boolean,"home_city_id": string,"id": string,"username": string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"ghost_mode"?: boolean,"id"?: string,"username"?: string
+                    "created_at"?: string,"display_name"?: string,"ghost_mode"?: boolean,"home_city_id"?: string,"id"?: string,"username"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "profiles_home_city_id_fkey"
+      columns: ["home_city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"push_tokens": {
                   Row: {

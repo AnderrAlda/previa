@@ -37,13 +37,15 @@ The first bundle takes about 20 s after a `--clear`. Flows wait up to 180 s for 
 
 ## Doctor
 
-`$S doctor` first prints this worktree's slot, project id, database container and app port. It exits 0 only when all of these hold: auth answers at the URL in `.env`; the seed is loaded (4 cities and `prueba@previa.test`); mailpit answers; `.env` matches the running stack's URL and key; Metro answers and belongs to this skill; Expo Go is on the booted simulator; Maestro runs. It also prints the Android device, or `none`. Run it first whenever anything looks off.
+`$S doctor` first prints this worktree's slot, project id, database container and app port. It exits 0 only when all of these hold: auth answers at the URL in `.env`; the seed is loaded (4 cities and the `prueba` profile of `prueba@previa.test`); mailpit answers; `.env` matches the running stack's URL and key; Metro answers and belongs to this skill; Expo Go is on the booted simulator; Maestro runs. It also prints the Android device, or `none`. Run it first whenever anything looks off.
 
 ## Drive
 
 The driver is Maestro 2.13 (`~/.maestro/maestro/bin/maestro`). It needs Java 17, and the script sets `JAVA_HOME=/opt/homebrew/opt/openjdk@17` when unset. Flows live in `apps/mobile/e2e/`:
 
-- `sign-in.yaml` clears Expo Go, opens `${APP_URL}`, dismisses Expo Go's developer-menu intro, enters `prueba@previa.test`, and taps `mándame el código`. It reads the code from mailpit with `scripts/otp.js`, enters it, and waits for `id: tab-index`. Start every flow with `- runFlow: sign-in.yaml`.
+- `enter-code.yaml` is a subflow. It clears Expo Go, opens `${APP_URL}`, dismisses Expo Go's developer-menu intro, enters `EMAIL`, and taps `mándame el código`. It reads the code from mailpit with `scripts/otp.js`, enters it, and taps `entrar`.
+- `sign-in.yaml` runs `enter-code.yaml` for `prueba@previa.test`, who has a profile, and waits for `id: tab-index`. Start every flow with `- runFlow: sign-in.yaml`.
+- `sign-up.yaml` signs up a fresh email through onboarding, with a taken username and a filtered name on the way, then signs out and back in.
 - `tabs.yaml` signs in, then for each tab taps `id: tab-<route>`, asserts the screen's copy, and screenshots it.
 - `check-in.yaml` signs in, opens the camera, takes the double photo, and screenshots the viewfinder and the review.
 
@@ -73,7 +75,7 @@ flock /home/ander/fabrica/pesado.lock bash -c "$S up web && $S doctor && $S flow
 
 Run the whole cycle inside the lock and end it with `down`, so nothing heavy outlives the lock. The first `up` pulls about 4 GB of Supabase images, so check `df -h /` first: on 2026-12-06 that pull filled the disk.
 
-Flows are Node scripts in `apps/mobile/e2e/web/` that use Playwright 1.65.2 (a devDependency of `apps/mobile`, Chromium 1255). `sign-in.mjs` exports `signIn(page, url)`, the twin of `sign-in.yaml`. `tabs.mjs` is the twin of `tabs.yaml`. `flow` passes `APP_URL`, `MAIL_URL` and `OUT`, and runs the script from `apps/mobile`. React Native Web turns `testID` into `data-testid`, so `page.getByTestId('tab-buscar')` finds the same handles Maestro uses. The viewport is 390×844 at 2×. On failure, a script writes `failure.png`.
+Flows are Node scripts in `apps/mobile/e2e/web/` that use Playwright 1.65.2 (a devDependency of `apps/mobile`, Chromium 1255). `sign-in.mjs` exports `enterCode(page, url, email)` and `signIn(page, url)`, the twins of `enter-code.yaml` and `sign-in.yaml`. `tabs.mjs` and `sign-up.mjs` are the twins of `tabs.yaml` and `sign-up.yaml`. `flow` passes `APP_URL`, `MAIL_URL` and `OUT`, and runs the script from `apps/mobile`. React Native Web turns `testID` into `data-testid`, so `page.getByTestId('tab-buscar')` finds the same handles Maestro uses. The viewport is 390×844 at 2×. On failure, a script writes `failure.png`.
 
 The web build is a stand-in for the device. It proves routing, data, copy and layout, and it does not prove native modules, gestures or safe areas. Say so in the PR when a change depends on them.
 

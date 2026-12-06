@@ -11,12 +11,15 @@ insert into auth.users (id, email) values
   ('c0000000-0000-0000-0000-000000000003', 'carol@test.local'),
   ('d0000000-0000-0000-0000-000000000004', 'dave@test.local'),
   ('e0000000-0000-0000-0000-000000000005', 'eve@test.local');
-insert into public.profiles (id, username, display_name) values
+insert into public.profiles (id, username, display_name, home_city_id)
+select v.id::uuid, v.username, v.display_name, (select id from public.cities where name = 'Madrid')
+from (values
   ('a0000000-0000-0000-0000-000000000001', 'alice', 'Alice'),
   ('b0000000-0000-0000-0000-000000000002', 'bob', 'Bob'),
   ('c0000000-0000-0000-0000-000000000003', 'carol', 'Carol'),
   ('d0000000-0000-0000-0000-000000000004', 'dave', 'Dave'),
-  ('e0000000-0000-0000-0000-000000000005', 'eve', 'Eve');
+  ('e0000000-0000-0000-0000-000000000005', 'eve', 'Eve')
+) as v(id, username, display_name);
 insert into public.follows (follower_id, followee_id) values
   ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001'),
   ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002'),

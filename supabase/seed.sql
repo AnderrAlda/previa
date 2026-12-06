@@ -30,8 +30,8 @@ from (values
 ) as v(city, name, kind)
 join public.cities c on c.name = v.city;
 
--- Verification user (.claude/skills/verify). Exists in auth only; no profile,
--- so it signs in like any returning email. The code arrives in local mailpit.
+-- Verification user (.claude/skills/verify). A returning user with a profile,
+-- so it signs in straight to the tabs. The code arrives in local mailpit.
 -- GoTrue scans the token columns as strings, so they must be '' and not null.
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -50,4 +50,10 @@ values (
   'f0000000-0000-0000-0000-00000000000f', 'f0000000-0000-0000-0000-00000000000f', 'email',
   '{"sub": "f0000000-0000-0000-0000-00000000000f", "email": "prueba@previa.test", "email_verified": true}',
   now(), now(), now()
+);
+
+insert into public.profiles (id, username, display_name, home_city_id)
+values (
+  'f0000000-0000-0000-0000-00000000000f', 'prueba', 'Prueba',
+  (select id from public.cities where name = 'Madrid')
 );

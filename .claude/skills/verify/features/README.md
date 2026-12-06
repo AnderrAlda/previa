@@ -6,7 +6,7 @@ This directory is the maintained source for verifying what a previa user can do 
 
 - Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on this worktree's app port, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on the app port.
 - `verify.sh doctor` exits 0.
-- The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with no profile.
+- The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with profile `prueba` in Madrid.
 - Never drive a stack that another session started or is using.
 
 ## Driving conventions
@@ -31,5 +31,6 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 ## Features
 
 - [Sign-in](./sign-in.md) covers the email code, the wrong-code error, and sign-out.
+- [Onboarding](./onboarding.md) covers a new user's profile: username, name, home city, and the taken and filtered errors.
 - [Tabs](./tabs.md) covers the four tabs: noche, buscar, listas, tú.
 - [Check-in](./check-in.md) covers the camera, the double photo, and review.
