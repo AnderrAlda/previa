@@ -5,6 +5,11 @@ appId: ${APP_ID}
 - runFlow: sign-in.yaml
 - tapOn: "check-in"
 - extendedWaitUntil:
+    visible: "La Polilla Insomne"
+    timeout: 10000
+- takeScreenshot: 0-sitio
+- tapOn: "La Polilla Insomne"
+- extendedWaitUntil:
     visible: "primero tú, luego lo que ves|sin foto"
     timeout: 10000
 - takeScreenshot: 1-camera
