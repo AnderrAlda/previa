@@ -27,18 +27,22 @@ Deno.serve(async (req) => {
   const tokens = rows.map((r) => r.token);
 
   const dead: string[] = [];
+  let sent = 0;
+  let failed = 0;
   for (let i = 0; i < tokens.length; i += EXPO_PUSH_BATCH) {
     const batch = tokens.slice(i, i + EXPO_PUSH_BATCH);
-    const res = await fetch(EXPO_PUSH_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(batch.map((to) => ({ to, title, body, data, sound: 'default' }))),
-    });
     try {
-      dead.push(...deadTokens(batch, parseExpoSendResponse(await res.json(), batch.length)));
+      const res = await fetch(EXPO_PUSH_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(batch.map((to) => ({ to, title, body, data, sound: 'default' }))),
+      });
+      const tickets = parseExpoSendResponse(await res.json(), batch.length);
+      sent += tickets.filter((t) => t.status === 'ok').length;
+      dead.push(...deadTokens(batch, tickets));
     } catch (e) {
-      console.error('expo batch failed', res.status, e);
-      return json({ error: 'expo_failed' }, 502);
+      console.error('expo batch failed', e);
+      failed += batch.length;
     }
   }
 
@@ -46,5 +50,5 @@ Deno.serve(async (req) => {
     const { error: delError } = await db.from('push_tokens').delete().in('token', dead);
     if (delError) return json({ error: delError.message }, 500);
   }
-  return json({ sent: tokens.length - dead.length, removed: dead.length });
+  return json({ sent, removed: dead.length, failed }, failed > 0 ? 502 : 200);
 });
