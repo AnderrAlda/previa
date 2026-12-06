@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { toDataError, type PgErrorLike } from './data';
 import { CityId } from './ids';
 
 // Mirrors the profiles checks in supabase/migrations/20261206000100_schema.sql.
@@ -41,35 +42,15 @@ export function parseNewProfile(input: {
   return { ok: false, problem: { kind: 'invalid', field } };
 }
 
-// What PostgREST returns when the insert fails. The content filter raises
-// PV001 with detail {"column", "term"} (20261206000300_content_filter.sql).
-export type InsertError = { code: string; message: string; details: string | null };
-
-const BlockedDetail = z
-  .string()
-  .transform((text, ctx) => {
-    try {
-      return JSON.parse(text) as unknown;
-    } catch {
-      ctx.addIssue({ code: 'custom', message: 'detail is not JSON' });
-      return z.NEVER;
-    }
-  })
-  .pipe(z.object({ column: z.enum(['username', 'display_name']) }));
-
-export function profileInsertProblem(error: InsertError): ProfileProblem {
-  if (error.code === '23505') {
-    if (error.message.includes('profiles_username_key')) return { kind: 'taken' };
-    if (error.message.includes('profiles_pkey')) return { kind: 'exists' };
+export function profileInsertProblem(error: PgErrorLike): ProfileProblem {
+  const e = toDataError(error);
+  if (e.kind === 'conflict') {
+    if (e.constraint === 'profiles_username_key') return { kind: 'taken' };
+    if (e.constraint === 'profiles_pkey') return { kind: 'exists' };
   }
-  if (error.code === 'PV001') {
-    const detail = BlockedDetail.safeParse(error.details);
-    if (detail.success) {
-      return {
-        kind: 'blocked',
-        field: detail.data.column === 'username' ? 'username' : 'displayName',
-      };
-    }
+  if (e.kind === 'blocked') {
+    if (e.column === 'username') return { kind: 'blocked', field: 'username' };
+    if (e.column === 'display_name') return { kind: 'blocked', field: 'displayName' };
   }
   return { kind: 'unknown' };
 }

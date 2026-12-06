@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-const uuid = z.uuid();
+// guid, not uuid: Postgres accepts any 8-4-4-4-12 hex, and the seed user
+// (f0000000-...-00000000000f) fails the RFC version check of z.uuid().
+const uuid = z.guid();
 
 export const UserId = uuid.brand<'UserId'>();
 export type UserId = z.infer<typeof UserId>;
