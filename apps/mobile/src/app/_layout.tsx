@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { queryClient } from '../data/client';
 import { useAuth } from '../lib/auth';
+import { registerForPush } from '../push';
 import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -27,6 +28,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (booted) SplashScreen.hide();
   }, [booted]);
+
+  const userId = auth.status === 'ready' ? auth.session.user.id : null;
+  useEffect(() => {
+    if (userId) registerForPush().catch((e) => console.warn('push registration failed', e));
+  }, [userId]);
 
   if (!booted) return null;
 
