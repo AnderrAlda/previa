@@ -5,7 +5,6 @@ import { Username } from './profile';
 export const City = z.object({ id: CityId, name: z.string() });
 export type City = z.infer<typeof City>;
 
-// Selected as `id, username, display_name, city:cities!profiles_home_city_id_fkey(id, name)`.
 export const OWN_PROFILE_SELECT =
   'id, username, display_name, city:cities!profiles_home_city_id_fkey(id, name)';
 
