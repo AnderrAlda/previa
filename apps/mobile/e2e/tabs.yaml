@@ -1,0 +1,18 @@
+# Signs in, then visits and screenshots each tab: noche, buscar, listas, tú.
+appId: ${APP_ID}
+---
+- runFlow: sign-in.yaml
+- assertVisible: ".*nadie ha salido.*"
+- takeScreenshot: 1-noche
+- tapOn:
+    id: tab-buscar
+- assertVisible: ".*sin entrada, para bailar.*"
+- takeScreenshot: 2-buscar
+- tapOn:
+    id: tab-listas
+- assertVisible: ".*la tuya aún está vacía.*"
+- takeScreenshot: 3-listas
+- tapOn:
+    id: tab-tu
+- assertVisible: "cerrar sesión"
+- takeScreenshot: 4-tu

@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Drives the previa mobile app for verification.
+#   verify.sh up [native|web]     cold start: fresh Supabase + seed, apps/mobile/.env, then
+#                                 native: Metro + simulators; web: static web export served on :8081
+#   verify.sh doctor              read-only health check of everything `up` started
+#   verify.sh flow [file] [ios|android|web]   Maestro flow on a device, or Playwright script on web
+#                                 (default: e2e/tabs.yaml on ios after `up`, e2e/web/tabs.mjs after `up web`)
+#   verify.sh down                stop the app server and Supabase; keeps .verify/runs
+set -euo pipefail
+
+ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+STATE=$ROOT/.verify
+MOBILE=$ROOT/apps/mobile
+MAIL=http://127.0.0.1:54324
+APP_PORT=8081
+# mailpit stays on: the sign-in code is read from it.
+EXCLUDE=studio,edge-runtime,logflare,vector,imgproxy,realtime
+export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}
+MAESTRO=${MAESTRO:-$(command -v maestro || echo "$HOME/.maestro/maestro/bin/maestro")}
+
+# The API URL comes from the running stack: `up` may move it off 54321.
+api_url() { supabase status -o env 2>/dev/null | sed -n 's/^API_URL="\(.*\)"$/\1/p'; }
+stack_key() { supabase status -o env 2>/dev/null | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p'; }
+env_url() { sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' "$MOBILE/.env" 2>/dev/null; }
+env_key() { sed -n 's/^EXPO_PUBLIC_SUPABASE_ANON_KEY=//p' "$MOBILE/.env" 2>/dev/null; }
+# .verify/api-port records an API port moved off 54321 by `up`; every CLI call needs it.
+supabase() {
+  (cd "$ROOT" && { [[ ! -f $STATE/api-port ]] || export SUPABASE_API_PORT=$(<"$STATE/api-port"); } &&
+    pnpm dlx supabase@3.5.0 "$@")
+}
+log() { printf '[verify] %s\n' "$*" >&2; }
+die() { log "FAIL: $*"; exit 1; }
+# .verify/target is what the last `up` started: native or web.
+target() { cat "$STATE/target" 2>/dev/null || echo none; }
+
+ios_udid() { command -v xcrun >/dev/null || return 0; xcrun simctl list devices booted -j | node -e '
+  const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
+  process.stdout.write(d[0]?.udid ?? "")'; }
+android_serial() { command -v adb >/dev/null && adb devices | awk 'NR>1 && $2=="device" {print $1; exit}'; }
+
+# server.pgid holds the process group of the Metro or web server this skill started.
+stop_server() {
+  [[ -f $STATE/server.pgid ]] || return 0
+  kill -- "-$(<"$STATE/server.pgid")" 2>/dev/null || true
+  rm -f "$STATE/server.pgid"
+}
+server_ready() {
+  if [[ $(target) == web ]]; then
+    curl -sf -m 2 -o /dev/null "http://127.0.0.1:$APP_PORT/"
+  else
+    curl -s -m 2 "http://127.0.0.1:$APP_PORT/status" | grep -q packager-status:running
+  fi
+}
+
+boot_devices() {
+  local api=$1 udid serial
+  udid=$(ios_udid)
+  if [[ -z $udid ]]; then
+    udid=$(xcrun simctl list devices available -j | node -e '
+      const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
+      process.stdout.write(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')
+    [[ -n $udid ]] || die "no iPhone simulator available"
+    xcrun simctl boot "$udid"
+  fi
+  # Fixed status bar so screenshots from two runs compare byte for byte.
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+    --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+  xcrun simctl listapps "$udid" | grep -q host.exp.Exponent || die "Expo Go is not installed on simulator $udid"
+  log "ios: simulator $udid"
+
+  serial=$(android_serial || true)
+  if [[ -n $serial ]]; then
+    adb -s "$serial" reverse tcp:$APP_PORT tcp:$APP_PORT >/dev/null
+    adb -s "$serial" reverse "tcp:${api##*:}" "tcp:${api##*:}" >/dev/null
+    log "android: $serial (Metro and Supabase reversed onto the device's 127.0.0.1)"
+  else
+    log "android: no device; flows run on ios only"
+  fi
+}
+
+up() {
+  local target=${1:-native}
+  [[ $target == native || $target == web ]] || die "up takes native or web"
+  mkdir -p "$STATE"
+  stop_server
+  lsof -nP -iTCP:$APP_PORT -sTCP:LISTEN >/dev/null && die "port $APP_PORT is held by a process this skill did not start"
+
+  log "supabase: cold start (volumes dropped, migrations + seed applied)"
+  supabase stop --no-backup >/dev/null 2>&1 || true
+  # On some Macs trustd holds 54321. The CLI reads SUPABASE_<SECTION>_<KEY> over
+  # config.jsonc, so the move stays local and CI keeps 54321.
+  rm -f "$STATE/api-port"
+  if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:54321 -sTCP:LISTEN >/dev/null; then
+    echo "${VERIFY_API_PORT:-54331}" >"$STATE/api-port"
+    log "supabase: 54321 is taken, API on $(<"$STATE/api-port")"
+  fi
+  supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 || { tail -20 "$STATE/supabase.log"; die "supabase start"; }
+
+  local anon api
+  api=$(api_url)
+  anon=$(stack_key)
+  [[ -n $anon ]] || die "no ANON_KEY in 'supabase status -o env'"
+  printf 'EXPO_PUBLIC_SUPABASE_URL=%s\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$api" "$anon" >"$MOBILE/.env"
+  log "wrote apps/mobile/.env"
+  echo "$target" >"$STATE/target"
+
+  local serve
+  if [[ $target == web ]]; then
+    # The export inlines .env, so it runs after .env is written.
+    log "web: exporting to apps/mobile/dist (log: .verify/export.log)"
+    (cd "$MOBILE" && pnpm exec expo export -p web --clear >"$STATE/export.log" 2>&1) ||
+      { tail -20 "$STATE/export.log"; die "expo export -p web"; }
+    serve="pnpm exec expo serve --port $APP_PORT"
+  else
+    boot_devices "$api"
+    serve="pnpm exec expo start --clear --port $APP_PORT"
+  fi
+
+  log "app server: starting on :$APP_PORT (log: .verify/server.log)"
+  (cd "$MOBILE" && set -m && nohup $serve </dev/null >"$STATE/server.log" 2>&1 &)
+  for _ in $(seq 1 60); do server_ready && break; sleep 2; done
+  server_ready || die "app server not ready"
+  ps -o pgid= -p "$(lsof -tiTCP:$APP_PORT -sTCP:LISTEN)" | tr -d ' ' >"$STATE/server.pgid"
+  log "ready. next: verify.sh doctor, then verify.sh flow"
+}
+
+# RLS hides seed rows from anon, so this asks Postgres directly.
+seed_loaded() {
+  docker exec supabase_db_previa psql -U postgres -tAc \
+    "select (select count(*) from public.cities) = 4 and exists (select 1 from auth.users where email = 'prueba@previa.test')" |
+    grep -qx t
+}
+our_server() {
+  [[ -f $STATE/server.pgid ]] && kill -0 -- "-$(<"$STATE/server.pgid")" 2>/dev/null && server_ready
+}
+
+doctor() {
+  local bad=0 udid serial
+  check() { if "${@:2}" >/dev/null 2>&1; then log "ok    $1"; else log "FAIL  $1"; bad=1; fi; }
+  log "info  target: $(target)"
+  check "apps/mobile/.env points at a live supabase auth" curl -sf -m 3 "$(env_url)/auth/v1/health"
+  check "seed loaded (4 cities, user prueba@previa.test)" seed_loaded
+  check "mailpit answers on :54324" curl -sf -m 3 "$MAIL/api/v1/info"
+  check "apps/mobile/.env matches the running stack" test -n "$(env_key)" -a "$(env_key)" = "$(stack_key)" -a "$(env_url)" = "$(api_url)"
+  check "app server started by this skill answers on :$APP_PORT" our_server
+  if [[ $(target) == web ]]; then
+    check "playwright launches chromium" bash -c "cd '$MOBILE' && node -e \"require('playwright').chromium.launch().then((b) => b.close())\""
+  else
+    udid=$(ios_udid)
+    check "ios simulator booted with Expo Go" bash -c "xcrun simctl listapps '$udid' | grep -q host.exp.Exponent"
+    check "maestro runs (JAVA_HOME=$JAVA_HOME)" "$MAESTRO" --version
+    serial=$(android_serial || true)
+    log "info  android device: ${serial:-none}"
+  fi
+  return $bad
+}
+
+flow() {
+  local platform=${2:-} file=${1:-} device app out
+  [[ -n $platform ]] || { [[ $(target) == web ]] && platform=web || platform=ios; }
+  out=$STATE/runs/$(date +%Y%m%d-%H%M%S)-$platform
+  if [[ $platform == web ]]; then
+    file=$(realpath "${file:-$MOBILE/e2e/web/tabs.mjs}")
+    mkdir -p "$out"
+    log "flow $(basename "$file") on web -> $out"
+    (cd "$MOBILE" && APP_URL=http://127.0.0.1:$APP_PORT OUT=$out node "$file")
+    ls "$out"/*.png
+    return
+  fi
+  case $platform in
+    ios) device=$(ios_udid); app=host.exp.Exponent ;;
+    android) device=$(android_serial || true); app=host.exp.exponent ;;
+    *) die "platform must be ios, android or web" ;;
+  esac
+  [[ -n $device ]] || die "no $platform device running"
+  mkdir -p "$out"
+  log "flow $(basename "${file:=$MOBILE/e2e/tabs.yaml}") on $platform -> $out"
+  # takeScreenshot names land under $out/<date>/<flow>/takeScreenshot/; copied up to $out.
+  "$MAESTRO" --device "$device" test "$file" -e APP_ID="$app" \
+    --test-output-dir "$out" --debug-output "$out/maestro"
+  find "$out" -path '*/takeScreenshot/*.png' -exec cp {} "$out/" \;
+  ls "$out"/*.png
+}
+
+down() {
+  stop_server
+  supabase stop --no-backup >/dev/null 2>&1 || true
+  rm -f "$STATE/api-port" "$STATE/target"
+  local udid; udid=$(ios_udid)
+  [[ -z $udid ]] || xcrun simctl status_bar "$udid" clear
+  log "stopped. evidence kept in .verify/runs"
+}
+
+case ${1:-} in
+  up) shift; up "$@" ;;
+  doctor) doctor ;;
+  flow) shift; flow "$@" ;;
+  down) down ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
+esac

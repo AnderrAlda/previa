@@ -282,13 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The app signs in with the code, not the link, so every email a code
+      // sign-in can send carries {{ .Token }}.
+      "template": {
+        "confirmation": {
+          "subject": "tu código de previa",
+          "content_path": "./supabase/templates/code.html"
+        },
+        "magic_link": {
+          "subject": "tu código de previa",
+          "content_path": "./supabase/templates/code.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

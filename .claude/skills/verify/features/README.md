@@ -1,0 +1,35 @@
+# previa verification map
+
+This directory is the maintained source for verifying what a previa user can do in the mobile app. Read this index before you drive the app, then use the matching feature file as the recipe.
+
+## Baseline preconditions
+
+- Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on 8081, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on 8081.
+- `verify.sh doctor` exits 0.
+- The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with no profile.
+- Never drive a stack that another session started or is using.
+
+## Driving conventions
+
+- Start every flow with `- runFlow: sign-in.yaml`. It clears Expo Go, grants the camera at launch, and signs in through the code screen.
+- Use `appId: ${APP_ID}`. Name screenshots without a folder, as in `takeScreenshot: 1-noche`.
+- Prefer `id:` handles (`tab-index`, `tab-buscar`, `tab-listas`, `tab-tu`), then accessibility labels (`check-in`, `disparar`), then visible Spanish copy as a full-match regex.
+- Run flows with `verify.sh flow apps/mobile/e2e/<flow>.yaml [ios|android]`.
+- On web, write the flow as `apps/mobile/e2e/web/<flow>.mjs`, sign in with `signIn` from `sign-in.mjs`, and run it with `verify.sh flow apps/mobile/e2e/web/<flow>.mjs`. Find handles with `page.getByTestId('<id>')` and copy with `page.getByText`.
+
+## Proof and skip reporting
+
+- Assert the copy that proves a state before you screenshot it.
+- For anything that writes, also read the row back: `docker exec supabase_db_previa psql -U postgres -c '<query>'`.
+- Report the run folder `.verify/runs/<timestamp>-<platform>/` with every proof.
+- Android has never run on this Mac (no SDK). Report it as not run. Never claim it from an iOS run.
+
+## Feature entry contract
+
+Each feature file starts with an H1 title and one paragraph describing the user-visible behaviour. It then has exactly four H2 sections in this order: `Sub-features`, `How to get to it (user POV)`, `Driving it with Maestro`, and `Gotchas`.
+
+## Features
+
+- [Sign-in](./sign-in.md) covers the email code, the wrong-code error, and sign-out.
+- [Tabs](./tabs.md) covers the four tabs: noche, buscar, listas, tú.
+- [Check-in](./check-in.md) covers the camera, the double photo, and review.
