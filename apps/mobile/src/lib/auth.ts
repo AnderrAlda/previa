@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
+import { forgetPushToken } from '../push';
 import { supabase } from './supabase';
 
 // signedOut -> (code verified) -> needsProfile -> (onboarding) -> ready.
@@ -58,6 +59,11 @@ supabase.auth.onAuthStateChange((_event, session) => {
 // After onboarding writes the profile, and to retry an unreachable lookup.
 export function recheckProfile() {
   if ('session' in state) void resolve(state.session);
+}
+
+export async function signOut() {
+  await forgetPushToken();
+  await supabase.auth.signOut();
 }
 
 function subscribe(listener: () => void) {

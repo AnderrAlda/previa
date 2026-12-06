@@ -1,5 +1,5 @@
 import { useOwnProfile } from '../../data/queries';
-import { supabase } from '../../lib/supabase';
+import { signOut } from '../../lib/auth';
 import { Button, Screen, Text } from '../../ui';
 
 export default function TuScreen() {
@@ -25,7 +25,7 @@ export default function TuScreen() {
         </Text>
       )}
       <Text tone="muted">tus noches, tus sitios y tus listas. todavía no has salido.</Text>
-      <Button variant="ghost" label="cerrar sesión" onPress={() => void supabase.auth.signOut()} />
+      <Button variant="ghost" label="cerrar sesión" onPress={() => void signOut()} />
     </Screen>
   );
 }

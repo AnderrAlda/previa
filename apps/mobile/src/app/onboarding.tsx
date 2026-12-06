@@ -14,7 +14,7 @@ import {
   StyleSheet,
   TextInput,
 } from 'react-native';
-import { recheckProfile, useAuth } from '../lib/auth';
+import { recheckProfile, signOut, useAuth } from '../lib/auth';
 import { useCities } from '../data/queries';
 import { supabase } from '../lib/supabase';
 import { color, radius, space, type } from '../theme';
@@ -131,7 +131,7 @@ export default function OnboardingScreen() {
           })}
           <Button label="listo" onPress={() => void save()} disabled={busy} />
           {shownError ? <Text tone="accent">{shownError}</Text> : null}
-          <Button variant="ghost" label="no soy yo, salir" onPress={() => void supabase.auth.signOut()} />
+          <Button variant="ghost" label="no soy yo, salir" onPress={() => void signOut()} />
         </ScrollView>
       </Screen>
     </KeyboardAvoidingView>
