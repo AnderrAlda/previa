@@ -75,7 +75,7 @@ flock /home/ander/fabrica/pesado.lock bash -c "$S up web && $S doctor && $S flow
 
 Run the whole cycle inside the lock and end it with `down`, so nothing heavy outlives the lock. The first `up` pulls about 4 GB of Supabase images, so check `df -h /` first: on 2026-12-06 that pull filled the disk.
 
-Flows are Node scripts in `apps/mobile/e2e/web/` that use Playwright 1.65.2 (a devDependency of `apps/mobile`, Chromium 1255). `sign-in.mjs` exports `signIn(page, url)`, the twin of `sign-in.yaml`. `tabs.mjs` is the twin of `tabs.yaml`. `flow` passes `APP_URL`, `MAIL_URL` and `OUT`, and runs the script from `apps/mobile`. React Native Web turns `testID` into `data-testid`, so `page.getByTestId('tab-buscar')` finds the same handles Maestro uses. The viewport is 390×844 at 2×. On failure, a script writes `failure.png`.
+Flows are Node scripts in `apps/mobile/e2e/web/` that use Playwright 1.65.2 (a devDependency of `apps/mobile`, Chromium 1255). `sign-in.mjs` exports `enterCode(page, url, email)` and `signIn(page, url)`, the twins of `enter-code.yaml` and `sign-in.yaml`. `tabs.mjs` and `sign-up.mjs` are the twins of `tabs.yaml` and `sign-up.yaml`. `flow` passes `APP_URL`, `MAIL_URL` and `OUT`, and runs the script from `apps/mobile`. React Native Web turns `testID` into `data-testid`, so `page.getByTestId('tab-buscar')` finds the same handles Maestro uses. The viewport is 390×844 at 2×. On failure, a script writes `failure.png`.
 
 The web build is a stand-in for the device. It proves routing, data, copy and layout, and it does not prove native modules, gestures or safe areas. Say so in the PR when a change depends on them.
 

@@ -21,6 +21,7 @@ Preconditions:
 - `verify.sh doctor` exits 0.
 
 - **Whole path.** `verify.sh flow apps/mobile/e2e/sign-up.yaml` makes a fresh email and username with `scripts/new-user.js`, signs up through `enter-code.yaml`, tries the seeded username `prueba` and the name `reina de los kanis`, then finishes, signs out and signs back in straight to `noche`.
+- **Web.** After `up web`, `$S flow apps/mobile/e2e/web/sign-up.mjs` runs the same path in Playwright and screenshots `1-onboarding` to `5-back-in`. It fills `getByTestId('username')` and `getByTestId('display-name')` and clicks the city by its lowercase name.
 - **Fields.** Inputs are `id: username` and `id: display-name`. Cities are their lowercase names (`bilbao`). Run `hideKeyboard` before tapping a city or `listo`.
 - **Read back.** `docker exec supabase_db_previa psql -U postgres -c "select username, display_name, c.name from profiles p join cities c on c.id = p.home_city_id"`.
 

@@ -1,0 +1,50 @@
+// Web twin of ../sign-up.yaml: a brand-new email signs up through onboarding, hits the taken
+// username and the name filter, lands on noche, then signs out and back in without onboarding.
+// Run through .claude/skills/verify/scripts/verify.sh, which sets APP_URL, MAIL_URL and OUT.
+import { chromium } from 'playwright';
+import { enterCode } from './sign-in.mjs';
+
+const { APP_URL, OUT } = process.env;
+const stamp = Date.now().toString(36);
+const email = `nuevo-${stamp}@previa.test`;
+const username = `nuevo_${stamp}`;
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
+try {
+  await enterCode(page, APP_URL, email);
+  await page.getByText('una cosa más').waitFor();
+  await page.getByTestId('username').fill('prueba');
+  await page.getByTestId('display-name').fill('Nueva');
+  await page.getByText('bilbao', { exact: true }).click();
+  await shot('1-onboarding');
+  await page.getByText('listo', { exact: true }).click();
+  await page.getByText(/ese usuario ya lo tiene alguien/).waitFor();
+  await shot('2-username-taken');
+
+  await page.getByTestId('username').fill(username);
+  await page.getByTestId('display-name').fill('reina de los kanis');
+  await page.getByText('listo', { exact: true }).click();
+  await page.getByText(/ese nombre no pasa el filtro/).waitFor();
+  await shot('3-name-blocked');
+
+  await page.getByTestId('display-name').fill('Nueva');
+  await page.getByText('listo', { exact: true }).click();
+  await page.getByTestId('tab-index').waitFor();
+  await page.getByText(/nadie ha salido/).waitFor();
+  await shot('4-noche');
+
+  await page.getByTestId('tab-tu').click();
+  await page.getByText('cerrar sesión', { exact: true }).click();
+  await page.getByText('mándame el código', { exact: true }).waitFor();
+  // Same email again: the profile exists, so it lands on the tabs. Mailpit now holds two mails for it.
+  await enterCode(page, APP_URL, email);
+  await page.getByTestId('tab-index').waitFor();
+  await shot('5-back-in');
+} catch (error) {
+  await page.screenshot({ path: `${OUT}/failure.png` });
+  throw error;
+} finally {
+  await browser.close();
+}
