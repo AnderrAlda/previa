@@ -14,5 +14,5 @@ appId: ${APP_ID}
 - takeScreenshot: 3-listas
 - tapOn:
     id: tab-tu
-- assertVisible: "cerrar sesión"
+- assertVisible: ".*@prueba.*"
 - takeScreenshot: 4-tu
