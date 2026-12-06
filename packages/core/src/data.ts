@@ -9,7 +9,6 @@ export type DataError =
   | { kind: 'invalid'; message: string }
   | { kind: 'unknown'; code: string };
 
-// Thrown by data hooks so TanStack Query sees a rejection that still carries the typed error.
 export class DataFailure extends Error {
   constructor(readonly error: DataError) {
     super(`data failure: ${error.kind}`);
@@ -20,9 +19,9 @@ export class DataFailure extends Error {
 // What supabase-js hands back as `error`. Network failures arrive with code ''.
 export type PgErrorLike = { code: string; message: string; details: string | null };
 
-// The content filter raises PV001 with detail {"column", "term"}
-// (supabase/migrations/20261206000300_content_filter.sql).
-const BlockedDetail = z
+const CONTENT_FILTER_SQLSTATE = 'PV001';
+
+const ContentFilterDetail = z
   .string()
   .transform((text, ctx) => {
     try {
@@ -44,8 +43,8 @@ export function toDataError(e: PgErrorLike): DataError {
       return { kind: 'notFound' };
     case '23505':
       return { kind: 'conflict', constraint: /constraint "([^"]+)"/.exec(e.message)?.[1] ?? null };
-    case 'PV001': {
-      const detail = BlockedDetail.safeParse(e.details);
+    case CONTENT_FILTER_SQLSTATE: {
+      const detail = ContentFilterDetail.safeParse(e.details);
       if (detail.success) return { kind: 'blocked', column: detail.data.column };
       return { kind: 'unknown', code: e.code };
     }
@@ -66,7 +65,6 @@ export function decode<T>(
 
 const MAX_RETRIES = 3;
 
-// TanStack Query's `retry`: only failures a second attempt can fix.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (failureCount >= MAX_RETRIES) return false;
   if (!(error instanceof DataFailure)) return false;
