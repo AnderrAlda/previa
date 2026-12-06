@@ -93,7 +93,11 @@ for (const p of phases) {
   }
 }
 
-const existing = ghJson('issue', 'list', '--state', 'all', '--label', LABEL, '--limit', '500', '--json', 'number,body,title');
+// REST, not `gh issue list`: the latter can miss an issue created seconds ago, which made a rerun duplicate it.
+const existing = JSON.parse(gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/issues?state=all&labels=${LABEL}&per_page=100`))
+  .flat()
+  .filter((is) => !is.pull_request)
+  .map((is) => ({ number: is.number, title: is.title, body: is.body ?? '' }));
 const numbers = new Map();
 for (const is of existing) {
   const m = is.body.match(/<!-- roadmap:(P\d{2}) -->/);
