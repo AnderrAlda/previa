@@ -424,6 +424,9 @@ isOneToOne: false
                            },
 "normalize_text":
 { Args: { "input": string }; Returns: string
+                           },
+"register_push_token":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            }
           }
           Enums: {
