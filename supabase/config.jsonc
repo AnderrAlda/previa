@@ -282,8 +282,8 @@
       //   "sender_name": "Admin"
       // },
 
-      // The app signs in with the code, not the link, so both emails carry {{ .Token }}.
-      // confirmation goes to a new email, magic_link to a returning one.
+      // The app signs in with the code, not the link, so every email a code
+      // sign-in can send carries {{ .Token }}.
       "template": {
         "confirmation": {
           "subject": "tu código de previa",
