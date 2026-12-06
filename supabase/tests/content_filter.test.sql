@@ -23,7 +23,7 @@ select lives_ok(
     where id = '10000000-0000-0000-0000-000000000001'$$,
   'clean text passes, and pijama is not mistaken for pija');
 select throws_ok(
-  $$update public.nights set review = 'Mucho ambiente en la puerta' where id = '10000000-0000-0000-0000-000000000001'$$,
+  $$update public.nights set review = 'Mucho kani en la puerta' where id = '10000000-0000-0000-0000-000000000001'$$,
   'PV001', 'content_blocked', 'a plain label is blocked');
 select throws_ok(
   $$update public.nights set review = 'Lleno de CHONÍS' where id = '10000000-0000-0000-0000-000000000001'$$,
