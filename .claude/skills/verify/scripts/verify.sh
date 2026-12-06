@@ -21,7 +21,11 @@ api_url() { supabase status -o env 2>/dev/null | sed -n 's/^API_URL="\(.*\)"$/\1
 stack_key() { supabase status -o env 2>/dev/null | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p'; }
 env_url() { sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' "$MOBILE/.env" 2>/dev/null; }
 env_key() { sed -n 's/^EXPO_PUBLIC_SUPABASE_ANON_KEY=//p' "$MOBILE/.env" 2>/dev/null; }
-supabase() { (cd "$ROOT" && pnpm dlx supabase@3.5.0 "$@"); }
+# .verify/api-port records an API port moved off 54321 by `up`; every CLI call needs it.
+supabase() {
+  (cd "$ROOT" && { [[ ! -f $STATE/api-port ]] || export SUPABASE_API_PORT=$(<"$STATE/api-port"); } &&
+    pnpm dlx supabase@3.5.0 "$@")
+}
 log() { printf '[verify] %s\n' "$*" >&2; }
 die() { log "FAIL: $*"; exit 1; }
 
@@ -46,9 +50,10 @@ up() {
   supabase stop --no-backup >/dev/null 2>&1 || true
   # On some Macs trustd holds 54321. The CLI reads SUPABASE_<SECTION>_<KEY> over
   # config.jsonc, so the move stays local and CI keeps 54321.
+  rm -f "$STATE/api-port"
   if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:54321 -sTCP:LISTEN >/dev/null; then
-    export SUPABASE_API_PORT=${VERIFY_API_PORT:-54331}
-    log "supabase: 54321 is taken, API on $SUPABASE_API_PORT"
+    echo "${VERIFY_API_PORT:-54331}" >"$STATE/api-port"
+    log "supabase: 54321 is taken, API on $(<"$STATE/api-port")"
   fi
   supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 || { tail -20 "$STATE/supabase.log"; die "supabase start"; }
 
@@ -142,6 +147,7 @@ flow() {
 down() {
   stop_metro
   supabase stop --no-backup >/dev/null 2>&1 || true
+  rm -f "$STATE/api-port"
   local udid; udid=$(ios_udid)
   [[ -n $udid ]] && xcrun simctl status_bar "$udid" clear
   log "stopped. evidence kept in .verify/runs"

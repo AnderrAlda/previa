@@ -23,7 +23,7 @@ Before you write new flows, read [features/README.md](features/README.md) for th
 `up` reaches a usable app from nothing, and every step is idempotent:
 
 1. `supabase stop --no-backup`, then `supabase start -x studio,edge-runtime,logflare,vector,imgproxy,realtime`. The CLI is `pnpm dlx supabase@3.5.0` (the system binary is broken here). A fresh volume applies every migration and `supabase/seed.sql`. Mailpit stays on, because the sign-in code is read from it.
-2. If something other than Docker holds port 54321 (macOS `trustd` sometimes does), the API moves to 54331 through `SUPABASE_API_PORT`. `config.jsonc` and CI keep 54321. To force a port, set `VERIFY_API_PORT=<port>`.
+2. If something holds port 54321 after the stop (macOS `trustd` sometimes does), the API moves to 54331 through `SUPABASE_API_PORT`, recorded in `.verify/api-port`. `config.jsonc` and CI keep 54321. To force a port, set `VERIFY_API_PORT=<port>`. A bare `supabase status` you type yourself reports 54321 unless you export `SUPABASE_API_PORT=$(cat .verify/api-port)` first.
 3. Writes `apps/mobile/.env` (gitignored) with the `API_URL` and `ANON_KEY` from `supabase status -o env`.
 4. Boots an iPhone simulator if none is booted. Fixes the status bar at 9:41 with a full battery, so screenshots from two runs compare byte for byte. Fails if Expo Go is missing.
 5. If `adb` sees a device, runs `adb reverse` for 8081 and the API port, so `127.0.0.1` works on the emulator too.
