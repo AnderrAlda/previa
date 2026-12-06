@@ -1,0 +1,17 @@
+# Opens the check-in camera from the tab bar and tries the double photo.
+# The simulator has no lens: see .claude/skills/verify/features/check-in.md.
+appId: ${APP_ID}
+---
+- runFlow: sign-in.yaml
+- tapOn: "check-in"
+- extendedWaitUntil:
+    visible: "primero tú, luego lo que ves|sin foto"
+    timeout: 10000
+- takeScreenshot: 1-camera
+- tapOn:
+    text: "disparar"
+    optional: true
+- extendedWaitUntil:
+    visible: "vale|sin foto"
+    timeout: 15000
+- takeScreenshot: 2-result

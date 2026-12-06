@@ -43,6 +43,7 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
     return (
       <Pressable
         key={tab.name}
+        testID={`tab-${tab.name}`}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         onPress={onPress}

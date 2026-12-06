@@ -10,3 +10,4 @@ android/
 supabase/.temp/
 supabase/.branches/
 .DS_Store
+.verify/
