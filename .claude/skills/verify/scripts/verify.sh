@@ -1,29 +1,46 @@
 #!/usr/bin/env bash
 # Drives the previa mobile app for verification.
 #   verify.sh up [native|web]     cold start: fresh Supabase + seed, apps/mobile/.env, then
-#                                 native: Metro + simulators; web: static web export served on :8081
+#                                 native: Metro + simulators; web: static web export served on the app port
 #   verify.sh doctor              read-only health check of everything `up` started
 #   verify.sh flow [file] [ios|android|web]   Maestro flow on a device, or Playwright script on web
 #                                 (default: e2e/tabs.yaml on ios after `up`, e2e/web/tabs.mjs after `up web`)
 #   verify.sh down                stop the app server and Supabase; keeps .verify/runs
+#   verify.sh env                 print this worktree's SUPABASE_* exports, for eval in your shell
 set -euo pipefail
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 STATE=$ROOT/.verify
 MOBILE=$ROOT/apps/mobile
-MAIL=http://127.0.0.1:54324
-APP_PORT=8081
+# Each worktree runs its own stack, so agents in parallel never reset each other's database.
+# The slot comes from the worktree path and picks the project id and a block of 100 ports.
+# The main checkout is slot 0: project previa on the config.jsonc ports, the same as CI.
+if [[ -n ${VERIFY_SLOT:-} ]]; then
+  SLOT=$VERIFY_SLOT
+elif [[ $(git -C "$ROOT" rev-parse --absolute-git-dir) == $(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) ]]; then
+  SLOT=0
+else
+  SLOT=$(($(printf %s "$ROOT" | cksum | cut -d' ' -f1) % 99 + 1))
+fi
+PORTS=$((54320 + 100 * SLOT))
+PROJECT=previa; ((SLOT == 0)) || PROJECT=previa-$SLOT
+# The CLI reads SUPABASE_<SECTION>_<KEY> over config.jsonc.
+export SUPABASE_PROJECT_ID=$PROJECT SUPABASE_DB_SHADOW_PORT=$PORTS SUPABASE_API_PORT=$((PORTS + 1)) \
+  SUPABASE_DB_PORT=$((PORTS + 2)) SUPABASE_STUDIO_PORT=$((PORTS + 3)) SUPABASE_LOCAL_SMTP_PORT=$((PORTS + 4)) \
+  SUPABASE_ANALYTICS_PORT=$((PORTS + 7)) SUPABASE_DB_POOLER_PORT=$((PORTS + 9))
+MAIL=http://127.0.0.1:$SUPABASE_LOCAL_SMTP_PORT
+APP_PORT=$((8081 + SLOT))
 # mailpit stays on: the sign-in code is read from it.
 EXCLUDE=studio,edge-runtime,logflare,vector,imgproxy,realtime
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}
 MAESTRO=${MAESTRO:-$(command -v maestro || echo "$HOME/.maestro/maestro/bin/maestro")}
 
-# The API URL comes from the running stack: `up` may move it off 54321.
+# The API URL comes from the running stack: `up` may move it off the slot's port.
 api_url() { supabase status -o env 2>/dev/null | sed -n 's/^API_URL="\(.*\)"$/\1/p'; }
 stack_key() { supabase status -o env 2>/dev/null | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p'; }
 env_url() { sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' "$MOBILE/.env" 2>/dev/null; }
 env_key() { sed -n 's/^EXPO_PUBLIC_SUPABASE_ANON_KEY=//p' "$MOBILE/.env" 2>/dev/null; }
-# .verify/api-port records an API port moved off 54321 by `up`; every CLI call needs it.
+# .verify/api-port records an API port moved by `up`; every CLI call needs it.
 supabase() {
   (cd "$ROOT" && { [[ ! -f $STATE/api-port ]] || export SUPABASE_API_PORT=$(<"$STATE/api-port"); } &&
     pnpm dlx supabase@3.5.0 "$@")
@@ -85,16 +102,16 @@ up() {
   stop_server
   lsof -nP -iTCP:$APP_PORT -sTCP:LISTEN >/dev/null && die "port $APP_PORT is held by a process this skill did not start"
 
-  log "supabase: cold start (volumes dropped, migrations + seed applied)"
+  log "supabase: cold start of project $PROJECT, ports $PORTS-$((PORTS + 9)) (volumes dropped, migrations + seed applied)"
   supabase stop --no-backup >/dev/null 2>&1 || true
-  # On some Macs trustd holds 54321. The CLI reads SUPABASE_<SECTION>_<KEY> over
-  # config.jsonc, so the move stays local and CI keeps 54321.
+  # On some Macs trustd holds 54321, so a held API port moves 10 up.
   rm -f "$STATE/api-port"
-  if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:54321 -sTCP:LISTEN >/dev/null; then
-    echo "${VERIFY_API_PORT:-54331}" >"$STATE/api-port"
-    log "supabase: 54321 is taken, API on $(<"$STATE/api-port")"
+  if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:"$SUPABASE_API_PORT" -sTCP:LISTEN >/dev/null; then
+    echo "${VERIFY_API_PORT:-$((SUPABASE_API_PORT + 10))}" >"$STATE/api-port"
+    log "supabase: $SUPABASE_API_PORT is taken, API on $(<"$STATE/api-port")"
   fi
-  supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 || { tail -20 "$STATE/supabase.log"; die "supabase start"; }
+  supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 ||
+    { tail -20 "$STATE/supabase.log"; die "supabase start (if another worktree holds slot $SLOT's ports, set VERIFY_SLOT)"; }
 
   local anon api
   api=$(api_url)
@@ -126,7 +143,7 @@ up() {
 
 # RLS hides seed rows from anon, so this asks Postgres directly.
 seed_loaded() {
-  docker exec supabase_db_previa psql -U postgres -tAc \
+  docker exec "supabase_db_$PROJECT" psql -U postgres -tAc \
     "select (select count(*) from public.cities) = 4 and exists (select 1 from auth.users where email = 'prueba@previa.test')" |
     grep -qx t
 }
@@ -137,10 +154,10 @@ our_server() {
 doctor() {
   local bad=0 udid serial
   check() { if "${@:2}" >/dev/null 2>&1; then log "ok    $1"; else log "FAIL  $1"; bad=1; fi; }
-  log "info  target: $(target)"
+  log "info  target: $(target), slot $SLOT, project $PROJECT (db container supabase_db_$PROJECT), app :$APP_PORT"
   check "apps/mobile/.env points at a live supabase auth" curl -sf -m 3 "$(env_url)/auth/v1/health"
   check "seed loaded (4 cities, user prueba@previa.test)" seed_loaded
-  check "mailpit answers on :54324" curl -sf -m 3 "$MAIL/api/v1/info"
+  check "mailpit answers on :$SUPABASE_LOCAL_SMTP_PORT" curl -sf -m 3 "$MAIL/api/v1/info"
   check "apps/mobile/.env matches the running stack" test -n "$(env_key)" -a "$(env_key)" = "$(stack_key)" -a "$(env_url)" = "$(api_url)"
   check "app server started by this skill answers on :$APP_PORT" our_server
   if [[ $(target) == web ]]; then
@@ -163,7 +180,7 @@ flow() {
     file=$(realpath "${file:-$MOBILE/e2e/web/tabs.mjs}")
     mkdir -p "$out"
     log "flow $(basename "$file") on web -> $out"
-    (cd "$MOBILE" && APP_URL=http://127.0.0.1:$APP_PORT OUT=$out node "$file")
+    (cd "$MOBILE" && APP_URL=http://127.0.0.1:$APP_PORT MAIL_URL=$MAIL OUT=$out node "$file")
     ls "$out"/*.png
     return
   fi
@@ -176,7 +193,7 @@ flow() {
   mkdir -p "$out"
   log "flow $(basename "${file:=$MOBILE/e2e/tabs.yaml}") on $platform -> $out"
   # takeScreenshot names land under $out/<date>/<flow>/takeScreenshot/; copied up to $out.
-  "$MAESTRO" --device "$device" test "$file" -e APP_ID="$app" \
+  "$MAESTRO" --device "$device" test "$file" -e APP_ID="$app" -e APP_URL="exp://127.0.0.1:$APP_PORT" -e MAIL_URL="$MAIL" \
     --test-output-dir "$out" --debug-output "$out/maestro"
   find "$out" -path '*/takeScreenshot/*.png' -exec cp {} "$out/" \;
   ls "$out"/*.png
@@ -196,5 +213,8 @@ case ${1:-} in
   doctor) doctor ;;
   flow) shift; flow "$@" ;;
   down) down ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  env)
+    [[ ! -f $STATE/api-port ]] || SUPABASE_API_PORT=$(<"$STATE/api-port")
+    for v in ${!SUPABASE_*}; do printf 'export %s=%s\n' "$v" "${!v}"; done ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

@@ -4,7 +4,7 @@ This directory is the maintained source for verifying what a previa user can do 
 
 ## Baseline preconditions
 
-- Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on 8081, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on 8081.
+- Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on this worktree's app port, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on the app port.
 - `verify.sh doctor` exits 0.
 - The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with no profile.
 - Never drive a stack that another session started or is using.
@@ -20,7 +20,7 @@ This directory is the maintained source for verifying what a previa user can do 
 ## Proof and skip reporting
 
 - Assert the copy that proves a state before you screenshot it.
-- For anything that writes, also read the row back: `docker exec supabase_db_previa psql -U postgres -c '<query>'`.
+- For anything that writes, also read the row back: `docker exec supabase_db_<project> psql -U postgres -c '<query>'`, with the project id that `verify.sh doctor` prints.
 - Report the run folder `.verify/runs/<timestamp>-<platform>/` with every proof.
 - Android has never run on this Mac (no SDK). Report it as not run. Never claim it from an iOS run.
 

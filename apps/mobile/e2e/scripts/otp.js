@@ -1,6 +1,6 @@
 // Puts the newest sign-in code sent to EMAIL into output.otp, read from local
-// mailpit (Supabase's mail catcher). Runs on the host, so 127.0.0.1 is the Mac.
-const base = 'http://127.0.0.1:54324/api/v1';
+// mailpit (Supabase's mail catcher) at MAIL_URL. Runs on the host, so 127.0.0.1 is the Mac.
+const base = `${MAIL_URL}/api/v1`;
 const found = json(http.get(`${base}/search?limit=1&query=${encodeURIComponent(`to:"${EMAIL}"`)}`).body);
 if (found.messages.length === 0) throw new Error(`mailpit has no mail for ${EMAIL}`);
 const mail = json(http.get(`${base}/message/${found.messages[0].ID}`).body);

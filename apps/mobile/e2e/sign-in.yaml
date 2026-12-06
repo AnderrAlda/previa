@@ -1,6 +1,6 @@
 # Signs the seeded user in through the real email-code screen.
 # The code is read from local mailpit, so no real inbox is involved.
-# Run through .claude/skills/verify/scripts/verify.sh, which sets APP_ID and OUT.
+# Run through .claude/skills/verify/scripts/verify.sh, which sets APP_ID, APP_URL, MAIL_URL and OUT.
 appId: ${APP_ID}
 env:
   EMAIL: prueba@previa.test
@@ -13,7 +13,7 @@ env:
       camera: allow
 # Opening the link while Expo Go's home screen is still launching times out.
 - stopApp
-- openLink: exp://127.0.0.1:8081
+- openLink: ${APP_URL}
 # clearState wipes Expo Go too, so its developer-menu intro sheet comes back
 # over the app and hides it from Maestro until dismissed.
 - extendedWaitUntil:
@@ -39,6 +39,7 @@ env:
     file: scripts/otp.js
     env:
       EMAIL: ${EMAIL}
+      MAIL_URL: ${MAIL_URL}
 - tapOn: "código"
 - inputText: ${output.otp}
 - tapOn: "entrar"
