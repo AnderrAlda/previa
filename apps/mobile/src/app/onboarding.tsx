@@ -5,7 +5,7 @@ import {
   type Database,
   type ProfileProblem,
 } from '@previa/core';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -14,14 +14,11 @@ import {
   StyleSheet,
   TextInput,
 } from 'react-native';
-import { z } from 'zod';
 import { recheckProfile, useAuth } from '../lib/auth';
+import { useCities } from '../data/queries';
 import { supabase } from '../lib/supabase';
 import { color, radius, space, type } from '../theme';
 import { Button, Screen, Text } from '../ui';
-
-const City = z.object({ id: CityId, name: z.string() });
-type City = z.infer<typeof City>;
 
 function message(problem: ProfileProblem): string {
   switch (problem.kind) {
@@ -50,24 +47,13 @@ function message(problem: ProfileProblem): string {
 // written, recheckProfile moves the gate to 'ready' and the tabs replace it.
 export default function OnboardingScreen() {
   const auth = useAuth();
-  const [cities, setCities] = useState<City[]>([]);
+  const citiesQuery = useCities();
+  const cities = citiesQuery.data ?? [];
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [homeCityId, setHomeCityId] = useState<CityId | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    void supabase
-      .from('cities')
-      .select('id, name')
-      .order('name')
-      .then(({ data, error }) => {
-        const parsed = z.array(City).safeParse(data);
-        if (error || !parsed.success) setError('no hemos podido traer las ciudades. prueba otra vez en un rato.');
-        else setCities(parsed.data);
-      });
-  }, []);
 
   async function save() {
     if (auth.status !== 'needsProfile') return;
@@ -87,6 +73,9 @@ export default function OnboardingScreen() {
     setError(message(problem));
     setBusy(false);
   }
+
+  const shownError =
+    error ?? (citiesQuery.isError ? 'no hemos podido traer las ciudades. prueba otra vez en un rato.' : null);
 
   return (
     <KeyboardAvoidingView
@@ -141,7 +130,7 @@ export default function OnboardingScreen() {
             );
           })}
           <Button label="listo" onPress={() => void save()} disabled={busy} />
-          {error ? <Text tone="accent">{error}</Text> : null}
+          {shownError ? <Text tone="accent">{shownError}</Text> : null}
           <Button variant="ghost" label="no soy yo, salir" onPress={() => void supabase.auth.signOut()} />
         </ScrollView>
       </Screen>

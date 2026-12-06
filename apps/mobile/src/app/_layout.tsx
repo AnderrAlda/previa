@@ -3,10 +3,12 @@ import { SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk/400Reg
 import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import { useFonts } from 'expo-font';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { queryClient } from '../data/client';
 import { useAuth } from '../lib/auth';
 import { color } from '../theme';
 
@@ -29,7 +31,7 @@ export default function RootLayout() {
   if (!booted) return null;
 
   return (
-    <>
+    <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -56,6 +58,6 @@ export default function RootLayout() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
-    </>
+    </QueryClientProvider>
   );
 }
