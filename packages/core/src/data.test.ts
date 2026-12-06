@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { DataFailure, decode, shouldRetry, toDataError, type DataError } from './data';
-import { City, OWN_PROFILE_SELECT, OwnProfile } from './rows';
+import { City, ListSummary, PROFILE_SELECT, Profile } from './rows';
 
 const madrid = '6f1c1d2e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
 const me = 'f0000000-0000-0000-0000-00000000000f';
@@ -20,7 +20,7 @@ describe('City', () => {
   });
 });
 
-describe('OwnProfile', () => {
+describe('Profile', () => {
   const row = {
     id: me,
     username: 'prueba',
@@ -29,7 +29,7 @@ describe('OwnProfile', () => {
   };
 
   it('parses the PostgREST row into camelCase', () => {
-    expect(OwnProfile.parse(row)).toEqual({
+    expect(Profile.parse(row)).toEqual({
       id: me,
       username: 'prueba',
       displayName: 'Prueba',
@@ -38,7 +38,7 @@ describe('OwnProfile', () => {
   });
 
   it('selects the columns the parser reads, through the named foreign key', () => {
-    expect(OWN_PROFILE_SELECT).toContain('profiles_home_city_id_fkey');
+    expect(PROFILE_SELECT).toContain('profiles_home_city_id_fkey');
   });
 
   it.each([
@@ -50,7 +50,19 @@ describe('OwnProfile', () => {
     ['a numeric display name', { ...row, display_name: 7 }],
     ['an invalid username', { ...row, username: 'No Valido!' }],
   ])('rejects %s', (_label, bad) => {
-    expect(OwnProfile.safeParse(bad).success).toBe(false);
+    expect(Profile.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('ListSummary', () => {
+  const row = { id: '1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9', title: 'Para empezar la noche', visibility: 'followers' };
+
+  it('parses a list row', () => {
+    expect(ListSummary.parse(row)).toEqual(row);
+  });
+
+  it('rejects a visibility the database does not have', () => {
+    expect(ListSummary.safeParse({ ...row, visibility: 'friends' }).success).toBe(false);
   });
 });
 

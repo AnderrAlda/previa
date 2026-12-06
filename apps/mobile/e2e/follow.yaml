@@ -1,0 +1,18 @@
+# Signs in, opens another user's profile by link, follows, then unfollows. Their followers venue
+# appears only while followed; the chosen venue never does.
+appId: ${APP_ID}
+---
+- runFlow: sign-in.yaml
+- openLink: ${APP_URL}/--/u/noctambula
+- assertVisible: ".*Terraza Luciérnaga.*"
+- assertNotVisible: ".*Rincón del Murciélago.*"
+- takeScreenshot: 1-publico
+- tapOn:
+    id: follow-button
+- assertVisible: ".*dejar de seguir.*"
+- assertVisible: ".*Rincón del Murciélago.*"
+- assertNotVisible: ".*Trastero Sin Nombre.*"
+- takeScreenshot: 2-siguiendo
+- tapOn: "dejar de seguir"
+- assertNotVisible: ".*Rincón del Murciélago.*"
+- takeScreenshot: 3-sin-seguir
