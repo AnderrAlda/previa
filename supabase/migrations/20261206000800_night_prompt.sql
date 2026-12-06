@@ -16,7 +16,7 @@ alter table public.cities
   add column time_zone text not null default 'Europe/Madrid'
     constraint cities_time_zone_valid check (public.is_time_zone(time_zone));
 
--- One prompt per city per week. week_of is the Monday of the city's local week.
+-- week_of is the Monday of the city's local week.
 create table public.night_prompts (
   city_id uuid not null references public.cities (id) on delete cascade,
   week_of date not null check (extract(isodow from week_of) = 1),
@@ -51,7 +51,6 @@ begin
 end;
 $$;
 
--- Creates this week's prompt for every city and claims the ones due now.
 -- A row more than 30 minutes late is never sent (new city, cron outage).
 -- Concurrent callers cannot both claim a row: the second waits on the row
 -- lock and its `sent_at is null` re-check fails.

@@ -55,9 +55,7 @@ export async function forgetPushToken(): Promise<void> {
   await supabase.from('push_tokens').delete().eq('token', token);
 }
 
-// Opens the screen a tapped notification points to, cold start included.
-// `ready` waits for a signed-in user and a mounted navigator; a tap made
-// before then is handled once they are.
+// A tap made before `ready` (cold start, signed out) is handled once it is.
 export const useNotificationTaps: (ready: boolean) => void =
   Platform.OS === 'web'
     ? () => {}

@@ -5,8 +5,8 @@ import { PUSH_MAX_USERS, PushResult } from '../../../packages/core/src/push.ts';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-// Called by pg_cron every 5 minutes. Delivery is at most once: the claim marks
-// the prompt sent before the push goes out, so a failed push is lost.
+// Delivery is at most once: the claim marks the prompt sent before the push
+// goes out, so a failed push is lost.
 Deno.serve(async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!serviceKey || req.headers.get('Authorization') !== `Bearer ${serviceKey}`) {

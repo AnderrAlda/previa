@@ -12,7 +12,7 @@ export const PushRequest = z.object({
 });
 export type PushRequest = z.infer<typeof PushRequest>;
 
-// The push function's success body. On 502 it carries the same counts.
+// On 502 the push function returns the same counts.
 export const PushResult = z.object({
   sent: z.number().int(),
   removed: z.number().int(),

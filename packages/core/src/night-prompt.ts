@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { CityId, UserId } from './ids.ts';
 import type { PushRequest } from './push.ts';
 
-// Screens a notification tap may open. Anything else in `data.url` is ignored.
 export const NotificationData = z.object({ url: z.enum(['/check-in']) });
 export type NotificationData = z.infer<typeof NotificationData>;
 
