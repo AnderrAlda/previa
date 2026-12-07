@@ -169,7 +169,8 @@ function Review({
   onRetake: () => void;
 }) {
   const auth = useAuth();
-  // Made once per capture: a retake remounts Review and gets a new id.
+  // Made once per capture: a retake remounts Review and gets a new id, so
+  // retaking is off once a send started (its response may only be lost).
   const [id] = useState(() => CheckinId.parse(randomUUID()));
   const submit = useSubmitCheckin();
 
@@ -216,7 +217,7 @@ function Review({
       )}
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button variant="ghost" label="repetir" disabled={submit.isPending} onPress={onRetake} />
+          <Button variant="ghost" label="repetir" disabled={!submit.isIdle} onPress={onRetake} />
         </View>
         <View style={styles.action}>
           <Button

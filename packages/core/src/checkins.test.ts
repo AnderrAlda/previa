@@ -13,7 +13,11 @@ describe('checkinPhotoPaths', () => {
     expect(front).not.toBe(back);
   });
 
-  it('gives a retry of the same check-in the same paths', () => {
-    expect(checkinPhotoPaths(owner, checkin)).toEqual(checkinPhotoPaths(owner, checkin));
+  it('never shares a photo between two check-ins', () => {
+    const other = CheckinId.parse('d0000000-0000-0000-0000-000000000002');
+    const a = checkinPhotoPaths(owner, checkin);
+    const b = checkinPhotoPaths(owner, other);
+    expect([b.front, b.back]).not.toContain(a.front);
+    expect([b.front, b.back]).not.toContain(a.back);
   });
 });

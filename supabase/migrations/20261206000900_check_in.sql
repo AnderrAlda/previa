@@ -5,7 +5,8 @@
 alter table public.nights add constraint nights_user_night_unique unique (user_id, night_of);
 
 -- A night runs from 18:00 to 08:00 local. Anything before 08:00 belongs to the
--- previous date, so 03:00 on Saturday is Friday's night.
+-- previous date, so 03:00 on Saturday is Friday's night; daytime joins that
+-- evening's night.
 create function public.night_of(p_at timestamptz, p_time_zone text)
 returns date
 language sql
