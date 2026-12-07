@@ -1,0 +1,90 @@
+# Contenido de arranque de Madrid.
+# Es contenido inventado de relleno: los sitios, las cuentas y las rutas no son
+# reales. El operador lo sustituye por sitios reales antes del lanzamiento.
+# Formato y uso: content/README.md
+
+city: Madrid
+time_zone: Europe/Madrid
+
+accounts:
+  - username: previa.madrid
+    display_name: previa Madrid
+    email: equipo.madrid@previa.test
+  - username: previa.noche
+    display_name: previa Noche
+    email: equipo.noche@previa.test
+
+venues:
+  - key: farol-azul
+    name: El Farol Azul
+    kind: bar
+    lat: 40.4251
+    lng: -3.7032
+  - key: vermut-trasluz
+    name: Vermut a Trasluz
+    kind: cocktail_bar
+    lat: 40.4142
+    lng: -3.7087
+  - key: sala-brasa
+    name: Sala Brasa
+    kind: club
+    lat: 40.4197
+    lng: -3.6948
+  - key: patio-grillo
+    name: Patio del Grillo
+    kind: bar
+    lat: 40.4093
+    lng: -3.7054
+  - key: nave-eco
+    name: Nave Eco
+    kind: rave
+    lat: 40.3918
+    lng: -3.6987
+  - key: teatro-farolillo
+    name: Teatro Farolillo
+    kind: concert
+    lat: 40.4208
+    lng: -3.7119
+
+lists:
+  - key: para-empezar
+    owner: previa.madrid
+    title: Para empezar la noche
+    description: Tres sitios donde se queda a las diez, se habla y se pide la primera ronda.
+    venues:
+      - venue: farol-azul
+        note: Mesa grande al fondo, ideal para grupos.
+      - venue: vermut-trasluz
+        note: Vermut de grifo y música baja hasta medianoche.
+      - venue: patio-grillo
+        note: El patio se llena pronto, mejor llegar temprano.
+  - key: para-bailar
+    owner: previa.noche
+    title: Para bailar hasta tarde
+    description: Dónde acabar cuando ya no hay metro.
+    venues:
+      - venue: sala-brasa
+        note: La pista se anima pasada la una.
+      - venue: nave-eco
+      - venue: teatro-farolillo
+        note: Conciertos los jueves, mirad la programación.
+
+routes:
+  - owner: previa.madrid
+    night_of: 2026-11-28
+    review: Una noche tranquila que acabó en pista.
+    stops:
+      - venue: farol-azul
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
+      - venue: vermut-trasluz
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
+      - venue: sala-brasa
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
+  - owner: previa.noche
+    night_of: 2026-11-28
+    review: Concierto y última copa en el patio.
+    stops:
+      - venue: teatro-farolillo
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
+      - venue: patio-grillo
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
