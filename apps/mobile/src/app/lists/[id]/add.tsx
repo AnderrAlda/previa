@@ -1,4 +1,4 @@
-import { parseItemNote, rankVenues, type ListProblem, type Venue } from '@previa/core';
+import { parseItemNote, rankVenues, type ListId, type ListProblem, type Venue } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -11,7 +11,6 @@ import { useHere } from '../../../lib/location';
 import { problemMessage } from '../../../lists/labels';
 import { color, space } from '../../../theme';
 import { Button, Screen, Text, TextField } from '../../../ui';
-import type { ListId } from '@previa/core';
 
 export default function AddToListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
