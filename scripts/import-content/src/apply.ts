@@ -31,13 +31,14 @@ export async function apply(plan: Plan, client: Client, photos: Photos): Promise
   const cityId = CityId.parse(city.id);
 
   for (const { id, email } of plan.authUsers) {
+    const table = `auth.users ${email}`;
     const found = await client.auth.admin.getUserById(id);
-    if (found.error && found.error.status !== 404) throwOn('auth.users', found.error);
+    if (found.error && found.error.status !== 404) throwOn(table, found.error);
     if (found.data.user) {
       if (found.data.user.email === email) continue;
-      throwOn('auth.users', (await client.auth.admin.updateUserById(id, { email, email_confirm: true })).error);
+      throwOn(table, (await client.auth.admin.updateUserById(id, { email, email_confirm: true })).error);
     } else {
-      throwOn('auth.users', (await client.auth.admin.createUser({ id, email, email_confirm: true })).error);
+      throwOn(table, (await client.auth.admin.createUser({ id, email, email_confirm: true })).error);
     }
   }
 

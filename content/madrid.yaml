@@ -9,10 +9,10 @@ time_zone: Europe/Madrid
 accounts:
   - username: previa.madrid
     display_name: previa Madrid
-    email: madrid@previa.test
+    email: equipo.madrid@previa.test
   - username: previa.noche
     display_name: previa Noche
-    email: noche@previa.test
+    email: equipo.noche@previa.test
 
 venues:
   - key: farol-azul
@@ -75,16 +75,16 @@ routes:
     review: Una noche tranquila que acabó en pista.
     stops:
       - venue: farol-azul
-        photos: { front: fotos/a.jpg, back: fotos/b.jpg }
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
       - venue: vermut-trasluz
-        photos: { front: fotos/a.jpg, back: fotos/b.jpg }
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
       - venue: sala-brasa
-        photos: { front: fotos/a.jpg, back: fotos/b.jpg }
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
   - owner: previa.noche
     night_of: 2026-11-28
     review: Concierto y última copa en el patio.
     stops:
       - venue: teatro-farolillo
-        photos: { front: fotos/a.jpg, back: fotos/b.jpg }
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
       - venue: patio-grillo
-        photos: { front: fotos/a.jpg, back: fotos/b.jpg }
+        photos: { front: madrid/fotos/a.jpg, back: madrid/fotos/b.jpg }
