@@ -85,14 +85,14 @@ values (
   (select id from public.cities where name = 'Madrid')
 );
 
-insert into public.venues (city_id, name, kind, visibility, created_by, lat, lng)
-select c.id, v.name, v.kind::public.venue_kind, v.visibility::public.visibility,
+insert into public.venues (id, city_id, name, kind, visibility, created_by, lat, lng)
+select v.id::uuid, c.id, v.name, v.kind::public.venue_kind, v.visibility::public.visibility,
   'f0000000-0000-0000-0000-0000000000b0', v.lat, v.lng
 from (values
-  ('Terraza Luciérnaga', 'bar', 'public', 40.4172, -3.7031),
-  ('Rincón del Murciélago', 'cocktail_bar', 'followers', 40.4196, -3.7089),
-  ('Trastero Sin Nombre', 'party', 'chosen', 40.4143, -3.6998)
-) as v(name, kind, visibility, lat, lng)
+  ('b0000000-0000-0000-0000-0000000000a1', 'Terraza Luciérnaga', 'bar', 'public', 40.4172, -3.7031),
+  ('b0000000-0000-0000-0000-0000000000a2', 'Rincón del Murciélago', 'cocktail_bar', 'followers', 40.4196, -3.7089),
+  ('b0000000-0000-0000-0000-0000000000a3', 'Trastero Sin Nombre', 'party', 'chosen', 40.4143, -3.6998)
+) as v(id, name, kind, visibility, lat, lng)
 cross join (select id from public.cities where name = 'Madrid') c;
 
 insert into public.lists (user_id, title, visibility)

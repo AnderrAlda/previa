@@ -1,11 +1,18 @@
 import {
+  CHECKIN_PHOTOS_BUCKET,
   decode,
   Venue,
+  VenueCheckin,
+  VenueId,
+  VenueVibe,
+  VENUE_CHECKIN_SELECT,
   VENUE_SELECT,
+  VENUE_VIBE_SELECT,
   venueInsertProblem,
   type CityId,
   type Database,
   type NewVenue,
+  type VenuePage,
   type VenueProblem,
 } from '@previa/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -49,5 +56,55 @@ export function useCreateVenue() {
   return useMutation({
     mutationFn: createVenue,
     onSuccess: (_venue, { cityId }) => queryClient.invalidateQueries({ queryKey: ['venues', cityId] }),
+  });
+}
+
+const SIGNED_URL_SECONDS = 3600;
+const CHECKIN_LIMIT = 30;
+
+export type VenueShot = VenueCheckin & { urls: { front: string; back: string } };
+export type VenueFicha = Omit<VenuePage, 'checkins'> & { checkins: VenueShot[] };
+
+// RLS decides everything: a venue the viewer cannot see comes back null, and so do its check-ins and photos.
+async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
+  const [venue, vibe, checkins] = await Promise.all([
+    supabase.from('venues').select(VENUE_SELECT).eq('id', id).maybeSingle(),
+    supabase.from('venue_vibe').select(VENUE_VIBE_SELECT).eq('venue_id', id).maybeSingle(),
+    supabase
+      .from('checkins')
+      .select(VENUE_CHECKIN_SELECT)
+      .eq('venue_id', id)
+      .order('created_at', { ascending: false })
+      .limit(CHECKIN_LIMIT),
+  ]);
+  if (venue.data === null && venue.error === null) return null;
+  const rows = decode(z.array(VenueCheckin), checkins);
+
+  const signed = await supabase.storage
+    .from(CHECKIN_PHOTOS_BUCKET)
+    .createSignedUrls(
+      rows.flatMap(({ photos }) => [photos.front, photos.back]),
+      SIGNED_URL_SECONDS,
+    );
+  const urlOf = new Map(signed.data?.flatMap((s) => (s.signedUrl ? [[s.path, s.signedUrl] as const] : [])));
+  const shots = rows.flatMap((row) => {
+    const front = urlOf.get(row.photos.front);
+    const back = urlOf.get(row.photos.back);
+    return front && back ? [{ ...row, urls: { front, back } }] : [];
+  });
+
+  return {
+    venue: decode(Venue, venue),
+    vibe: vibe.data === null && vibe.error === null ? null : decode(VenueVibe, vibe),
+    checkins: shots,
+  };
+}
+
+export function useVenuePage(id: string | undefined) {
+  const parsed = VenueId.safeParse(id);
+  return useQuery({
+    queryKey: ['venue', id],
+    queryFn: () => fetchVenuePage(VenueId.parse(id)),
+    enabled: parsed.success,
   });
 }

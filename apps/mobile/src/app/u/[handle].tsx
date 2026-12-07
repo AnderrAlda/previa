@@ -81,7 +81,14 @@ function UserProfile({ page }: { page: UserPage }) {
       {venues.length === 0 ? (
         <Text tone="muted">ninguno a la vista.</Text>
       ) : (
-        venues.map((venue) => <Row key={venue.id} title={venue.name} visibility={venue.visibility} />)
+        venues.map((venue) => (
+          <Row
+            key={venue.id}
+            title={venue.name}
+            visibility={venue.visibility}
+            onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+          />
+        ))
       )}
 
       <Text variant="stamp" tone="muted">

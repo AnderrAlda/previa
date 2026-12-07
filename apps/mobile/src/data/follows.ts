@@ -105,6 +105,7 @@ export function useFollow() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['user'] }),
         queryClient.invalidateQueries({ queryKey: ['venues'] }),
+        queryClient.invalidateQueries({ queryKey: ['venue'] }),
         queryClient.invalidateQueries({ queryKey: ['list'] }),
       ]);
     },

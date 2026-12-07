@@ -15,6 +15,7 @@ export function useSaveRating() {
   return useMutation({
     mutationFn: saveRating,
     retry: shouldRetry,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['venues'] }),
+    onSuccess: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey: ['venues'] }), queryClient.invalidateQueries({ queryKey: ['venue'] })]),
   });
 }

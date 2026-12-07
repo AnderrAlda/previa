@@ -52,6 +52,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="u/[handle]" />
           <Stack.Screen name="lists" />
+          <Stack.Screen name="venue/[id]" />
           <Stack.Screen
             name="check-in"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}
