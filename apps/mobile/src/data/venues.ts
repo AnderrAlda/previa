@@ -80,12 +80,13 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
 
-  const signed = await supabase.storage
-    .from(CHECKIN_PHOTOS_BUCKET)
-    .createSignedUrls(
-      rows.flatMap(({ photos }) => [photos.front, photos.back]),
-      SIGNED_URL_SECONDS,
-    );
+  const signed =
+    rows.length === 0
+      ? { data: [] }
+      : await supabase.storage.from(CHECKIN_PHOTOS_BUCKET).createSignedUrls(
+          rows.flatMap(({ photos }) => [photos.front, photos.back]),
+          SIGNED_URL_SECONDS,
+        );
   const urlOf = new Map(signed.data?.flatMap((s) => (s.signedUrl ? [[s.path, s.signedUrl] as const] : [])));
   const shots = rows.flatMap((row) => {
     const front = urlOf.get(row.photos.front);

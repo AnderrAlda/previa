@@ -73,7 +73,6 @@ export function reviewsOf(checkins: readonly VenueCheckin[]): VenueReview[] {
   });
 }
 
-// 850 -> "8,50 €", 300 -> "3 €".
 export function formatEuros(cents: number): string {
   const euros = Math.floor(cents / 100);
   const rest = cents % 100;

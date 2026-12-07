@@ -34,6 +34,8 @@ export default function VenueScreen() {
       </Pressable>
       {!validId ? (
         <Locked />
+      ) : page.data ? (
+        <Ficha page={page.data} />
       ) : page.isError ? (
         <View style={styles.state}>
           <Text tone="muted">no hemos podido traer este sitio.</Text>
@@ -43,10 +45,8 @@ export default function VenueScreen() {
         <Text variant="title" tone="muted">
           …
         </Text>
-      ) : page.data === null ? (
-        <Locked />
       ) : (
-        <Ficha page={page.data} />
+        <Locked />
       )}
     </Screen>
   );
