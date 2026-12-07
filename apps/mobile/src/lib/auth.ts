@@ -1,3 +1,4 @@
+import { UserId } from '@previa/core';
 import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { forgetPushToken } from '../push';
@@ -73,4 +74,9 @@ function subscribe(listener: () => void) {
 
 export function useAuth(): AuthState {
   return useSyncExternalStore(subscribe, () => state);
+}
+
+export function useMyId(): UserId | null {
+  const auth = useAuth();
+  return 'session' in auth ? UserId.parse(auth.session.user.id) : null;
 }

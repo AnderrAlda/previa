@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { Share } from 'react-native';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
@@ -36,6 +37,7 @@ export default function TuScreen() {
         </Text>
       )}
       <Text tone="muted">tus noches, tus sitios y tus listas. todavía no has salido.</Text>
+      <Button variant="ghost" label="ajustes" onPress={() => router.push('/settings')} />
       <Button variant="ghost" label="cerrar sesión" onPress={() => void signOut()} />
     </Screen>
   );

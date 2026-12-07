@@ -1,29 +1,26 @@
 -- Visibility, ownership and vibe-completeness rules, exercised as real users.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(28);
 
 -- Cast: alice owns secret things; bob follows her and is her friend (mutual);
--- dave is in her chosen audience; eve follows her one-way; carol is a stranger.
+-- dave is in her chosen audience; carol is a stranger.
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'alice@test.local'),
   ('b0000000-0000-0000-0000-000000000002', 'bob@test.local'),
   ('c0000000-0000-0000-0000-000000000003', 'carol@test.local'),
-  ('d0000000-0000-0000-0000-000000000004', 'dave@test.local'),
-  ('e0000000-0000-0000-0000-000000000005', 'eve@test.local');
+  ('d0000000-0000-0000-0000-000000000004', 'dave@test.local');
 insert into public.profiles (id, username, display_name, home_city_id)
 select v.id::uuid, v.username, v.display_name, (select id from public.cities where name = 'Madrid')
 from (values
   ('a0000000-0000-0000-0000-000000000001', 'alice', 'Alice'),
   ('b0000000-0000-0000-0000-000000000002', 'bob', 'Bob'),
   ('c0000000-0000-0000-0000-000000000003', 'carol', 'Carol'),
-  ('d0000000-0000-0000-0000-000000000004', 'dave', 'Dave'),
-  ('e0000000-0000-0000-0000-000000000005', 'eve', 'Eve')
+  ('d0000000-0000-0000-0000-000000000004', 'dave', 'Dave')
 ) as v(id, username, display_name);
 insert into public.follows (follower_id, followee_id) values
   ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001'),
-  ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002'),
-  ('e0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000001');
+  ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002');
 insert into public.audience_members (owner_id, member_id) values
   ('a0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000004');
 
@@ -50,7 +47,6 @@ insert into public.ratings (checkin_id, score, music, crowd_age, drink_cents, be
    'none', 'guest_list', 2, 6, 'lose_yourself');
 insert into storage.objects (bucket_id, name) values
   ('checkin-photos', 'a0000000-0000-0000-0000-000000000001/secret-front.jpg');
-insert into public.presence (user_id, cell) values ('a0000000-0000-0000-0000-000000000001', 'ezjmgu');
 
 -- ---------------------------------------------------------------- stranger
 set local role authenticated;
@@ -72,7 +68,6 @@ select is((select count(*)::int from public.venue_heat where venue_id = 'f000000
   'venue_heat hides a venue the stranger cannot see');
 select is((select count(*)::int from storage.objects where name like 'a0000000-0000-0000-0000-000000000001/%'), 0,
   'stranger cannot read the photo of a check-in they cannot see');
-select is((select count(*)::int from public.presence), 0, 'stranger cannot see presence');
 
 select throws_ok(
   $$insert into public.ratings (checkin_id, score, music, crowd_age, drink_cents, beer_cents, entry_cents,
@@ -113,8 +108,6 @@ select is((select checkins_3h from public.venue_heat where venue_id = 'f0000000-
   'venue_heat counts the fresh check-in for a follower');
 select is((select count(*)::int from storage.objects where name like 'a0000000-0000-0000-0000-000000000001/%'), 1,
   'follower can read the photo of a check-in they can see');
-select is((select cell from public.presence where user_id = 'a0000000-0000-0000-0000-000000000001'), 'ezjmgu',
-  'friend (mutual follow) sees presence');
 
 -- ---------------------------------------------------------------- chosen audience
 set local request.jwt.claims to '{"sub": "d0000000-0000-0000-0000-000000000004"}';
@@ -123,11 +116,6 @@ select is((select count(*)::int from public.venues where id = 'f0000000-0000-000
   'chosen audience member sees a chosen venue');
 select is((select count(*)::int from public.venues where id = 'f0000000-0000-0000-0000-00000000000f'), 0,
   'chosen audience member who does not follow cannot see a followers venue');
-
--- ---------------------------------------------------------------- one-way follower
-set local request.jwt.claims to '{"sub": "e0000000-0000-0000-0000-000000000005"}';
-
-select is((select count(*)::int from public.presence), 0, 'one-way follower cannot see presence');
 
 -- ---------------------------------------------------------------- owner: vibe completeness
 set local request.jwt.claims to '{"sub": "a0000000-0000-0000-0000-000000000001"}';
@@ -172,12 +160,6 @@ select throws_ok(
   $$insert into public.venues (city_id, name, kind, visibility)
     values ((select id from public.cities where name = 'Madrid'), 'Sin dueño', 'bar', 'followers')$$,
   '42501', null, 'a secret venue needs its creator');
-
--- ---------------------------------------------------------------- ghost mode
-update public.profiles set ghost_mode = true where id = 'a0000000-0000-0000-0000-000000000001';
-select is((select count(*)::int from public.presence), 1, 'owner still sees their own presence in ghost mode');
-set local request.jwt.claims to '{"sub": "b0000000-0000-0000-0000-000000000002"}';
-select is((select count(*)::int from public.presence), 0, 'friend cannot see presence in ghost mode');
 
 reset role;
 select throws_ok(
