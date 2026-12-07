@@ -6,7 +6,7 @@ This directory is the maintained source for verifying what a previa user can do 
 
 - Run `verify.sh up` for a fresh stack: migrations, `supabase/seed.sql`, mailpit, Metro on this worktree's app port, and the iOS simulator with Expo Go. Where no simulator exists, run `verify.sh up web` instead: the same stack, with the web export on the app port.
 - `verify.sh doctor` exits 0.
-- The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with profile `prueba` in Madrid. A second user `noche@previa.test` (id `f0000000-0000-0000-0000-0000000000b0`, profile `noctambula`, Madrid) owns three venues (`Terraza Luciérnaga` public, `Rincón del Murciélago` followers, `Trastero Sin Nombre` chosen) and two lists (`Para empezar la noche` public, `Después de las tres` followers). `prueba` does not follow `noctambula`.
+- The seed has 4 cities (Madrid, Barcelona, Valencia, Bilbao), 20 invented venues, and auth user `prueba@previa.test` (id `f0000000-0000-0000-0000-00000000000f`) with profile `prueba` in Madrid. A second user `noche@previa.test` (id `f0000000-0000-0000-0000-0000000000b0`, profile `noctambula`, Madrid) owns three venues with fixed ids (`Terraza Luciérnaga` public `b0000000-0000-0000-0000-0000000000a1`, `Rincón del Murciélago` followers `...a2`, `Trastero Sin Nombre` chosen `...a3`) and two lists (`Para empezar la noche` public, `Después de las tres` followers). `prueba` does not follow `noctambula`.
 - Never drive a stack that another session started or is using.
 
 ## Driving conventions
@@ -36,4 +36,5 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Check-in](./check-in.md) covers the camera, the double photo, and review.
 - [Follow](./follow.md) covers another user's profile at `u/<handle>`, follow and unfollow, and the venues that follow unlocks.
 - [Lists](./lists.md) covers `listas`, the list form, adding venues with a note, reordering, and who sees a list.
+- [Venue](./venue.md) covers the venue page at `venue/<id>`: score, vibe, photos, reviews, and the lock for secret venues.
 - [Rating](./rating.md) covers the post-check-in form (`puntuar`), the missing-fields message, the review filter, and `nota guardada`.

@@ -9,7 +9,7 @@ import {
   type UserId,
   type VenueId,
 } from '@previa/core';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 
 // One per capture: the id is made when the photos are taken and every retry
@@ -46,5 +46,10 @@ async function submitCheckin(draft: CheckinDraft): Promise<Checkin> {
 }
 
 export function useSubmitCheckin() {
-  return useMutation({ mutationFn: submitCheckin, retry: shouldRetry });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: submitCheckin,
+    retry: shouldRetry,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['venue'] }),
+  });
 }

@@ -104,10 +104,17 @@ function ItemRow({ listId, item, owner, first, last, onMove, onRemove }: RowProp
   return (
     <View style={styles.row}>
       <View style={styles.rowText}>
-        <Text>{venue.name}</Text>
-        <Text variant="label" tone="muted">
-          {KIND_LABEL[venue.kind]}
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`ver ${venue.name}`}
+          onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+          style={styles.rowText}
+        >
+          <Text>{venue.name}</Text>
+          <Text variant="label" tone="muted">
+            {KIND_LABEL[venue.kind]}
+          </Text>
+        </Pressable>
         {owner ? <NoteEditor listId={listId} item={item} /> : item.note ? <Text tone="muted">{item.note}</Text> : null}
         {owner ? (
           <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={`quitar ${venue.name}`}>
