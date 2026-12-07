@@ -1,7 +1,7 @@
 -- Presence: a check-in publishes a neighbourhood, friends read it for 6 hours, ghost mode hides it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 -- Expected values from the standard geohash algorithm, computed outside Postgres.
 select is(public.geohash6(40.7128, -74.0060), 'dr5reg', 'geohash6 of New York');
@@ -32,18 +32,18 @@ insert into public.venues (id, city_id, name, kind, lat, lng) values
   ('e0000000-0000-0000-0000-000000000001', (select id from public.cities where name = 'Madrid'),
    'Bar Dos de Mayo', 'bar', 40.4262, -3.7041),
   ('e0000000-0000-0000-0000-000000000002', (select id from public.cities where name = 'Madrid'),
-   'Fiesta Sin Mapa', 'party', null, null);
+   'Fiesta Sin Mapa', 'party', null, null),
+  ('e0000000-0000-0000-0000-000000000003', (select id from public.cities where name = 'Madrid'),
+   'Venta del Cerro', 'bar', 40.6000, -3.7000);
 insert into storage.objects (bucket_id, name)
 select 'checkin-photos', 'a0000000-0000-0000-0000-000000000001/' || n || '-' || side || '.jpg'
 from generate_series(1, 7) n cross join (values ('front'), ('back')) s(side);
 
--- Alice's n-th check-in at a venue, with photos already uploaded.
 create function pg_temp.check_in(n int, venue uuid) returns void language sql as $$
   select from public.check_in(('d0000000-0000-0000-0000-00000000000' || n)::uuid, venue,
     'a0000000-0000-0000-0000-000000000001/' || n || '-front.jpg',
     'a0000000-0000-0000-0000-000000000001/' || n || '-back.jpg');
 $$;
--- What the caller can read of alice's presence: cell, city and zone.
 create function pg_temp.alice_seen() returns table (cell text, city text, zone text) language sql as $$
   select p.cell, c.name, z.name from public.presence p
   join public.cities c on c.id = p.city_id left join public.zones z on z.id = p.zone_id
@@ -53,7 +53,6 @@ create function pg_temp.as_user(id text) returns void language sql as $$
   select set_config('role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', id)::text, true);
 $$;
 
--- ---------------------------------------------------------------- publishing
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select pg_temp.check_in(1, 'e0000000-0000-0000-0000-000000000001');
 select results_eq('select * from pg_temp.alice_seen()', $$values ('ezjmgx', 'Madrid', 'Malasaña')$$,
@@ -78,8 +77,12 @@ select pg_temp.check_in(3, (select id from public.venues where name = 'Vermut y 
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 select results_eq('select cell, zone from pg_temp.alice_seen()', $$values ('ezjmgt', 'Sol')$$,
   'the next check-in moves the presence to the new venue');
+select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
+select pg_temp.check_in(7, 'e0000000-0000-0000-0000-000000000003');
+select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
+select results_eq('select city, zone from pg_temp.alice_seen()', $$values ('Madrid', null::text)$$,
+  'a venue more than 3 km from every zone is labelled by its city');
 
--- ---------------------------------------------------------------- ghost mode
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 update public.profiles set ghost_mode = true where id = 'a0000000-0000-0000-0000-000000000001';
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
@@ -97,7 +100,6 @@ update public.profiles set ghost_mode = false where id = 'a0000000-0000-0000-000
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 select is((select count(*)::int from public.presence), 0, 'leaving ghost mode reveals nothing from while ghosted');
 
--- ---------------------------------------------------------------- expiry
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select pg_temp.check_in(5, 'e0000000-0000-0000-0000-000000000001');
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');

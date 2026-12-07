@@ -1,7 +1,4 @@
-// Presence on the noche tab: a friend's check-in shows as "Noctámbula anda por Malasaña", their ghost
-// mode hides it, and prueba's own ghost switch lives in ajustes. The other user acts through SQL,
-// because the web build has one signed-in session. Run through verify.sh, which exports
-// SUPABASE_PROJECT_ID.
+// The other user acts through SQL, because the web build has one signed-in session.
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { signIn } from './sign-in.mjs';
@@ -9,14 +6,13 @@ import { signIn } from './sign-in.mjs';
 const { APP_URL, OUT, SUPABASE_PROJECT_ID = 'previa' } = process.env;
 const PRUEBA = 'f0000000-0000-0000-0000-00000000000f';
 const NOCTAMBULA = 'f0000000-0000-0000-0000-0000000000b0';
-const RINCON = 'b0000000-0000-0000-0000-0000000000a2'; // seeded in Malasaña
+const RINCON = 'b0000000-0000-0000-0000-0000000000a2';
 
 const sql = (query) =>
   execFileSync('docker', ['exec', `supabase_db_${SUPABASE_PROJECT_ID}`, 'psql', '-U', 'postgres', '-tAc', query], {
     encoding: 'utf8',
   }).trim();
 
-// Mutual follow, then a check-in by noctambula at Rincón del Murciélago: the trigger publishes it.
 const setUp = () =>
   sql(`
     insert into public.follows (follower_id, followee_id) values

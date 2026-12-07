@@ -1,7 +1,5 @@
 -- Where your people are tonight: a neighbourhood, never a point.
--- A check-in publishes its venue's cell and nearest zone; friends read it for 6 hours.
 
--- A gazetteer of neighbourhood centre points. Written by migrations and seeds.
 create table public.zones (
   id uuid primary key default gen_random_uuid(),
   city_id uuid not null references public.cities (id),
@@ -37,7 +35,6 @@ declare
   ch int := 0;
   hash text := '';
 begin
-  -- 30 bits, alternating longitude and latitude, 5 bits per character.
   for i in 0..29 loop
     if i % 2 = 0 then
       mid := (lng_lo + lng_hi) / 2;
@@ -55,6 +52,7 @@ begin
 end;
 $$;
 
+-- The nearest zone within 3 km names the place; with none that close, the city does.
 -- Answering the "¿dónde estás?" prompt opens the check-in, so this one trigger covers both paths.
 -- Security definer because nobody, the owner included, may read a stale row, and an upsert must
 -- see the row it replaces. The check-in itself already passed RLS as the caller.
@@ -72,6 +70,7 @@ begin
   select new.user_id, public.geohash6(v.lat, v.lng), v.city_id,
     (select z.id from public.zones z
      where z.city_id = v.city_id
+       and (z.lat - v.lat) ^ 2 + ((z.lng - v.lng) * cos(radians(v.lat))) ^ 2 < (3 / 111.32) ^ 2
      order by (z.lat - v.lat) ^ 2 + ((z.lng - v.lng) * cos(radians(v.lat))) ^ 2
      limit 1)
   from public.venues v
@@ -105,8 +104,7 @@ create trigger profiles_ghost_forgets_presence
 revoke execute on function public.publish_presence() from public, anon, authenticated;
 revoke execute on function public.forget_presence() from public, anon, authenticated;
 
--- Only the triggers above write presence. The old owner policy was `for all`, which also let the
--- owner read a stale row; reads now go through presence_read alone.
+-- Only the triggers above write presence.
 drop policy presence_owner_write on public.presence;
 drop policy presence_read on public.presence;
 create policy presence_read on public.presence for select to authenticated

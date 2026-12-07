@@ -30,7 +30,6 @@ from (values
 ) as v(city, name, kind, lat, lng)
 join public.cities c on c.name = v.city;
 
--- Neighbourhood centres for presence ("por Malasaña"). Approximate, real barrios.
 insert into public.zones (city_id, name, lat, lng)
 select c.id, z.name, z.lat, z.lng
 from (values

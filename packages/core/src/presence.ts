@@ -22,7 +22,7 @@ export const FriendPresence = z
   }));
 export type FriendPresence = z.infer<typeof FriendPresence>;
 
-// A neighbourhood, or the city when the venue is far from every known zone.
+// A neighbourhood, or the city when no zone is within 3 km of the venue.
 export function presenceLabel(p: Pick<FriendPresence, 'zone' | 'city'>): string {
   return `por ${p.zone ?? p.city}`;
 }
