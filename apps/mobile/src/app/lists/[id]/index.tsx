@@ -1,0 +1,207 @@
+import { parseItemNote, type List, type ListItem, type ListProblem } from '@previa/core';
+import { Feather } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KIND_LABEL } from '../../../check-in/labels';
+import {
+  ListFailure,
+  useEditNote,
+  useIsOwner,
+  useList,
+  useListOwner,
+  useMoveItem,
+  useRemoveItem,
+} from '../../../data/lists';
+import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
+import { color, space } from '../../../theme';
+import { Button, Screen, Text, TextField } from '../../../ui';
+
+export default function ListScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const list = useList(id);
+
+  return (
+    <Screen>
+      <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/listas'))} hitSlop={space.md}>
+        <Text tone="muted">atrás</Text>
+      </Pressable>
+      {list.isError ? (
+        <View style={styles.stack}>
+          <Text tone="muted">no hemos podido traer esta lista.</Text>
+          <Button variant="ghost" label="reintentar" onPress={() => void list.refetch()} />
+        </View>
+      ) : list.isPending ? (
+        <Text variant="title" tone="muted">
+          …
+        </Text>
+      ) : list.data === null ? (
+        <Text tone="muted">esta lista no existe o no la puedes ver.</Text>
+      ) : (
+        <ListView list={list.data} />
+      )}
+    </Screen>
+  );
+}
+
+function ListView({ list }: { list: List }) {
+  const isOwner = useIsOwner(list);
+  const owner = useListOwner(list.ownerId);
+  const move = useMoveItem(list.id);
+  const remove = useRemoveItem(list.id);
+  const note = AUDIENCE_NOTE[list.visibility];
+  const failed = move.isError || remove.isError;
+
+  return (
+    <ScrollView contentContainerStyle={styles.stack}>
+      <Text variant="title">{list.title}</Text>
+      {list.description ? <Text>{list.description}</Text> : null}
+      {owner.data ? <Text tone="muted">de @{owner.data.username}</Text> : null}
+      {note ? (
+        <Text variant="label" tone="muted">
+          {note}
+        </Text>
+      ) : null}
+      {isOwner ? (
+        <View style={styles.actions}>
+          <Button label="añadir sitio" onPress={() => router.push({ pathname: '/lists/[id]/add', params: { id: list.id } })} />
+          <Button variant="ghost" label="editar" onPress={() => router.push({ pathname: '/lists/[id]/edit', params: { id: list.id } })} />
+        </View>
+      ) : null}
+      {failed ? <Text tone="accent">no ha salido. prueba otra vez.</Text> : null}
+      {list.items.length === 0 ? (
+        <Text tone="muted">{isOwner ? 'aún no hay sitios. añade el primero.' : 'aún no hay sitios.'}</Text>
+      ) : (
+        list.items.map((item, i) => (
+          <ItemRow
+            key={item.venue.id}
+            listId={list.id}
+            item={item}
+            owner={isOwner}
+            first={i === 0}
+            last={i === list.items.length - 1}
+            onMove={(by) => move.mutate({ from: i, to: i + by })}
+            onRemove={() => remove.mutate(item.venue.id)}
+          />
+        ))
+      )}
+    </ScrollView>
+  );
+}
+
+type RowProps = {
+  listId: List['id'];
+  item: ListItem;
+  owner: boolean;
+  first: boolean;
+  last: boolean;
+  onMove: (by: -1 | 1) => void;
+  onRemove: () => void;
+};
+
+function ItemRow({ listId, item, owner, first, last, onMove, onRemove }: RowProps) {
+  const { venue } = item;
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowText}>
+        <Text>{venue.name}</Text>
+        <Text variant="label" tone="muted">
+          {KIND_LABEL[venue.kind]}
+        </Text>
+        {owner ? <NoteEditor listId={listId} item={item} /> : item.note ? <Text tone="muted">{item.note}</Text> : null}
+        {owner ? (
+          <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={`quitar ${venue.name}`}>
+            <Text variant="label" tone="muted">
+              quitar
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {owner ? (
+        <View style={styles.moves}>
+          <MoveButton icon="chevron-up" label={`subir ${venue.name}`} disabled={first} onPress={() => onMove(-1)} />
+          <MoveButton icon="chevron-down" label={`bajar ${venue.name}`} disabled={last} onPress={() => onMove(+1)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function MoveButton({ icon, label, disabled, onPress }: { icon: 'chevron-up' | 'chevron-down'; label: string; disabled: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.move, disabled && styles.dim]}
+    >
+      <Feather name={icon} size={20} color={color.text} />
+    </Pressable>
+  );
+}
+
+function NoteEditor({ listId, item }: { listId: List['id']; item: ListItem }) {
+  const edit = useEditNote(listId);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState<ListProblem | null>(null);
+
+  async function save() {
+    const parsed = parseItemNote(draft ?? '');
+    if (!parsed.ok) return setProblem(parsed.problem);
+    try {
+      await edit.mutateAsync({ venueId: item.venue.id, note: parsed.value });
+      setProblem(null);
+      setDraft(null);
+    } catch (e) {
+      setProblem(e instanceof ListFailure ? e.problem : { kind: 'unknown' });
+    }
+  }
+
+  if (draft === null) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`nota de ${item.venue.name}`}
+        onPress={() => setDraft(item.note)}
+        hitSlop={space.sm}
+      >
+        <Text tone="muted">{item.note || 'añadir nota'}</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <View style={styles.stack}>
+      <TextField
+        accessibilityLabel={`nota de ${item.venue.name}`}
+        value={draft}
+        onChangeText={setDraft}
+        placeholder="una nota"
+        maxLength={280}
+        autoFocus
+      />
+      <Button label="guardar nota" onPress={() => void save()} disabled={edit.isPending} />
+      <Button variant="ghost" label="cancelar" onPress={() => { setDraft(null); setProblem(null); }} />
+      {problem ? <Text tone="accent">{problemMessage(problem)}</Text> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: space.md, paddingBottom: space.xxl },
+  actions: { gap: space.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: space.md,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+  },
+  rowText: { flex: 1, gap: space.xs },
+  moves: { gap: space.xs },
+  move: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dim: { opacity: 0.3 },
+});

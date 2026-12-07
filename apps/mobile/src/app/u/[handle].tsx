@@ -2,9 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
 import { space } from '../../theme';
+import { AUDIENCE_NOTE } from '../../lists/labels';
 import { Button, Screen, Text } from '../../ui';
 
-const AUDIENCE_NOTE = { public: null, followers: 'solo seguidores', chosen: 'secreto' } as const;
 
 export default function UserScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -35,17 +35,18 @@ export default function UserScreen() {
   );
 }
 
-function Row({ title, visibility }: { title: string; visibility: keyof typeof AUDIENCE_NOTE }) {
+function Row({ title, visibility, onPress }: { title: string; visibility: keyof typeof AUDIENCE_NOTE; onPress?: () => void }) {
   const note = AUDIENCE_NOTE[visibility];
+  const Wrapper = onPress ? Pressable : View;
   return (
-    <View style={styles.row}>
+    <Wrapper style={styles.row} {...(onPress ? { accessibilityRole: 'button' as const, onPress } : {})}>
       <Text>{title}</Text>
       {note && (
         <Text variant="label" tone="muted">
           {note}
         </Text>
       )}
-    </View>
+    </Wrapper>
   );
 }
 
@@ -90,7 +91,14 @@ function UserProfile({ page }: { page: UserPage }) {
       {lists.length === 0 ? (
         <Text tone="muted">ninguna a la vista.</Text>
       ) : (
-        lists.map((list) => <Row key={list.id} title={list.title} visibility={list.visibility} />)
+        lists.map((list) => (
+          <Row
+            key={list.id}
+            title={list.title}
+            visibility={list.visibility}
+            onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+          />
+        ))
       )}
     </ScrollView>
   );

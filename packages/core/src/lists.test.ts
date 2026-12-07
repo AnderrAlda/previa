@@ -76,6 +76,10 @@ describe('listWriteProblem', () => {
     expect(listWriteProblem(blocked('note'))).toEqual({ kind: 'blocked', field: 'note' });
   });
 
+  it('reads a unique violation as a venue already in the list', () => {
+    expect(listWriteProblem({ code: '23505', message: 'duplicate key', details: null })).toEqual({ kind: 'duplicate' });
+  });
+
   it('treats anything else as unknown', () => {
     expect(listWriteProblem(blocked('name'))).toEqual({ kind: 'unknown' });
     expect(listWriteProblem({ code: '42501', message: 'rls', details: null })).toEqual({ kind: 'unknown' });

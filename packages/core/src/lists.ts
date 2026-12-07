@@ -41,6 +41,7 @@ export type ListField = 'title' | 'description' | 'note';
 export type ListProblem =
   | { kind: 'invalid'; field: ListField }
   | { kind: 'blocked'; field: ListField }
+  | { kind: 'duplicate' }
   | { kind: 'unknown' };
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; problem: ListProblem };
@@ -63,6 +64,7 @@ const isListField = (column: string): column is ListField =>
 export function listWriteProblem(error: PgErrorLike): ListProblem {
   const e = toDataError(error);
   if (e.kind === 'blocked' && isListField(e.column)) return { kind: 'blocked', field: e.column };
+  if (e.kind === 'conflict') return { kind: 'duplicate' };
   return { kind: 'unknown' };
 }
 
