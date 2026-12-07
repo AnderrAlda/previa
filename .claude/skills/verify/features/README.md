@@ -38,3 +38,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Lists](./lists.md) covers `listas`, the list form, adding venues with a note, reordering, and who sees a list.
 - [Venue](./venue.md) covers the venue page at `venue/<id>`: score, vibe, photos, reviews, and the lock for secret venues.
 - [Rating](./rating.md) covers the post-check-in form (`puntuar`), the missing-fields message, the review filter, and `nota guardada`.
+- [Presence](./presence.md) covers `noche` with friends by neighbourhood, ghost mode in `ajustes`, and the 6-hour expiry.
