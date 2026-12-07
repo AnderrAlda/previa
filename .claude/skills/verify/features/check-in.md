@@ -8,7 +8,7 @@ The round button in the middle of the tab bar opens the camera full screen. One 
 - `checkin-permission` asks for the camera (`dar acceso`), or sends the user to settings (`abrir ajustes`) after a denial.
 - `checkin-double` takes the front and back photos from one press of `disparar`.
 - `checkin-review` shows both frames with the date stamp; `repetir` starts over.
-- `checkin-submit`: `vale` uploads both photos to `checkin-photos` and calls `check_in`, then shows `parada N de la noche` and `listo`. A failure keeps the photos and shows `no se ha subido. las fotos siguen aquí.` with `reintentar`, which resends the same check-in id.
+- `checkin-submit`: `vale` uploads both photos to `checkin-photos` and calls `check_in`, then shows `parada N de la noche` with `puntuar` (opens the [rating](./rating.md) form) and `luego` (back to the tabs). A failure keeps the photos and shows `no se ha subido. las fotos siguen aquí.` with `reintentar`, which resends the same check-in id.
 - `checkin-failed` shows `sin foto` when the camera does not answer.
 - `checkin-close` closes the camera with `cerrar`.
 

@@ -10,3 +10,4 @@ export * from './venues';
 export * from './night-prompt';
 export * from './checkins';
 export * from './lists';
+export * from './ratings';

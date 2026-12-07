@@ -8,7 +8,7 @@ import { useOwnProfile } from '../../data/queries';
 import { VenueFailure, useCreateVenue } from '../../data/venues';
 import { useHere } from '../../lib/location';
 import { color, radius, space, type } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { Button, Chip, Screen, Text } from '../../ui';
 
 function message(problem: VenueProblem): string {
   switch (problem.kind) {
@@ -67,15 +67,7 @@ export default function NewVenueScreen() {
           </Text>
           <View style={styles.chips}>
             {VENUE_KINDS.map((k) => (
-              <Pressable
-                key={k}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: k === kind }}
-                onPress={() => setKind(k)}
-                style={[styles.chip, k === kind && styles.chosen]}
-              >
-                <Text tone={k === kind ? 'text' : 'muted'}>{KIND_LABEL[k]}</Text>
-              </Pressable>
+              <Chip key={k} label={KIND_LABEL[k]} chosen={k === kind} onPress={() => setKind(k)} />
             ))}
           </View>
           <Text variant="label" tone="muted">
@@ -125,14 +117,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: space.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.line,
-    borderRadius: radius.sm,
-  },
   option: {
     minHeight: 56,
     flexDirection: 'row',
