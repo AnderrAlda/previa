@@ -45,9 +45,9 @@ try {
   await page.getByTestId('follow-button').click();
   await text('dejar de seguir').waitFor();
   await text('Rincón del Murciélago').click();
-  await text('solo seguidores').waitFor();
-  await text('coctelería').waitFor();
   await text('aún sin notas').waitFor();
+  await text('coctelería').waitFor();
+  await text('solo seguidores').last().waitFor();
   await shot('2-seguidor');
 
   await open('/');
@@ -82,7 +82,7 @@ try {
   await text('Terraza Luciérnaga').waitFor();
   await text('bar').waitFor();
   await text('9 · 1 nota').waitFor();
-  await text('house, indie, techno').waitFor();
+  await text('techno, house, indie').waitFor();
   await text('para bailar').waitFor();
   await text('copa 8,50 € · caña 3 €').waitFor();
   await text('entrada gratis').waitFor();

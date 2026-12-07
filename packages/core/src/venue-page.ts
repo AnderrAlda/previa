@@ -42,7 +42,7 @@ export const VenueVibe = z
 export type VenueVibe = z.infer<typeof VenueVibe>;
 
 export const VENUE_CHECKIN_SELECT =
-  'id, photo_front, photo_back, created_at, night:nights(user:profiles(username)), rating:ratings(score, review)';
+  'id, photo_front, photo_back, created_at, night:nights(user:profiles!nights_user_id_fkey(username)), rating:ratings(score, review)';
 
 export const VenueCheckin = z
   .object({

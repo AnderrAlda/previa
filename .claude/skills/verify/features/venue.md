@@ -34,3 +34,6 @@ Preconditions:
 - As on `follow.mjs`, `expo serve` only answers `/`, so the flow pushes paths with `history.pushState` and a `popstate` event.
 - A secret venue and a nonexistent id look the same on purpose.
 - Photos are signed URLs valid for one hour; the signing call only returns URLs for photos the storage policy lets the viewer read.
+- Tied genres keep the enum order, so one rating with techno, house and indie reads `techno, house, indie`, not alphabetical.
+- On web the profile stays in the DOM under the venue page, so `solo seguidores` can match a profile row too. Wait for `aún sin notas` first and take `.last()`.
+- The back photo inset is black on web: Chromium's fake camera gives a black frame for the back lens.

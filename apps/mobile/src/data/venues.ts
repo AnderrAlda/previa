@@ -101,10 +101,9 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
 }
 
 export function useVenuePage(id: string | undefined) {
-  const parsed = VenueId.safeParse(id);
   return useQuery({
     queryKey: ['venue', id],
     queryFn: () => fetchVenuePage(VenueId.parse(id)),
-    enabled: parsed.success,
+    enabled: VenueId.safeParse(id).success,
   });
 }
