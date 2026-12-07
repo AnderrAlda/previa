@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "content:load": "pnpm --filter @previa/import-content load"
   }
 }

@@ -20,6 +20,8 @@ packages/core/        dominio compartido: enums, ids, ficha de vibe
 supabase/migrations/  esquema, RLS, filtro, vistas
 supabase/tests/       pgTAP: RLS y filtro
 supabase/seed.sql     ciudades de arranque y sitios de ejemplo
+content/              contenido de arranque por ciudad (YAML y fotos)
+scripts/import-content/  carga idempotente de content/ en Supabase
 ```
 
 ## Modelo de datos
