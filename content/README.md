@@ -24,6 +24,6 @@ La clave de servicio viene del entorno. No la escribas en ningún archivo ni la 
 
 ## Volver a cargar
 
-Repetir la carga es seguro. Los ids salen del nombre de cada elemento, así que una segunda carga actualiza las mismas filas y deja el mismo estado. Lo que quitas del archivo desaparece de las listas y de las rutas de esas cuentas. Las cuentas del equipo tienen `ghost_mode` activo, así que no aparecen como gente que está de noche. Si una cuenta ya tiene una noche real en la misma fecha de una ruta, la ruta pasa a ser el contenido de esa noche y sus otros check-ins se borran.
+Repetir la carga es seguro. Los ids salen del nombre de cada elemento, así que una segunda carga actualiza las mismas filas y deja el mismo estado. Si quitas un sitio de una lista o una parada de una ruta, desaparece en la siguiente carga. Si quitas una lista, una ruta, un sitio o una cuenta enteros, sus filas se quedan en la base de datos y hay que borrarlas a mano. Las cuentas del equipo tienen `ghost_mode` activo, así que no aparecen como gente que está de noche. Si una cuenta ya tiene una noche real en la misma fecha de una ruta, la ruta pasa a ser el contenido de esa noche. La noche toma la reseña, la ciudad y la visibilidad de la ruta, y sus otros check-ins se borran junto con sus notas. Sus fotos se quedan en storage.
 
 Al terminar, el script imprime los conteos de filas de la ciudad y de sus cuentas. Compara dos ejecuciones para comprobar que no cambian.

@@ -64,6 +64,16 @@ export async function apply(plan: Plan, client: Client, photos: Photos): Promise
   }
   throwOn('list_items', (await client.from('list_items').upsert(plan.listItems, { onConflict: 'list_id,venue_id' })).error);
 
+  // Photos go up before the checkins that point at them.
+  for (const { localPath, storagePath } of plan.photoUploads) {
+    const bytes = photos.get(localPath);
+    if (!bytes) throw new Error(`storage: no bytes for ${localPath}`);
+    const { error } = await client.storage
+      .from(CHECKIN_PHOTOS_BUCKET)
+      .upload(storagePath, bytes, { upsert: true, contentType: 'image/jpeg' });
+    throwOn(`storage ${storagePath}`, error);
+  }
+
   const nightIds = new Map<NightId, NightId>();
   for (const { id: plannedId, ...night } of plan.nights) {
     const row = check(
@@ -92,15 +102,6 @@ export async function apply(plan: Plan, client: Client, photos: Photos): Promise
       ).error,
     );
     throwOn('checkins', (await client.from('checkins').upsert(checkins)).error);
-  }
-
-  for (const { localPath, storagePath } of plan.photoUploads) {
-    const bytes = photos.get(localPath);
-    if (!bytes) throw new Error(`storage: no bytes for ${localPath}`);
-    const { error } = await client.storage
-      .from(CHECKIN_PHOTOS_BUCKET)
-      .upload(storagePath, bytes, { upsert: true, contentType: 'image/jpeg' });
-    throwOn(`storage ${storagePath}`, error);
   }
 
   return cityId;
