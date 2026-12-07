@@ -26,10 +26,8 @@ const open = (path) =>
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, path);
 const hidden = (value) => text(value).waitFor({ state: 'hidden' });
-// The venues of the open list, top to bottom, read from the `subir` buttons the owner sees.
 const ownerOrder = async () =>
   (await page.locator('[aria-label^="subir "]:visible').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').slice(6))));
-// What anyone sees: the venue names by vertical position.
 async function readerOrder() {
   const found = [];
   for (const [name] of VENUES) found.push([name, (await text(name).boundingBox()).y]);

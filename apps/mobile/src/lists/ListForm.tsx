@@ -9,7 +9,6 @@ import { color, radius, space } from '../theme';
 import { Button, Screen, Text, TextField } from '../ui';
 import { problemMessage } from './labels';
 
-// One form for a new list and for editing one: `list` is present only when editing.
 export function ListForm({ list }: { list?: List }) {
   const save = useSaveList(list?.id);
   const [title, setTitle] = useState(list?.title ?? '');

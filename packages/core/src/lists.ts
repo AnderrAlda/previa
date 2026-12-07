@@ -4,8 +4,7 @@ import { VISIBILITIES } from './enums';
 import { ListId, UserId, type VenueId } from './ids';
 import { Venue, VENUE_SELECT } from './venues';
 
-// A list is an ordered run of venues, each with the owner's note. `position` lives only in Postgres:
-// the app holds the order as the array order and writes positions back as 1..n.
+// `position` lives only in Postgres. The app keeps the order as array order.
 export const LIST_SELECT = `id, user_id, title, description, visibility, items:list_items(position, note, venue:venues(${VENUE_SELECT}))`;
 
 const ListItemRow = z.object({ position: z.number().int(), note: z.string(), venue: Venue });
@@ -68,7 +67,6 @@ export function listWriteProblem(error: PgErrorLike): ListProblem {
   return { kind: 'unknown' };
 }
 
-// Moves the item at `from` to `to`, clamped to the list. Returns a new array.
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
   const target = Math.max(0, Math.min(items.length - 1, to));
   if (from < 0 || from >= items.length || from === target) return [...items];
@@ -78,7 +76,6 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   return next;
 }
 
-// The rows that store an order: positions 1..n for the venues in the given order.
 export function positionRows(listId: ListId, venueIds: readonly VenueId[]) {
   return venueIds.map((venue_id, i) => ({ list_id: listId, venue_id, position: i + 1 }));
 }

@@ -133,8 +133,7 @@ export function useRemoveItem(listId: ListId) {
   });
 }
 
-// One upsert of (list_id, venue_id, position): notes are never in the payload, so they cannot be overwritten.
-// onMutate reorders the cache first, and the request sends the order the cache now holds.
+// The upsert payload leaves out note, so a reorder cannot overwrite notes.
 export function useMoveItem(listId: ListId) {
   const queryClient = useQueryClient();
   return useMutation({
