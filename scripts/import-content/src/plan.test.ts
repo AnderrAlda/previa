@@ -1,10 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parseContent } from './content';
 import { plan } from './plan';
 
-const madrid = () => readFileSync(new URL('../../../content/madrid.yaml', import.meta.url), 'utf8');
-const dir = '/content/madrid';
+const madridUrl = new URL('../../../content/madrid.yaml', import.meta.url);
+const madrid = () => readFileSync(madridUrl, 'utf8');
+// main.ts resolves photos against the YAML's own folder.
+const dir = fileURLToPath(new URL('.', madridUrl));
 
 describe('plan', () => {
   it('is deterministic, ids included', () => {
@@ -46,7 +49,7 @@ describe('plan', () => {
     const stored = p.photoUploads.map((u) => u.storagePath);
     expect(new Set(stored).size).toBe(stored.length);
     expect(stored.sort()).toEqual(p.checkins.flatMap((c) => [c.photo_front, c.photo_back]).sort());
-    expect(p.photoUploads[0]?.localPath).toBe('/content/madrid/fotos/a.jpg');
+    for (const u of p.photoUploads) expect(existsSync(u.localPath), u.localPath).toBe(true);
   });
 
   it('makes every profile ghost and every row public', () => {
@@ -60,6 +63,6 @@ describe('plan', () => {
 
   it('plans one auth user per account with its email', () => {
     const p = plan(parseContent(madrid()), dir);
-    expect(p.authUsers.map((u) => u.email)).toEqual(['madrid@previa.test', 'noche@previa.test']);
+    expect(p.authUsers.map((u) => u.email)).toEqual(['equipo.madrid@previa.test', 'equipo.noche@previa.test']);
   });
 });
