@@ -1,9 +1,13 @@
+import { CheckinId, UserId, VenueId } from '@previa/core';
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
+import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateStamp } from '../../check-in/DateStamp';
+import { useSubmitCheckin } from '../../data/checkins';
+import { useAuth } from '../../lib/auth';
 import { color, radius, space } from '../../theme';
 import { Button, Screen, Text } from '../../ui';
 
@@ -26,9 +30,11 @@ function leave() {
 }
 
 export default function CameraScreen() {
-  const { venueName } = useLocalSearchParams<{ venueName?: string }>();
+  const params = useLocalSearchParams<{ venueId?: string; venueName?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
-  const name = venueName ?? '';
+  const name = params.venueName ?? '';
+  const venueId = VenueId.safeParse(params.venueId);
+  if (!venueId.success) return <Unreachable />;
 
   if (!permission) return <SafeAreaView style={styles.fill} />;
   if (!permission.granted) {
@@ -48,10 +54,20 @@ export default function CameraScreen() {
       </Screen>
     );
   }
-  return <Camera venueName={name} />;
+  return <Camera venueId={venueId.data} venueName={name} />;
 }
 
-function Camera({ venueName }: { venueName: string }) {
+function Unreachable() {
+  return (
+    <Screen edges={['top', 'bottom']}>
+      <Close />
+      <Text variant="title">sin sitio</Text>
+      <Text tone="muted">elige primero dónde estás.</Text>
+    </Screen>
+  );
+}
+
+function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string }) {
   const camera = useRef<CameraView>(null);
   const [capture, setCapture] = useState<Capture>({ phase: 'warming' });
 
@@ -80,7 +96,16 @@ function Camera({ venueName }: { venueName: string }) {
     setCapture(back ? { ...capture, phase: 'done', back } : { phase: 'failed' });
   }
 
-  if (capture.phase === 'done') return <Review venueName={venueName} capture={capture} onRetake={() => setCapture({ phase: 'warming' })} />;
+  if (capture.phase === 'done') {
+    return (
+      <Review
+        venueId={venueId}
+        venueName={venueName}
+        capture={capture}
+        onRetake={() => setCapture({ phase: 'warming' })}
+      />
+    );
+  }
 
   if (capture.phase === 'failed') {
     return (
@@ -133,14 +158,44 @@ function Camera({ venueName }: { venueName: string }) {
 }
 
 function Review({
+  venueId,
   venueName,
   capture,
   onRetake,
 }: {
+  venueId: VenueId;
   venueName: string;
   capture: Extract<Capture, { phase: 'done' }>;
   onRetake: () => void;
 }) {
+  const auth = useAuth();
+  // Made once per capture: a retake remounts Review and gets a new id.
+  const [id] = useState(() => CheckinId.parse(randomUUID()));
+  const submit = useSubmitCheckin();
+
+  if (submit.data) {
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <Text tone="muted" variant="label">
+          {venueName}
+        </Text>
+        <Text variant="title">parada {submit.data.position} de la noche</Text>
+        <Button label="listo" onPress={leave} />
+      </Screen>
+    );
+  }
+
+  function send() {
+    if (!('session' in auth)) return;
+    submit.mutate({
+      id,
+      owner: UserId.parse(auth.session.user.id),
+      venueId,
+      frontUri: capture.front.uri,
+      backUri: capture.back.uri,
+    });
+  }
+
   return (
     <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
       <Text tone="muted" variant="label" style={styles.venue}>
@@ -154,12 +209,21 @@ function Review({
           </View>
         ))}
       </View>
+      {submit.isError && (
+        <Text tone="muted" style={styles.venue}>
+          no se ha subido. las fotos siguen aquí.
+        </Text>
+      )}
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button variant="ghost" label="repetir" onPress={onRetake} />
+          <Button variant="ghost" label="repetir" disabled={submit.isPending} onPress={onRetake} />
         </View>
         <View style={styles.action}>
-          <Button label="vale" onPress={leave} />
+          <Button
+            label={submit.isPending ? 'subiendo…' : submit.isError ? 'reintentar' : 'vale'}
+            disabled={submit.isPending}
+            onPress={send}
+          />
         </View>
       </View>
     </SafeAreaView>

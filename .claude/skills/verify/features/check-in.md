@@ -7,7 +7,8 @@ The round button in the middle of the tab bar opens the camera full screen. One 
 - `checkin-open` opens the camera from the tab bar.
 - `checkin-permission` asks for the camera (`dar acceso`), or sends the user to settings (`abrir ajustes`) after a denial.
 - `checkin-double` takes the front and back photos from one press of `disparar`.
-- `checkin-review` shows both frames with the date stamp; `repetir` starts over and `vale` closes.
+- `checkin-review` shows both frames with the date stamp; `repetir` starts over.
+- `checkin-submit`: `vale` uploads both photos to `checkin-photos` and calls `check_in`, then shows `parada N de la noche` and `listo`. A failure keeps the photos and shows `no se ha subido. las fotos siguen aquí.` with `reintentar`, which resends the same check-in id.
 - `checkin-failed` shows `sin foto` when the camera does not answer.
 - `checkin-close` closes the camera with `cerrar`.
 
@@ -24,6 +25,10 @@ Preconditions:
 - **Whole path.** Run `verify.sh flow apps/mobile/e2e/check-in.yaml`. It writes `1-camera.png` (the viewfinder with `primero tú, luego lo que ves`) and `2-result.png` (the review screen with both frames and `vale`).
 - **Shoot.** `- tapOn: "disparar"`, then `- extendedWaitUntil: { visible: "vale", timeout: 15000 }`.
 - **Close.** `- tapOn: "vale"` or `- tapOn: "cerrar"`. `id: tab-index` is visible again.
+
+## Driving it on the web
+
+`verify.sh flow apps/mobile/e2e/web/check-in.mjs` (after `up web`) checks in at two seed venues, drops every `check_in` response for the second one so the app shows the failure, then retries. It writes `1-revision.png` to `4-parada-2.png`. Chromium's fake camera gives a green test pattern for the front lens and a black frame for the back. Check the rows after: `select c.position, v.name from checkins c join venues v on v.id = c.venue_id`. The flow expects 2 rows, not 3.
 
 ## Gotchas
 

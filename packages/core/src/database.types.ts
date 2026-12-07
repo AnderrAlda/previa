@@ -439,6 +439,23 @@ isOneToOne: false
 "can_see":
 { Args: { "owner": string,"vis": Database["public"]['Enums']["visibility"] }; Returns: boolean
                            },
+"check_in":
+{ Args: { "p_id": string,"p_photo_back": string,"p_photo_front": string,"p_venue": string }; Returns: {
+              "created_at": string,
+"id": string,
+"night_id": string,
+"photo_back": string,
+"photo_front": string,
+"position": number,
+"user_id": string,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "checkins"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "claim_night_prompts":
 { Args: { "p_now"?: string }; Returns: {
               "city_id": string,"user_ids": (string)[]
@@ -452,6 +469,12 @@ isOneToOne: false
                            },
 "is_time_zone":
 { Args: { "p_time_zone": string }; Returns: boolean
+                           },
+"next_checkin_position":
+{ Args: { "p_night": string }; Returns: number
+                           },
+"night_of":
+{ Args: { "p_at": string,"p_time_zone": string }; Returns: string
                            },
 "night_prompt_fires_at":
 { Args: { "p_city": string,"p_time_zone": string,"p_week_of": string }; Returns: string

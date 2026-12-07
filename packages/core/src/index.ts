@@ -8,3 +8,4 @@ export type { Database } from './database.types';
 export * from './push';
 export * from './venues';
 export * from './night-prompt';
+export * from './checkins';
