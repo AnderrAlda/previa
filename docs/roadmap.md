@@ -36,7 +36,7 @@ e imprime el orden por oleadas.
 ### P02 · chore(verify): skill de verificación del proyecto para la app móvil
 - Depende de: P01
 - Toca: `.claude/skills/verify/`, `apps/mobile/e2e/`
-- Cambio: generar la skill con `/create-verification-skill`. Arranca Supabase local con el seed y la app en el simulador de iOS y en el emulador de Android, y maneja la app con Maestro: tocar, escribir, hacer capturas y leer la pantalla. La cámara se simula con una imagen fija solo en el build de pruebas.
+- Cambio: crear la skill de verificación del proyecto en `.claude/skills/verify/`. Arranca Supabase local con el seed y la app en el simulador de iOS y en el emulador de Android, y maneja la app con Maestro: tocar, escribir, hacer capturas y leer la pantalla. La cámara se simula con una imagen fija solo en el build de pruebas.
 - Se ve: un flujo de Maestro abre la app, inicia sesión con un usuario del seed y hace una captura de cada pestaña.
 - Verificación: ejecutar la skill dos veces seguidas desde cero y obtener las mismas capturas.
 
