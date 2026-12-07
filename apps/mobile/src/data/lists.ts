@@ -16,7 +16,7 @@ import {
 } from '@previa/core';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { useAuth } from '../lib/auth';
+import { useMyId } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 
 export class ListFailure extends Error {
@@ -28,11 +28,6 @@ export class ListFailure extends Error {
 
 function check({ error }: { error: PgErrorLike | null }) {
   if (error) throw new ListFailure(listWriteProblem(error));
-}
-
-function useMyId(): UserId | null {
-  const auth = useAuth();
-  return 'session' in auth ? UserId.parse(auth.session.user.id) : null;
 }
 
 export function useMyLists() {

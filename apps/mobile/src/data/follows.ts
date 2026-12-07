@@ -13,7 +13,7 @@ import {
 } from '@previa/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { useAuth } from '../lib/auth';
+import { useMyId } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 
 export type UserPage = {
@@ -25,11 +25,6 @@ export type UserPage = {
   followedByMe: boolean;
   isSelf: boolean;
 };
-
-function useMyId(): UserId | null {
-  const auth = useAuth();
-  return 'session' in auth ? UserId.parse(auth.session.user.id) : null;
-}
 
 const count = (res: { count: number | null; error: Parameters<typeof toDataError>[0] | null }) =>
   decode(z.number(), { data: res.count, error: res.error });
