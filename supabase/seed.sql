@@ -30,6 +30,38 @@ from (values
 ) as v(city, name, kind, lat, lng)
 join public.cities c on c.name = v.city;
 
+-- Neighbourhood centres for presence ("por Malasaña"). Approximate, real barrios.
+insert into public.zones (city_id, name, lat, lng)
+select c.id, z.name, z.lat, z.lng
+from (values
+  ('Madrid', 'Malasaña', 40.4260, -3.7045),
+  ('Madrid', 'Chueca', 40.4225, -3.6972),
+  ('Madrid', 'Sol', 40.4168, -3.7038),
+  ('Madrid', 'La Latina', 40.4108, -3.7110),
+  ('Madrid', 'Lavapiés', 40.4088, -3.7010),
+  ('Madrid', 'Huertas', 40.4145, -3.6985),
+  ('Madrid', 'Ópera', 40.4180, -3.7105),
+  ('Madrid', 'Conde Duque', 40.4275, -3.7105),
+  ('Madrid', 'Chamberí', 40.4345, -3.7035),
+  ('Madrid', 'Salamanca', 40.4285, -3.6800),
+  ('Madrid', 'Argüelles', 40.4295, -3.7175),
+  ('Barcelona', 'el Gòtic', 41.3830, 2.1770),
+  ('Barcelona', 'el Born', 41.3852, 2.1823),
+  ('Barcelona', 'el Raval', 41.3797, 2.1689),
+  ('Barcelona', 'l''Eixample', 41.3915, 2.1650),
+  ('Barcelona', 'Gràcia', 41.4025, 2.1565),
+  ('Valencia', 'el Carmen', 39.4780, -0.3800),
+  ('Valencia', 'Ruzafa', 39.4625, -0.3745),
+  ('Valencia', 'Benimaclet', 39.4855, -0.3590),
+  ('Valencia', 'el Cabanyal', 39.4685, -0.3290),
+  ('Bilbao', 'Casco Viejo', 43.2585, -2.9235),
+  ('Bilbao', 'Abando', 43.2625, -2.9340),
+  ('Bilbao', 'Indautxu', 43.2610, -2.9440),
+  ('Bilbao', 'Bilbao la Vieja', 43.2560, -2.9265)
+) as z(city, name, lat, lng)
+join public.cities c on c.name = z.city
+on conflict (city_id, name) do nothing;
+
 -- Verification user (.claude/skills/verify). A returning user with a profile,
 -- so it signs in straight to the tabs. The code arrives in local mailpit.
 -- GoTrue scans the token columns as strings, so they must be '' and not null.
@@ -90,7 +122,7 @@ select v.id::uuid, c.id, v.name, v.kind::public.venue_kind, v.visibility::public
   'f0000000-0000-0000-0000-0000000000b0', v.lat, v.lng
 from (values
   ('b0000000-0000-0000-0000-0000000000a1', 'Terraza Luciérnaga', 'bar', 'public', 40.4172, -3.7031),
-  ('b0000000-0000-0000-0000-0000000000a2', 'Rincón del Murciélago', 'cocktail_bar', 'followers', 40.4196, -3.7089),
+  ('b0000000-0000-0000-0000-0000000000a2', 'Rincón del Murciélago', 'cocktail_bar', 'followers', 40.4262, -3.7041),
   ('b0000000-0000-0000-0000-0000000000a3', 'Trastero Sin Nombre', 'party', 'chosen', 40.4143, -3.6998)
 ) as v(id, name, kind, visibility, lat, lng)
 cross join (select id from public.cities where name = 'Madrid') c;

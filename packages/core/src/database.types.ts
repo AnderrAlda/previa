@@ -249,21 +249,33 @@ isOneToOne: false
                   ]
                 },"presence": {
                   Row: {
-                    "cell": string,"updated_at": string,"user_id": string
+                    "cell": string,"city_id": string,"updated_at": string,"user_id": string,"zone_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cell": string,"updated_at"?: string,"user_id"?: string
+                    "cell": string,"city_id": string,"updated_at"?: string,"user_id"?: string,"zone_id"?: string | null
                   }
                   Update: {
-                    "cell"?: string,"updated_at"?: string,"user_id"?: string
+                    "cell"?: string,"city_id"?: string,"updated_at"?: string,"user_id"?: string,"zone_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "presence_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "presence_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "presence_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
       referencedColumns: ["id"]
     }
                   ]
@@ -379,6 +391,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"zones": {
+                  Row: {
+                    "city_id": string,"id": string,"lat": number,"lng": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"id"?: string,"lat": number,"lng": number,"name": string
+                  }
+                  Update: {
+                    "city_id"?: string,"id"?: string,"lat"?: number,"lng"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "zones_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -463,6 +495,9 @@ isOneToOne: false
                            },
 "find_blocked_term":
 { Args: { "input": string }; Returns: string
+                           },
+"geohash6":
+{ Args: { "lat": number,"lng": number }; Returns: string
                            },
 "invoke_night_prompt":
 { Args: Record<PropertyKey, never>; Returns: undefined
