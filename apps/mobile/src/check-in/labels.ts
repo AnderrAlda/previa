@@ -1,4 +1,4 @@
-import type { VenueKind, Visibility } from '@previa/core';
+import type { Ambience, CrowdAge, DoorEase, DressCode, MusicGenre, VenueKind, Visibility } from '@previa/core';
 
 export const KIND_LABEL: Record<VenueKind, string> = {
   bar: 'bar',
@@ -28,3 +28,49 @@ export function formatDistance(meters: number): string {
   const km = meters / 1000;
   return `${(km < 10 ? km.toFixed(1) : String(Math.round(km))).replace('.', ',')} km`;
 }
+
+export const GENRE_LABEL: Record<MusicGenre, string> = {
+  techno: 'techno',
+  house: 'house',
+  electronic: 'electrónica',
+  indie: 'indie',
+  rock: 'rock',
+  pop: 'pop',
+  commercial: 'comercial',
+  reggaeton: 'reguetón',
+  latin: 'latina',
+  hiphop: 'hip hop',
+  jazz: 'jazz',
+  funk_soul: 'funk y soul',
+  live: 'en directo',
+  other: 'otra',
+};
+
+export const CROWD_AGE_LABEL: Record<CrowdAge, string> = {
+  age_18_21: '18-21',
+  age_22_25: '22-25',
+  age_26_30: '26-30',
+  age_31_35: '31-35',
+  age_36_plus: '36 o más',
+};
+
+export const DRESS_CODE_LABEL: Record<DressCode, string> = {
+  none: 'sin código',
+  casual: 'informal',
+  smart: 'arreglado',
+};
+
+export const DOOR_EASE_LABEL: Record<DoorEase, string> = {
+  walk_in: 'se entra sin más',
+  queue: 'cola',
+  guest_list: 'lista',
+};
+
+export const AMBIENCE_LABEL: Record<Ambience, string> = {
+  talk: 'para hablar',
+  dance: 'para bailar',
+  lose_yourself: 'para perderse',
+};
+
+export const NIGHT_HOURS = [20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7] as const;
+export const hourLabel = (hour: number) => `${hour}h`;

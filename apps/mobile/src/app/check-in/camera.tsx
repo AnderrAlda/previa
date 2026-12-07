@@ -181,7 +181,13 @@ function Review({
           {venueName}
         </Text>
         <Text variant="title">parada {submit.data.position} de la noche</Text>
-        <Button label="listo" onPress={leave} />
+        <Button
+          label="puntuar"
+          onPress={() =>
+            router.replace({ pathname: '/check-in/rate', params: { checkinId: id, venueName } })
+          }
+        />
+        <Button variant="ghost" label="luego" onPress={leave} />
       </Screen>
     );
   }

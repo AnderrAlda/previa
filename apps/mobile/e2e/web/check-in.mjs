@@ -35,7 +35,7 @@ try {
   await visible('vale').click();
   await page.getByText('parada 1 de la noche').waitFor();
   await shot('2-parada-1');
-  await visible('listo').click();
+  await visible('luego').click();
   await page.getByTestId('tab-index').waitFor();
 
   await shootAt('Sótano Nueve');

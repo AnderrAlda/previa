@@ -36,3 +36,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Check-in](./check-in.md) covers the camera, the double photo, and review.
 - [Follow](./follow.md) covers another user's profile at `u/<handle>`, follow and unfollow, and the venues that follow unlocks.
 - [Lists](./lists.md) covers `listas`, the list form, adding venues with a note, reordering, and who sees a list.
+- [Rating](./rating.md) covers the post-check-in form (`puntuar`), the missing-fields message, the review filter, and `nota guardada`.
