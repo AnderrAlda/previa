@@ -9,7 +9,7 @@ import {
   Profile,
   UserId,
   type ListDraft,
-  type ListId,
+  ListId,
   type ListProblem,
   type PgErrorLike,
   type VenueId,
@@ -47,7 +47,7 @@ export function useMyLists() {
 
 // RLS decides: a list the viewer cannot see comes back as null.
 export function useList(id: string) {
-  const parsed = z.uuid().safeParse(id);
+  const parsed = ListId.safeParse(id);
   return useQuery({
     queryKey: ['list', id],
     queryFn: async () =>
@@ -89,7 +89,7 @@ export function useSaveList(id?: ListId) {
       if (me === null) throw new Error('creating a list needs a signed-in user');
       const res = await supabase.from('lists').insert({ ...draft, user_id: me }).select('id').single();
       check(res);
-      return decode(z.object({ id: z.uuid() }), res).id as ListId;
+      return decode(z.object({ id: ListId }), res).id;
     },
     onSettled: () => refresh(queryClient, id),
   });

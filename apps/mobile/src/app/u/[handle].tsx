@@ -5,7 +5,6 @@ import { space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { Button, Screen, Text } from '../../ui';
 
-
 export default function UserScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const page = useUserPage(handle);
