@@ -1,7 +1,7 @@
 -- Diary: the owner names friends as company and writes the review; nobody else touches the night.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 -- Cast: alice owns the night; bob is her friend (mutual follow); eve follows her one-way; carol is a stranger.
 insert into auth.users (id, email) values
@@ -51,14 +51,21 @@ select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 select throws_ok($$select pg_temp.add('c1000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000002')$$,
   '42501', null, 'nobody adds themselves to someone else''s night');
 update public.nights set review = 'mía' where id = 'a1000000-0000-0000-0000-000000000001';
+select pg_temp.as_user('e0000000-0000-0000-0000-000000000005');
 delete from public.night_companions where night_id = 'a1000000-0000-0000-0000-000000000001';
 
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select is((select review from public.nights where id = 'a1000000-0000-0000-0000-000000000001'), 'larga y buena',
   'a friend cannot rewrite the review');
-select is((select count(*)::int from public.night_companions), 1, 'a companion cannot remove the company list');
+select is((select count(*)::int from public.night_companions), 1, 'someone else cannot remove the company list');
 delete from public.night_companions where night_id = 'a1000000-0000-0000-0000-000000000001';
 select is((select count(*)::int from public.night_companions), 0, 'the owner removes a companion');
+
+select pg_temp.add('a1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002');
+select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
+delete from public.night_companions where user_id = 'b0000000-0000-0000-0000-000000000002';
+select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
+select is((select count(*)::int from public.night_companions), 0, 'a companion takes themselves off the night');
 
 select * from finish();
 rollback;

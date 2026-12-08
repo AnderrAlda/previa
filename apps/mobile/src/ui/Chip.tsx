@@ -2,13 +2,14 @@ import { Pressable, StyleSheet } from 'react-native';
 import { color, radius, space } from '../theme';
 import { Text } from './Text';
 
-type Props = { label: string; chosen: boolean; onPress: () => void; multi?: boolean };
+type Props = { label: string; chosen: boolean; onPress: () => void; multi?: boolean; disabled?: boolean };
 
-export function Chip({ label, chosen, onPress, multi = false }: Props) {
+export function Chip({ label, chosen, onPress, multi = false, disabled = false }: Props) {
   return (
     <Pressable
       accessibilityRole={multi ? 'checkbox' : 'radio'}
-      accessibilityState={{ checked: chosen }}
+      accessibilityState={{ checked: chosen, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={[styles.chip, chosen && styles.chosen]}
     >

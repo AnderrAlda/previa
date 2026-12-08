@@ -1,4 +1,4 @@
-import { CHECKIN_PHOTOS_BUCKET } from '@previa/core';
+import { CHECKIN_PHOTOS_BUCKET, DataFailure } from '@previa/core';
 import { supabase } from '../lib/supabase';
 
 const SIGNED_URL_SECONDS = 3600;
@@ -14,6 +14,7 @@ export async function withPhotoUrls<T extends Shot>(
     shots.flatMap(({ photos }) => [photos.front, photos.back]),
     SIGNED_URL_SECONDS,
   );
+  if (signed.error) throw new DataFailure({ kind: 'unknown', code: `storage: ${signed.error.message}` });
   const urlOf = new Map(signed.data?.flatMap((s) => (s.signedUrl ? [[s.path, s.signedUrl] as const] : [])));
   return shots.flatMap((shot) => {
     const front = urlOf.get(shot.photos.front);

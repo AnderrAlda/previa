@@ -117,6 +117,7 @@ function Company({ night }: { night: NightPage }) {
             multi
             label={`@${p.username}`}
             chosen={going.has(p.id)}
+            disabled={toggle.isPending}
             onPress={() => toggle.mutate({ user: p.id, going: !going.has(p.id) })}
           />
         ))}
