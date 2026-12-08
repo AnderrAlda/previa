@@ -10,6 +10,7 @@ const venue = (n: number, name: string) => ({
   visibility: 'public',
   lat: null,
   lng: null,
+  city_id: 'c0000000-0000-0000-0000-000000000001',
   created_by: null,
 });
 

@@ -5,11 +5,12 @@ import { CityId, UserId, VenueId } from './ids';
 
 export type LatLng = { lat: number; lng: number };
 
-export const VENUE_SELECT = 'id, name, kind, visibility, lat, lng, created_by';
+export const VENUE_SELECT = 'id, city_id, name, kind, visibility, lat, lng, created_by';
 
 export const Venue = z
   .object({
     id: VenueId,
+    city_id: CityId,
     name: z.string(),
     kind: z.enum(VENUE_KINDS),
     visibility: z.enum(VISIBILITIES),
@@ -17,8 +18,9 @@ export const Venue = z
     lng: z.number().nullable(),
     created_by: UserId.nullable(),
   })
-  .transform(({ lat, lng, created_by: _createdBy, ...row }) => ({
+  .transform(({ lat, lng, city_id, created_by: _createdBy, ...row }) => ({
     ...row,
+    cityId: city_id,
     at: lat !== null && lng !== null ? ({ lat, lng } satisfies LatLng) : null,
   }));
 export type Venue = z.infer<typeof Venue>;
