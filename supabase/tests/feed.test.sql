@@ -25,6 +25,10 @@ insert into public.follows (follower_id, followee_id) values
   ('a0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000005');
 insert into public.venues (id, city_id, name, kind, lat, lng)
 values ('f1000000-0000-0000-0000-000000000001', (select id from public.cities where name = 'Madrid'), 'Bar Uno', 'bar', 40.4262, -3.7041);
+-- dave's secret venue: alice does not follow dave, so a check-in there is hidden from her even when bob made it.
+insert into public.venues (id, city_id, name, kind, lat, lng, visibility, created_by)
+values ('f1000000-0000-0000-0000-000000000002', (select id from public.cities where name = 'Madrid'), 'Bar Secreto', 'bar',
+  40.4262, -3.7041, 'followers', 'd0000000-0000-0000-0000-000000000004');
 insert into public.nights (id, user_id, city_id, night_of, visibility)
 select v.id::uuid, v.owner::uuid, (select id from public.cities where name = 'Madrid'), '2026-12-04', v.vis::public.visibility
 from (values
@@ -47,6 +51,10 @@ from (values
   ('d2000000-0000-0000-0000-000000000001', 'd1000000-0000-0000-0000-000000000004', 'd0000000-0000-0000-0000-000000000004', 1, '2026-12-05 03:00+01'),
   ('e2000000-0000-0000-0000-000000000001', 'e1000000-0000-0000-0000-000000000005', 'e0000000-0000-0000-0000-000000000005', 1, '2026-12-05 04:00+01')
 ) as v(id, night, owner, pos, at);
+insert into public.checkins (id, night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
+values ('b2000000-0000-0000-0000-000000000004', 'b1000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002',
+  'f1000000-0000-0000-0000-000000000002', 4, 'b0000000-0000-0000-0000-000000000002/s-f.jpg',
+  'b0000000-0000-0000-0000-000000000002/s-b.jpg', '2026-12-05 05:00+01');
 
 create function pg_temp.as_user(id text) returns void language sql as $$
   select set_config('role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', id)::text, true);
@@ -57,7 +65,7 @@ select results_eq(
   $$select id::text from public.feed()$$,
   $$values ('b2000000-0000-0000-0000-000000000003'), ('c2000000-0000-0000-0000-000000000001'),
            ('b2000000-0000-0000-0000-000000000002'), ('b2000000-0000-0000-0000-000000000001')$$,
-  'the feed is the people you follow, newest first, ties broken by id; not yours, not strangers, not a chosen night you are not in');
+  'the feed is the people you follow, newest first, ties broken by id; not yours, not strangers, not a chosen night you are not in, not a secret venue');
 select results_eq(
   $$select id::text from public.feed(p_limit => 2)$$,
   $$values ('b2000000-0000-0000-0000-000000000003'), ('c2000000-0000-0000-0000-000000000001')$$,

@@ -32,17 +32,31 @@ export default function NocheScreen() {
           )
         }
         ListFooterComponent={
-          feed.isFetchingNextPage ? (
+          feed.isError && items.length > 0 ? (
+            <View style={[styles.stack, screenPadding]}>
+              <Text tone="muted">no hemos podido cargar más.</Text>
+              <Button
+                variant="ghost"
+                label="reintentar"
+                onPress={() => void (feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch())}
+              />
+            </View>
+          ) : feed.isFetchingNextPage ? (
             <Text tone="muted" style={screenPadding}>
               …
             </Text>
           ) : undefined
         }
         onEndReached={() => {
-          if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
+          if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) void feed.fetchNextPage();
         }}
         onEndReachedThreshold={0.5}
-        refreshControl={<RefreshControl refreshing={feed.isRefetching} onRefresh={() => void feed.refetch()} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+            onRefresh={() => void feed.refetch()}
+          />
+        }
         contentContainerStyle={styles.list}
       />
     </Screen>
@@ -83,6 +97,7 @@ function Presence() {
 }
 
 function FeedCard({ item }: { item: Item }) {
+  const time = stopTimeLabel(item.at, item.night.timeZone);
   return (
     <View style={styles.card}>
       <Pressable
@@ -94,7 +109,7 @@ function FeedCard({ item }: { item: Item }) {
       </Pressable>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`ver la noche de ${item.author.displayName}`}
+        accessibilityLabel={`ver la noche de ${item.author.displayName}: ${item.venue.name}, ${time}, parada ${item.position}`}
         onPress={() => router.push(`/night/${item.night.id}`)}
         style={styles.frame}
       >
@@ -106,7 +121,7 @@ function FeedCard({ item }: { item: Item }) {
         />
         <Image source={{ uri: item.urls.back }} style={styles.back} resizeMode="cover" />
         <Text variant="stamp" tone="accent" style={styles.stamp}>
-          {`${stopTimeLabel(item.at, item.night.timeZone)} · parada ${item.position}`}
+          {`${time} · parada ${item.position}`}
         </Text>
       </Pressable>
       <Pressable

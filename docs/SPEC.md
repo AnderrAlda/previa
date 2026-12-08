@@ -33,7 +33,7 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Ficha del sitio | P09 | #9 | hecha |
 | Diario de noches | P08 | #8 | hecha |
 | Seguir y perfiles | P10 | #10 | hecha |
-| Feed de amigos | P11 | #11 | pendiente |
+| Feed de amigos | P11 | #11 | hecha |
 | Listas | P12 | #12 | hecha |
 | Sitios secretos | P13 | #13 | pendiente |
 | Búsqueda por vibe | P14 | #14 | pendiente |
