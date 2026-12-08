@@ -47,7 +47,7 @@ function Entry({ night }: { night: NightPage }) {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text variant="title">{nightDateLabel(night.nightOf)}</Text>
       {route ? <Text>{route}</Text> : null}
-      {mine || night.stops.length === 0 ? null : <SaveRoute night={night} />}
+      {mine ? null : <SaveRoute night={night} />}
 
       {/* Numbered by what the viewer sees, so a stop hidden from them leaves no gap. */}
       <ScrollView horizontal contentContainerStyle={styles.reel} accessibilityLabel="carrete de la noche">
@@ -108,9 +108,10 @@ function SaveRoute({ night }: { night: NightPage }) {
         variant={saved ? 'ghost' : 'solid'}
         label={saved ? 'quitar de tus rutas' : 'guardar ruta'}
         onPress={() => save.mutate(!saved)}
-        disabled={routes.isPending || save.isPending}
+        disabled={!routes.isSuccess || save.isPending}
       />
       {save.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      {routes.isError ? <Button variant="ghost" label="reintentar" onPress={() => void routes.refetch()} /> : null}
     </View>
   );
 }

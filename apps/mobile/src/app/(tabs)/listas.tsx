@@ -12,45 +12,43 @@ export default function ListasScreen() {
   return (
     <Screen>
       <Text variant="title">listas</Text>
-      {lists.isError ? (
-        <View style={styles.stack}>
-          <Text tone="muted">no hemos podido traer tus listas.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
-        </View>
-      ) : lists.isPending ? (
-        <Text tone="muted">…</Text>
-      ) : (
-        <ScrollView contentContainerStyle={styles.stack}>
-          {lists.data.length === 0 ? (
-            <Text tone="muted">las listas de la gente que sabe. la tuya aún está vacía.</Text>
-          ) : (
-            lists.data.map((list) => {
-              const note = AUDIENCE_NOTE[list.visibility];
-              return (
-                <Pressable
-                  key={list.id}
-                  accessibilityRole="button"
-                  testID={`list-${list.id}`}
-                  onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
-                  style={styles.row}
-                >
-                  <Text>{list.title}</Text>
+      <ScrollView contentContainerStyle={styles.stack}>
+        {lists.isError ? (
+          <View style={styles.stack}>
+            <Text tone="muted">no hemos podido traer tus listas.</Text>
+            <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+          </View>
+        ) : lists.isPending ? (
+          <Text tone="muted">…</Text>
+        ) : lists.data.length === 0 ? (
+          <Text tone="muted">las listas de la gente que sabe. la tuya aún está vacía.</Text>
+        ) : (
+          lists.data.map((list) => {
+            const note = AUDIENCE_NOTE[list.visibility];
+            return (
+              <Pressable
+                key={list.id}
+                accessibilityRole="button"
+                testID={`list-${list.id}`}
+                onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+                style={styles.row}
+              >
+                <Text>{list.title}</Text>
+                <Text variant="label" tone="muted">
+                  {`${list.items.length} ${list.items.length === 1 ? 'sitio' : 'sitios'}`}
+                </Text>
+                {note && (
                   <Text variant="label" tone="muted">
-                    {`${list.items.length} ${list.items.length === 1 ? 'sitio' : 'sitios'}`}
+                    {note}
                   </Text>
-                  {note && (
-                    <Text variant="label" tone="muted">
-                      {note}
-                    </Text>
-                  )}
-                </Pressable>
-              );
-            })
-          )}
-          <Button label="nueva lista" onPress={() => router.push('/lists/new')} />
-          <SavedRoutes />
-        </ScrollView>
-      )}
+                )}
+              </Pressable>
+            );
+          })
+        )}
+        <Button label="nueva lista" onPress={() => router.push('/lists/new')} />
+        <SavedRoutes />
+      </ScrollView>
     </Screen>
   );
 }

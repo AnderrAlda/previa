@@ -14,7 +14,7 @@ On someone else's night that the viewer may see (`night/<id>`), a `guardar ruta`
 
 ## Driving it with Maestro
 
-- **On web.** Run `verify.sh flow apps/mobile/e2e/web/routes.mjs`. noctambula checks in at La Polilla Insomne and at her chosen-only Trastero Sin Nombre; prueba opens the night, saves it, finds it in `listas` and opens it back. Shots `1-noche-de-noctambula-entera` to `5-ruta-abierta-desde-listas`; it reads `route_saves` back by SQL and fails if `Trastero Sin Nombre` shows anywhere for prueba.
+- **On web.** Run `verify.sh flow apps/mobile/e2e/web/routes.mjs`. noctambula checks in at La Polilla Insomne, her chosen-only Trastero Sin Nombre and Sótano Nueve, and gets no `guardar ruta` on her own night; prueba opens the night (`2 · Sótano Nueve`, no gap), saves it, finds it in `listas`, opens it back and forgets it. Shots `1-noche-de-noctambula-entera` to `6-ruta-quitada`; it reads `route_saves` back by SQL and fails if `Trastero Sin Nombre` shows anywhere for prueba.
 - **Maestro.** No yaml twin yet.
 
 ## Gotchas

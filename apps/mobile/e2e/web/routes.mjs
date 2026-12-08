@@ -1,6 +1,7 @@
-// Saved routes: noctambula checks in at La Polilla Insomne and then at her own Trastero Sin Nombre,
-// a venue only her chosen audience sees. prueba (not in it) opens that night, saves the route, finds
-// it in `listas` and opens it back: the Trastero stop is in neither place. Run through verify.sh.
+// Saved routes: noctambula checks in at La Polilla Insomne, her own Trastero Sin Nombre (a venue only
+// her chosen audience sees) and Sótano Nueve. prueba (not in it) opens that night, saves the route,
+// finds it in `listas`, opens it back and forgets it: the Trastero stop shows nowhere and leaves no gap
+// in the numbering. Run through verify.sh.
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { signIn } from './sign-in.mjs';
@@ -10,6 +11,7 @@ const PRUEBA = 'f0000000-0000-0000-0000-00000000000f';
 const NOCTAMBULA = 'f0000000-0000-0000-0000-0000000000b0';
 const OPEN = 'La Polilla Insomne';
 const SECRET = 'Trastero Sin Nombre';
+const LAST = 'Sótano Nueve';
 
 const sql = (query) =>
   execFileSync('docker', ['exec', `supabase_db_${SUPABASE_PROJECT_ID}`, 'psql', '-U', 'postgres', '-tAc', query], {
@@ -54,14 +56,17 @@ try {
   await signIn(b, APP_URL, 'noche@previa.test');
   await checkIn(OPEN);
   await checkIn(SECRET);
+  await checkIn(LAST);
   const night = sql(`select id from public.nights where user_id = '${NOCTAMBULA}'`);
   await open(b, `/night/${night}`);
-  await text(b, `${OPEN} → ${SECRET}`).waitFor();
+  await text(b, `${OPEN} → ${SECRET} → ${LAST}`).waitFor();
+  if (await visible(b, 'guardar ruta').count()) throw new Error('the owner is offered to save her own route');
   await shot(b, '1-noche-de-noctambula-entera');
 
   await signIn(a, APP_URL);
   await open(a, `/night/${night}`);
-  await text(a, '1 · La Polilla Insomne').waitFor();
+  await text(a, `${OPEN} → ${LAST}`).waitFor();
+  await text(a, `2 · ${LAST}`).waitFor();
   if (await a.getByText(SECRET).count()) throw new Error('prueba sees the secret stop on the night');
   await shot(a, '2-noche-ajena');
   await visible(a, 'guardar ruta').click();
@@ -74,15 +79,21 @@ try {
   await a.getByTestId('tab-listas').click();
   await text(a, 'rutas guardadas').waitFor();
   const row = a.getByRole('link', { name: /^ruta de @noctambula, / });
-  await row.getByText(OPEN, { exact: true }).waitFor();
+  await row.getByText(`${OPEN} → ${LAST}`, { exact: true }).waitFor();
   if (await a.getByText(SECRET).count()) throw new Error('prueba sees the secret stop in listas');
   await shot(a, '4-listas-con-ruta');
 
   await row.click();
-  await text(a, '1 · La Polilla Insomne').waitFor();
-  await text(a, 'quitar de tus rutas').waitFor();
+  await text(a, `2 · ${LAST}`).waitFor();
   if (await a.getByText(SECRET).count()) throw new Error('prueba sees the secret stop on the saved route');
   await shot(a, '5-ruta-abierta-desde-listas');
+  await visible(a, 'quitar de tus rutas').click();
+  await visible(a, 'guardar ruta').waitFor();
+  const left = sql(`select count(*) from public.route_saves where user_id = '${PRUEBA}'`);
+  if (left !== '0') throw new Error(`expected the save to be gone, found ${left}`);
+  await text(a, 'atrás').click();
+  await text(a, 'guarda la ruta de una noche ajena y la tendrás aquí.').waitFor();
+  await shot(a, '6-ruta-quitada');
 } catch (error) {
   await shot(a, 'failure-a');
   await shot(b, 'failure-b');
