@@ -16,8 +16,13 @@ const row = {
   night_of: '2026-12-04',
   review: 'larga y buena',
   city: { time_zone: 'Europe/Madrid' },
-  stops: [stop(2, 'Sótano Nueve', '2026-12-05T00:40:00+00:00'), stop(1, 'La Polilla Insomne', '2026-12-04T22:15:00+00:00')],
-  companions: [{ user: { id: 'f0000000-0000-0000-0000-0000000000b0', username: 'noctambula', display_name: 'Noctámbula' } }],
+  stops: [
+    stop(2, 'Sótano Nueve', '2026-12-05T00:40:00+00:00'),
+    stop(1, 'La Polilla Insomne', '2026-12-04T22:15:00+00:00'),
+  ],
+  companions: [
+    { user: { id: 'f0000000-0000-0000-0000-0000000000b0', username: 'noctambula', display_name: 'Noctámbula' } },
+  ],
 };
 
 describe('Night', () => {
