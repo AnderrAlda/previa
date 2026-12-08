@@ -1,7 +1,7 @@
 -- search_venues: búsqueda por vibe over venue_vibe, bounded by the city and by what the viewer can see.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 -- Cast: owen rates his own venues; vera searches as a stranger first and as a follower later.
 insert into auth.users (id, email) values
@@ -15,7 +15,8 @@ from (values
 ) as v(id, username, display_name);
 
 -- One night and one rated check-in per venue. Genres, ambience, entry and drink in cents, crowd.
-create function pg_temp.rated(venue text, city text, vis text, music text, ambience text, entry int, drink int, age text)
+create function pg_temp.rated(venue text, city text, vis text, music text, ambience text, entry int, drink int, age text,
+  night_vis text default 'public')
 returns void language plpgsql as $$
 declare
   v_venue uuid;
@@ -26,8 +27,8 @@ begin
   values ((select id from public.cities where name = city), venue, 'club', vis::public.visibility,
     'a0000000-0000-0000-0000-000000000001')
   returning id into v_venue;
-  insert into public.nights (user_id, city_id, night_of)
-  values ('a0000000-0000-0000-0000-000000000001', (select id from public.cities where name = city),
+  insert into public.nights (user_id, city_id, visibility, night_of)
+  values ('a0000000-0000-0000-0000-000000000001', (select id from public.cities where name = city), night_vis::public.visibility,
     -- One night per date: each venue gets an older one.
     current_date - 7 - (select count(*)::int from public.nights where user_id = 'a0000000-0000-0000-0000-000000000001'))
   returning id into v_night;
@@ -49,6 +50,8 @@ select pg_temp.rated('Indie Charla', 'Madrid', 'public', 'indie', 'talk', 0, 500
 select pg_temp.rated('Techno Gratis', 'Madrid', 'public', 'techno', 'dance', 0, 1100, 'age_22_25');
 select pg_temp.rated('Indie Secreto', 'Madrid', 'followers', 'indie', 'dance', 0, 700, 'age_22_25');
 select pg_temp.rated('Indie Elegido', 'Madrid', 'chosen', 'indie', 'dance', 0, 700, 'age_22_25');
+-- A public venue whose only rating sits in a followers-only night: no visible rating, no vibe.
+select pg_temp.rated('Indie Oculto', 'Madrid', 'public', 'indie', 'dance', 0, 700, 'age_22_25', 'followers');
 select pg_temp.rated('Indie Lejos', 'Barcelona', 'public', 'indie', 'dance', 0, 700, 'age_22_25');
 
 create function pg_temp.as_user(id text) returns void language sql as $$
@@ -78,14 +81,17 @@ select is(pg_temp.found(ages => '{age_26_30,age_31_35}'), array['Indie Charla', 
 select is((select count(*)::int from public.search_venues((select id from public.cities where name = 'Madrid'))
     where visibility <> 'public'), 0,
   'a stranger never gets a secret venue');
+select is((select count(*)::int from public.search_venues((select id from public.cities where name = 'Madrid'))
+    where name = 'Indie Oculto'), 0,
+  'a rating in a night the stranger cannot see gives no vibe');
 
 reset role;
 insert into public.follows (follower_id, followee_id)
 values ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001');
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 
-select is(pg_temp.found(music => '{indie}', ambience => 'dance', free => true), array['Indie Gratis', 'Indie Secreto'],
-  'a follower finds the followers venue, still not the chosen one');
+select is(pg_temp.found(music => '{indie}', ambience => 'dance', free => true), array['Indie Gratis', 'Indie Oculto', 'Indie Secreto'],
+  'a follower finds the followers venue and the followers-night rating, still not the chosen one');
 
 reset role;
 select ok(not has_function_privilege('anon',
