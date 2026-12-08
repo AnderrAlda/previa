@@ -114,7 +114,9 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <Text variant="label" tone="muted">
         {title}
       </Text>
-      <View style={styles.chips}>{children}</View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {children}
+      </ScrollView>
     </View>
   );
 }
@@ -149,9 +151,9 @@ function Hit({ hit }: { hit: VibeHit }) {
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space.lg, paddingBottom: space.xl },
+  body: { gap: space.md, paddingBottom: space.xl },
   group: { gap: space.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chips: { gap: space.sm },
   results: { gap: space.sm },
   row: {
     minHeight: 56,
