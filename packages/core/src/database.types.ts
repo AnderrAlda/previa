@@ -414,21 +414,7 @@ isOneToOne: false
                 }
           }
           Views: {
-            "venue_heat": {
-                  Row: {
-                    "checkins_3h": number | null,"last_checkin_at": string | null,"venue_id": string
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "checkins_venue_id_fkey"
-      columns: ["venue_id"]
-isOneToOne: false
-      referencedRelation: "venues"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"venue_vibe": {
+            "venue_vibe": {
                   Row: {
                     "ambience": Database["public"]['Enums']["ambience"] | null,"avg_score": number | null,"crowd_age": Database["public"]['Enums']["crowd_age"] | null,"door_ease": Database["public"]['Enums']["door_ease"] | null,"dress_code": Database["public"]['Enums']["dress_code"] | null,"empties_at_hour": number | null,"fills_at_hour": number | null,"free_entry_share": number | null,"genre_counts": Json | null,"genres": (Database["public"]['Enums']["music_genre"])[] | null,"median_beer_cents": number | null,"median_drink_cents": number | null,"median_entry_cents": number | null,"ratings_count": number | null,"top_genre": Database["public"]['Enums']["music_genre"] | null,"venue_id": string
                   }
@@ -533,6 +519,11 @@ isOneToOne: false
 "search_venues":
 { Args: { "p_ambience"?: Database["public"]['Enums']["ambience"],"p_city_id": string,"p_crowd_ages"?: (Database["public"]['Enums']["crowd_age"])[],"p_free_entry"?: boolean,"p_max_drink_cents"?: number,"p_music"?: (Database["public"]['Enums']["music_genre"])[] }; Returns: {
               "ambience": Database["public"]['Enums']["ambience"],"avg_score": number,"crowd_age": Database["public"]['Enums']["crowd_age"],"genres": (Database["public"]['Enums']["music_genre"])[],"id": string,"kind": Database["public"]['Enums']["venue_kind"],"median_drink_cents": number,"median_entry_cents": number,"name": string,"ratings_count": number,"visibility": Database["public"]['Enums']["visibility"]
+            }[]
+                           },
+"venue_heat":
+{ Args: { "p_venue_ids": (string)[] }; Returns: {
+              "checkins_3h": number,"venue_id": string
             }[]
                            }
           }
