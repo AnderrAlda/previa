@@ -31,7 +31,7 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Check-in con foto doble | P05, P06 | #5, #6 | hecha |
 | Nota general y ficha de vibe | P07 | #7 | hecha |
 | Ficha del sitio | P09 | #9 | hecha |
-| Diario de noches | P08 | #8 | pendiente |
+| Diario de noches | P08 | #8 | hecha |
 | Seguir y perfiles | P10 | #10 | hecha |
 | Feed de amigos | P11 | #11 | pendiente |
 | Listas | P12 | #12 | hecha |

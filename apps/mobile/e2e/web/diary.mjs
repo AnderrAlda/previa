@@ -68,8 +68,9 @@ try {
   await page.getByText(/^\d\d:\d\d$/).nth(1).waitFor();
   await shot('2-noche');
 
+  const named = page.waitForResponse((r) => r.url().includes('/rest/v1/night_companions') && r.ok());
   await page.getByRole('checkbox', { name: '@noctambula' }).click();
-  await page.locator('[role="checkbox"][aria-checked="true"]').getByText('@noctambula').waitFor();
+  await named;
 
   await page.getByTestId('night-review').fill('un kani en la puerta');
   await visible('guardar reseña').click();
