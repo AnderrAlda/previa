@@ -15,3 +15,4 @@ export * from './venue-page';
 export * from './presence';
 export * from './nights';
 export * from './feed';
+export * from './secret';

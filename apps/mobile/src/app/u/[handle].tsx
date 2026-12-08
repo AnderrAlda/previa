@@ -1,8 +1,12 @@
+import { Feather } from '@expo/vector-icons';
+import { lockedNote, type Locked } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
-import { space } from '../../theme';
+import { color, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
+import { Reveal } from '../../secret/Reveal';
 import { Button, Screen, Text } from '../../ui';
 
 export default function UserScreen() {
@@ -34,7 +38,15 @@ export default function UserScreen() {
   );
 }
 
-function Row({ title, visibility, onPress }: { title: string; visibility: keyof typeof AUDIENCE_NOTE; onPress?: () => void }) {
+function Row({
+  title,
+  visibility,
+  onPress,
+}: {
+  title: string;
+  visibility: keyof typeof AUDIENCE_NOTE;
+  onPress?: () => void;
+}) {
   const note = AUDIENCE_NOTE[visibility];
   const Wrapper = onPress ? Pressable : View;
   return (
@@ -49,9 +61,30 @@ function Row({ title, visibility, onPress }: { title: string; visibility: keyof 
   );
 }
 
+// The padlock for what you cannot see yet: a count, never a name.
+function LockedRow({ kind, locked }: { kind: 'venues' | 'lists'; locked: Locked }) {
+  const note = lockedNote(kind, locked);
+  if (note === null) return null;
+  return (
+    <View testID={`locked-${kind}`} style={styles.locked}>
+      <Feather name="lock" size={16} color={color.muted} accessibilityLabel="candado" />
+      <Text tone="muted" style={styles.lockedText}>
+        {note}
+      </Text>
+    </View>
+  );
+}
+
 function UserProfile({ page }: { page: UserPage }) {
-  const { profile, venues, lists, followers, following, followedByMe, isSelf } = page;
+  const { profile, venues, lists, locked, followers, following, followedByMe, isSelf } = page;
   const follow = useFollow();
+  // Rows that were not on screen last render are the ones a follow just unlocked.
+  const ids = [...venues, ...lists].map((row) => row.id);
+  const shown = useRef(new Set<string>(ids));
+  useEffect(() => {
+    shown.current = new Set(ids);
+  });
+  const fresh = (id: string) => !shown.current.has(id);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -78,34 +111,38 @@ function UserProfile({ page }: { page: UserPage }) {
       <Text variant="stamp" tone="muted">
         sitios
       </Text>
-      {venues.length === 0 ? (
+      {venues.length === 0 && lockedNote('venues', locked.venues) === null ? (
         <Text tone="muted">ninguno a la vista.</Text>
       ) : (
         venues.map((venue) => (
-          <Row
-            key={venue.id}
-            title={venue.name}
-            visibility={venue.visibility}
-            onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
-          />
+          <Reveal key={venue.id} animate={fresh(venue.id)}>
+            <Row
+              title={venue.name}
+              visibility={venue.visibility}
+              onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+            />
+          </Reveal>
         ))
       )}
+      <LockedRow kind="venues" locked={locked.venues} />
 
       <Text variant="stamp" tone="muted">
         listas
       </Text>
-      {lists.length === 0 ? (
+      {lists.length === 0 && lockedNote('lists', locked.lists) === null ? (
         <Text tone="muted">ninguna a la vista.</Text>
       ) : (
         lists.map((list) => (
-          <Row
-            key={list.id}
-            title={list.title}
-            visibility={list.visibility}
-            onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
-          />
+          <Reveal key={list.id} animate={fresh(list.id)}>
+            <Row
+              title={list.title}
+              visibility={list.visibility}
+              onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+            />
+          </Reveal>
         ))
       )}
+      <LockedRow kind="lists" locked={locked.lists} />
     </ScrollView>
   );
 }
@@ -114,4 +151,6 @@ const styles = StyleSheet.create({
   content: { gap: space.md, paddingBottom: space.xxl },
   state: { gap: space.md },
   row: { gap: space.xs },
+  locked: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  lockedText: { flex: 1 },
 });

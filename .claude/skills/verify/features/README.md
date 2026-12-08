@@ -35,6 +35,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Tabs](./tabs.md) covers the four tabs: noche, buscar, listas, tú.
 - [Check-in](./check-in.md) covers the camera, the double photo, and review.
 - [Follow](./follow.md) covers another user's profile at `u/<handle>`, follow and unfollow, and the venues that follow unlocks.
+- [Secret](./secret.md) covers the padlocks on a profile, the unlock on follow, and `tu gente` (the chosen audience) in `ajustes`.
 - [Lists](./lists.md) covers `listas`, the list form, adding venues with a note, reordering, and who sees a list.
 - [Venue](./venue.md) covers the venue page at `venue/<id>`: score, vibe, photos, reviews, and the lock for secret venues.
 - [Rating](./rating.md) covers the post-check-in form (`puntuar`), the missing-fields message, the review filter, and `nota guardada`.

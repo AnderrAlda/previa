@@ -3,6 +3,7 @@ import {
   decode,
   LIST_SUMMARY_SELECT,
   ListSummary,
+  LockedCounts,
   PROFILE_SELECT,
   Profile,
   toDataError,
@@ -20,6 +21,8 @@ export type UserPage = {
   profile: Profile;
   venues: Venue[];
   lists: ListSummary[];
+  // What the viewer cannot see yet: shown as padlocks.
+  locked: LockedCounts;
   followers: number;
   following: number;
   followedByMe: boolean;
@@ -37,9 +40,10 @@ async function fetchUserPage(handle: string, me: UserId): Promise<UserPage | nul
   if (found.data === null && found.error === null) return null;
   const profile = decode(Profile, found);
 
-  const [venues, lists, followers, following, mine] = await Promise.all([
+  const [venues, lists, locked, followers, following, mine] = await Promise.all([
     supabase.from('venues').select(VENUE_SELECT).eq('created_by', profile.id).order('name'),
     supabase.from('lists').select(LIST_SUMMARY_SELECT).eq('user_id', profile.id).order('title'),
+    supabase.rpc('locked_counts', { p_owner: profile.id }),
     supabase.from('follows').select('*', { count: 'exact', head: true }).eq('followee_id', profile.id),
     supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', profile.id),
     supabase
@@ -52,6 +56,7 @@ async function fetchUserPage(handle: string, me: UserId): Promise<UserPage | nul
     profile,
     venues: decode(z.array(Venue), venues),
     lists: decode(z.array(ListSummary), lists),
+    locked: decode(LockedCounts, locked),
     followers: count(followers),
     following: count(following),
     followedByMe: count(mine) > 0,

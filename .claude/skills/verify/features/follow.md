@@ -4,7 +4,7 @@ A signed-in user opens another user's profile from a link (`previa://u/<handle>`
 
 ## Sub-features
 
-- The profile shows the display name, `@username`, the city, `N seguidores · N siguiendo`, a `sitios` section and a `listas` section. Non-public rows carry a muted `solo seguidores` or `secreto`.
+- The profile shows the display name, `@username`, the city, `N seguidores · N siguiendo`, a `sitios` section and a `listas` section. Non-public rows carry a muted `solo seguidores` or `secreto`. What you cannot see yet shows as a padlock count, see [Secret](./secret.md).
 - `follow-button` reads `seguir` and, once followed, `dejar de seguir`. The follower count moves at once and is confirmed by the server.
 - On your own profile there is no button, only `eres tú`.
 - An unknown or invalid handle shows `no hay nadie con ese nombre.`. A failed load shows `reintentar`.
