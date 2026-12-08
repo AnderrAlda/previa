@@ -100,7 +100,7 @@ export default function BuscarScreen() {
                 {results.data.length === 1 ? '1 sitio' : `${results.data.length} sitios`}
               </Text>
               {results.data.map((hit) => (
-                <Hit key={hit.id} hit={hit} checkins={heat.data?.(hit.id)} />
+                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} />
               ))}
             </>
           )}
@@ -123,7 +123,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Hit({ hit, checkins }: { hit: VibeHit; checkins: number | undefined }) {
+function Hit({ hit, people }: { hit: VibeHit; people: number | undefined }) {
   const entry = hit.prices.entryCents === 0 ? 'entrada gratis' : `entrada ${formatEuros(hit.prices.entryCents)}`;
   const detail = [
     KIND_LABEL[hit.kind],
@@ -150,7 +150,7 @@ function Hit({ hit, checkins }: { hit: VibeHit; checkins: number | undefined }) 
       {hit.visibility === 'public' ? null : (
         <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" />
       )}
-      {checkins === undefined ? null : <Heat checkins={checkins} compact />}
+      {people === undefined ? null : <Heat people={people} compact />}
       <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
     </Pressable>
   );

@@ -7,7 +7,8 @@ import { supabase } from '../lib/supabase';
 // viewer can read, and the private ones are exactly what venue_heat adds.
 export const HEAT_REFRESH_MS = 30_000;
 
-// venue_heat counts every check-in of the last 3 hours, whoever made it, and returns only the number.
+// venue_heat counts everyone who checked in during the last 3 hours, private nights included, and returns
+// only the number.
 export function useVenueHeat(venueIds: readonly VenueId[]) {
   const ids = [...new Set(venueIds)].sort();
   return useQuery({

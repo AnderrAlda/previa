@@ -1,4 +1,4 @@
--- venue_heat: every check-in of the last 3 hours counts, private ones too, but only the number
+-- venue_heat: everyone who checked in during the last 3 hours counts, private nights too, but only the number
 -- leaves Postgres and only for venues the viewer can see.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -28,16 +28,24 @@ insert into public.venues (id, city_id, name, kind, visibility, created_by) valu
   ('e0000000-0000-0000-0000-00000000000b', (select id from public.cities where name = 'Madrid'),
    'Sótano de Owen', 'party', 'followers', 'a0000000-0000-0000-0000-000000000001');
 
--- Owen's night is for followers, pia's for her chosen audience: vera can see neither.
+-- Owen's and fede's nights are for followers, pia's for her chosen audience: vera can see none.
 insert into public.nights (id, user_id, city_id, visibility) values
   ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
    (select id from public.cities where name = 'Madrid'), 'followers'),
   ('10000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002',
-   (select id from public.cities where name = 'Madrid'), 'chosen');
+   (select id from public.cities where name = 'Madrid'), 'chosen'),
+  ('10000000-0000-0000-0000-000000000004', 'd0000000-0000-0000-0000-000000000004',
+   (select id from public.cities where name = 'Madrid'), 'followers');
 insert into public.checkins (night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
 values
   ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
    'e0000000-0000-0000-0000-00000000000a', 1, 'a0000000-0000-0000-0000-000000000001/1f.jpg', 'a0000000-0000-0000-0000-000000000001/1b.jpg', now() - interval '10 minutes'),
+  -- Owen again at the same venue: still one person there.
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
+   'e0000000-0000-0000-0000-00000000000a', 3, 'a0000000-0000-0000-0000-000000000001/3f.jpg', 'a0000000-0000-0000-0000-000000000001/3b.jpg', now() - interval '1 minute'),
+  -- Dated in the future by a crafted client: never counts.
+  ('10000000-0000-0000-0000-000000000004', 'd0000000-0000-0000-0000-000000000004',
+   'e0000000-0000-0000-0000-00000000000a', 1, 'd0000000-0000-0000-0000-000000000004/1f.jpg', 'd0000000-0000-0000-0000-000000000004/1b.jpg', now() + interval '1 hour'),
   ('10000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002',
    'e0000000-0000-0000-0000-00000000000a', 1, 'b0000000-0000-0000-0000-000000000002/1f.jpg', 'b0000000-0000-0000-0000-000000000002/1b.jpg', now() - interval '2 hours'),
   -- Too old to count.
@@ -54,10 +62,10 @@ select pg_temp.as_user('c0000000-0000-0000-0000-000000000003');
 select is((select count(*)::int from public.checkins where venue_id = 'e0000000-0000-0000-0000-00000000000a'), 0,
   'the stranger cannot see any of the check-ins at the public venue');
 select results_eq(
-  $$select venue_id, checkins_3h from public.venue_heat(
+  $$select venue_id, people_3h from public.venue_heat(
       array['e0000000-0000-0000-0000-00000000000a', 'e0000000-0000-0000-0000-00000000000b']::uuid[])$$,
   $$values ('e0000000-0000-0000-0000-00000000000a'::uuid, 2)$$,
-  'a stranger gets the public venue''s heat with the private check-ins of the last 3 hours, and nothing for the hidden venue');
+  'a stranger gets how many people checked in at the public venue in the last 3 hours, private nights included, and nothing for the hidden venue');
 select is((select count(*)::int from public.venue_heat(array[gen_random_uuid()])), 0,
   'a venue with no recent check-ins has no row');
 select is((select count(*)::int from public.venue_heat(
@@ -66,7 +74,7 @@ select is((select count(*)::int from public.venue_heat(
 
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000004');
 select results_eq(
-  $$select venue_id, checkins_3h from public.venue_heat(
+  $$select venue_id, people_3h from public.venue_heat(
       array['e0000000-0000-0000-0000-00000000000a', 'e0000000-0000-0000-0000-00000000000b']::uuid[]) order by 1$$,
   $$values ('e0000000-0000-0000-0000-00000000000a'::uuid, 2), ('e0000000-0000-0000-0000-00000000000b'::uuid, 1)$$,
   'a follower also gets the heat of the followers venue');
@@ -78,7 +86,7 @@ select is((select count(*)::int from public.venue_heat(array['e0000000-0000-0000
 reset role;
 select ok(not has_function_privilege('anon', 'public.venue_heat(uuid[])', 'execute'), 'anon cannot call venue_heat');
 select is(pg_get_function_result('public.venue_heat(uuid[])'::regprocedure),
-  'TABLE(venue_id uuid, checkins_3h integer)', 'only the venue and the number leave Postgres');
+  'TABLE(venue_id uuid, people_3h integer)', 'only the venue and the number leave Postgres');
 
 select * from finish();
 rollback;

@@ -74,7 +74,7 @@ function Ficha({ page }: { page: VenueFicha }) {
     <ScrollView contentContainerStyle={styles.content}>
       <Text variant="title">{venue.name}</Text>
       <Text tone="muted">{KIND_LABEL[venue.kind]}</Text>
-      {heat ? <Heat checkins={heat(venue.id)} /> : null}
+      {heat ? <Heat people={heat(venue.id)} /> : null}
       {venue.visibility !== 'public' ? (
         <View style={styles.lock}>
           <Feather name="lock" size={14} color={color.muted} />

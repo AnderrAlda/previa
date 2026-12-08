@@ -7,8 +7,8 @@ const BARS = HEAT_LEVELS.slice(1);
 
 // The thermometer: one bar per level above empty, lit up to the venue's level, and the level's name.
 // `compact` drops the name, for a result row.
-export function Heat({ checkins, compact = false }: { checkins: number; compact?: boolean }) {
-  const { level, label } = heatLevel(checkins);
+export function Heat({ people, compact = false }: { people: number; compact?: boolean }) {
+  const { level, label } = heatLevel(people);
   return (
     <View style={styles.heat} testID="heat" accessible accessibilityLabel={`termómetro: ${label}`}>
       <View style={styles.bars}>

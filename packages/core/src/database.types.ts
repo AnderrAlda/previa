@@ -523,7 +523,7 @@ isOneToOne: false
                            },
 "venue_heat":
 { Args: { "p_venue_ids": (string)[] }; Returns: {
-              "checkins_3h": number,"venue_id": string
+              "people_3h": number,"venue_id": string
             }[]
                            }
           }
