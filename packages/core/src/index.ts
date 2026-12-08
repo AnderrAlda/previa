@@ -18,3 +18,4 @@ export * from './feed';
 export * from './secret';
 export * from './search';
 export * from './routes';
+export * from './locals';

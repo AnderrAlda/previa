@@ -414,27 +414,7 @@ isOneToOne: false
                 }
           }
           Views: {
-            "local_badges": {
-                  Row: {
-                    "city_id": string,"nights": number | null,"user_id": string
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "nights_city_id_fkey"
-      columns: ["city_id"]
-isOneToOne: false
-      referencedRelation: "cities"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "nights_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"venue_heat": {
+            "venue_heat": {
                   Row: {
                     "checkins_3h": number | null,"last_checkin_at": string | null,"venue_id": string
                   }
@@ -519,8 +499,16 @@ isOneToOne: false
 "invoke_night_prompt":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"is_local":
+{ Args: { "p_city_id": string,"p_user_id": string }; Returns: boolean
+                           },
 "is_time_zone":
 { Args: { "p_time_zone": string }; Returns: boolean
+                           },
+"local_badges":
+{ Args: { "p_user_ids": (string)[] }; Returns: {
+              "city_id": string,"user_id": string
+            }[]
                            },
 "locked_counts":
 { Args: { "p_owner": string }; Returns: {
