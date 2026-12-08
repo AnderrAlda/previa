@@ -11,11 +11,12 @@ import {
   hourLabel,
   KIND_LABEL,
 } from '../../check-in/labels';
+import { useVenueHeat } from '../../data/heat';
 import { useLocalBadges } from '../../data/locals';
 import { useVenuePage, type VenueFicha, type VenueShot } from '../../data/venues';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { color, radius, space } from '../../theme';
-import { Button, LocalStamp, Screen, Text } from '../../ui';
+import { Button, Heat, LocalStamp, Screen, Text } from '../../ui';
 
 const MAX_GENRES = 3;
 
@@ -67,11 +68,13 @@ function Ficha({ page }: { page: VenueFicha }) {
   const note = AUDIENCE_NOTE[venue.visibility];
   const reviews = reviewsOf(checkins);
   const locals = localsIn(useLocalBadges(reviews.map((r) => r.userId)).data ?? [], venue.cityId);
+  const heat = useVenueHeat([venue.id]).data;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text variant="title">{venue.name}</Text>
       <Text tone="muted">{KIND_LABEL[venue.kind]}</Text>
+      {heat ? <Heat checkins={heat(venue.id)} /> : null}
       {venue.visibility !== 'public' ? (
         <View style={styles.lock}>
           <Feather name="lock" size={14} color={color.muted} />
