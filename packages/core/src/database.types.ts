@@ -493,6 +493,23 @@ isOneToOne: false
               "city_id": string,"user_ids": (string)[]
             }[]
                            },
+"feed":
+{ Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number }; Returns: {
+              "created_at": string,
+"id": string,
+"night_id": string,
+"photo_back": string,
+"photo_front": string,
+"position": number,
+"user_id": string,
+"venue_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "checkins"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "find_blocked_term":
 { Args: { "input": string }; Returns: string
                            },
