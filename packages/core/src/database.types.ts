@@ -541,6 +541,11 @@ isOneToOne: false
                            },
 "register_push_token":
 { Args: { "p_platform": string,"p_token": string }; Returns: undefined
+                           },
+"search_venues":
+{ Args: { "p_ambience"?: Database["public"]['Enums']["ambience"],"p_city_id": string,"p_crowd_ages"?: (Database["public"]['Enums']["crowd_age"])[],"p_free_entry"?: boolean,"p_max_drink_cents"?: number,"p_music"?: (Database["public"]['Enums']["music_genre"])[] }; Returns: {
+              "ambience": Database["public"]['Enums']["ambience"],"avg_score": number,"crowd_age": Database["public"]['Enums']["crowd_age"],"genres": (Database["public"]['Enums']["music_genre"])[],"id": string,"kind": Database["public"]['Enums']["venue_kind"],"median_drink_cents": number,"median_entry_cents": number,"name": string,"ratings_count": number,"visibility": Database["public"]['Enums']["visibility"]
+            }[]
                            }
           }
           Enums: {

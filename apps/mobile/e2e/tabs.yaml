@@ -6,7 +6,7 @@ appId: ${APP_ID}
 - takeScreenshot: 1-noche
 - tapOn:
     id: tab-buscar
-- assertVisible: ".*sin entrada, para bailar.*"
+- assertVisible: ".*elige algo y te decimos dónde.*"
 - takeScreenshot: 2-buscar
 - tapOn:
     id: tab-listas
