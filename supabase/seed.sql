@@ -130,3 +130,63 @@ insert into public.lists (user_id, title, visibility)
 values
   ('f0000000-0000-0000-0000-0000000000b0', 'Para empezar la noche', 'public'),
   ('f0000000-0000-0000-0000-0000000000b0', 'Después de las tres', 'followers');
+
+-- A third user whose old, public nights give some seed venues a vibe for búsqueda por vibe.
+-- Nobody follows her, and her check-ins have no photo in storage, so she stays out of feeds and
+-- venue photo strips. In Madrid only Sala Quinqué is "bailar indie sin pagar entrada": Sótano
+-- Nueve charges entry, Vermut y Vinilo is for talking, Nave Lumbre is techno; Fàbrica de Fum
+-- matches too but is in Barcelona.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-0000000000c0',
+  'authenticated', 'authenticated', 'rumbera@previa.test', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', '', '', '', '', ''
+);
+
+insert into public.profiles (id, username, display_name, home_city_id)
+values (
+  'f0000000-0000-0000-0000-0000000000c0', 'rumbera', 'Rumbera',
+  (select id from public.cities where name = 'Madrid')
+);
+
+insert into public.nights (id, user_id, city_id, night_of)
+select n.id::uuid, 'f0000000-0000-0000-0000-0000000000c0', c.id, current_date - n.days_ago
+from (values
+  ('c0000000-0000-0000-0000-0000000000a1', 'Madrid', 14),
+  ('c0000000-0000-0000-0000-0000000000a2', 'Barcelona', 21)
+) as n(id, city, days_ago)
+join public.cities c on c.name = n.city;
+
+insert into public.checkins (id, night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
+select r.checkin::uuid, r.night::uuid, 'f0000000-0000-0000-0000-0000000000c0', v.id, r.position,
+  'f0000000-0000-0000-0000-0000000000c0/seed-' || r.position || '-' || r.night || '-front.jpg',
+  'f0000000-0000-0000-0000-0000000000c0/seed-' || r.position || '-' || r.night || '-back.jpg',
+  now() - make_interval(days => r.days_ago)
+from (values
+  ('c1000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-0000000000a1', 1, 'Vermut y Vinilo', 14),
+  ('c1000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-0000000000a1', 2, 'Sala Quinqué', 14),
+  ('c1000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-0000000000a1', 3, 'Sótano Nueve', 14),
+  ('c1000000-0000-0000-0000-000000000004', 'c0000000-0000-0000-0000-0000000000a1', 4, 'Nave Lumbre', 14),
+  ('c1000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-0000000000a2', 1, 'Fàbrica de Fum', 21)
+) as r(checkin, night, position, venue, days_ago)
+join public.venues v on v.name = r.venue and v.created_by is null;
+
+insert into public.ratings (checkin_id, score, music, crowd_age, drink_cents, beer_cents, entry_cents,
+  dress_code, door_ease, fills_at_hour, empties_at_hour, ambience)
+select r.checkin::uuid, r.score, r.music::public.music_genre[], r.age::public.crowd_age, r.drink, r.beer, r.entry,
+  'casual', r.door::public.door_ease, r.fills, r.empties, r.ambience::public.ambience
+from (values
+  ('c1000000-0000-0000-0000-000000000001', 7, '{indie,jazz}', 'age_26_30', 600, 250, 0, 'walk_in', 22, 1, 'talk'),
+  ('c1000000-0000-0000-0000-000000000002', 9, '{indie,live}', 'age_22_25', 700, 300, 0, 'walk_in', 0, 3, 'dance'),
+  ('c1000000-0000-0000-0000-000000000003', 8, '{indie,electronic}', 'age_22_25', 900, 400, 1200, 'queue', 1, 5, 'dance'),
+  ('c1000000-0000-0000-0000-000000000004', 8, '{techno}', 'age_26_30', 1000, 500, 1500, 'queue', 2, 7, 'lose_yourself'),
+  ('c1000000-0000-0000-0000-000000000005', 8, '{indie,pop}', 'age_22_25', 800, 350, 0, 'walk_in', 1, 5, 'dance')
+) as r(checkin, score, music, age, drink, beer, entry, door, fills, empties, ambience);
+
+-- The check-ins above published her as present; she was out weeks ago, not now.
+delete from public.presence where user_id = 'f0000000-0000-0000-0000-0000000000c0';

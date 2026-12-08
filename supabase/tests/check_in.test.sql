@@ -54,7 +54,7 @@ select is(
     'a0000000-0000-0000-0000-000000000001/1-front.jpg', 'a0000000-0000-0000-0000-000000000001/1-back.jpg')).position,
   1::smallint, 'the first check-in of the night is stop 1');
 select is(
-  (select (n.city_id, n.night_of) from public.nights n),
+  (select (n.city_id, n.night_of) from public.nights n where n.user_id = auth.uid()),
   ((select id from public.cities where name = 'Bilbao'), public.night_of(now(), 'Europe/Madrid')),
   'it opens a night in the venue city, dated by that city clock');
 select is(
@@ -67,7 +67,7 @@ select is(
   2::smallint, 'a retry with the same id returns the same stop');
 select results_eq(
   $$select v.name from public.checkins c join public.venues v on v.id = c.venue_id
-    join public.nights n on n.id = c.night_id order by c.position$$,
+    join public.nights n on n.id = c.night_id where c.user_id = auth.uid() order by c.position$$,
   array['Bar Uno', 'Club Dos'],
   'one night holds a two-stop route, with no duplicate from the retry');
 

@@ -5,7 +5,7 @@ A signed-in user moves between four tabs in a custom bottom bar: `noche`, `busca
 ## Sub-features
 
 - `tab-noche` shows `noche` and `cuando tu gente salga, aparecerá aquí. de momento, nadie ha salido.`
-- `tab-buscar` shows `buscar` and `indie, sin entrada, para bailar. pronto podrás pedirlo así.`
+- `tab-buscar` shows `buscar` and the vibe filters and `elige algo y te decimos dónde.` (see [Search](./search.md))
 - `tab-listas` shows `listas` and `las listas de la gente que sabe. la tuya aún está vacía.`
 - `tab-tu` shows the signed-in profile (`Prueba`, `@prueba`, `madrid` for the seed user), `tus noches, tus sitios y tus listas. todavía no has salido.`, and `cerrar sesión`. If the profile fails to load it shows `no hemos podido traer tu perfil.` and `reintentar`.
 
