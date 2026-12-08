@@ -1,5 +1,4 @@
 import {
-  CHECKIN_PHOTOS_BUCKET,
   decode,
   Venue,
   VenueCheckin,
@@ -18,6 +17,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
+import { withPhotoUrls } from './photos';
 
 export function useCityVenues(cityId: CityId | undefined) {
   return useQuery({
@@ -59,7 +59,6 @@ export function useCreateVenue() {
   });
 }
 
-const SIGNED_URL_SECONDS = 3600;
 const CHECKIN_LIMIT = 30;
 
 export type VenueShot = VenueCheckin & { urls: { front: string; back: string } };
@@ -80,19 +79,7 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
 
-  const signed =
-    rows.length === 0
-      ? { data: [] }
-      : await supabase.storage.from(CHECKIN_PHOTOS_BUCKET).createSignedUrls(
-          rows.flatMap(({ photos }) => [photos.front, photos.back]),
-          SIGNED_URL_SECONDS,
-        );
-  const urlOf = new Map(signed.data?.flatMap((s) => (s.signedUrl ? [[s.path, s.signedUrl] as const] : [])));
-  const shots = rows.flatMap((row) => {
-    const front = urlOf.get(row.photos.front);
-    const back = urlOf.get(row.photos.back);
-    return front && back ? [{ ...row, urls: { front, back } }] : [];
-  });
+  const shots = await withPhotoUrls(rows);
 
   return {
     venue: decode(Venue, venue),
