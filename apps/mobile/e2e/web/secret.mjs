@@ -34,7 +34,9 @@ try {
   await text(page, 'Terraza Luciérnaga').waitFor();
   await text(page, '1 sitio secreto. síguele para verlo. y 1 más que solo enseña a su gente.').waitFor();
   await text(page, '1 lista secreta. síguele para verla.').waitFor();
-  await text(page, 'Rincón del Murciélago').waitFor({ state: 'hidden' });
+  for (const name of ['Rincón del Murciélago', 'Trastero Sin Nombre', 'Después de las tres']) {
+    await text(page, name).waitFor({ state: 'hidden' });
+  }
   await shot(page, '1-candados');
 
   await page.getByTestId('follow-button').click();
@@ -45,7 +47,7 @@ try {
   await text(page, 'Trastero Sin Nombre').waitFor({ state: 'hidden' });
   await shot(page, '2-desbloqueado');
   await text(page, 'Después de las tres').click();
-  await page.getByText('Después de las tres').first().waitFor();
+  await page.waitForURL(/\/lists\//);
   await shot(page, '3-lista-secreta');
 
   await signIn(owner, APP_URL, 'noche@previa.test');

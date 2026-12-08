@@ -1,7 +1,7 @@
 -- locked_counts: how many of someone's venues and lists the viewer cannot see, split by what unlocks them.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 -- Cast: owen owns one venue and one list of each visibility; vera views, cleo is in owen's chosen audience.
 insert into auth.users (id, email) values
@@ -43,9 +43,15 @@ select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 select is(pg_temp.counts(), array[0, 1, 0, 1], 'following unlocks the followers rows, not the chosen ones');
 select is((select count(*) from public.venues where created_by = 'a0000000-0000-0000-0000-000000000001')::int, 3,
   'what is unlocked is exactly what RLS now shows');
+select is((select count(*) from public.lists where user_id = 'a0000000-0000-0000-0000-000000000001')::int, 2,
+  'same for lists');
 
 select pg_temp.as_user('c0000000-0000-0000-0000-000000000003');
 select is(pg_temp.counts(), array[2, 0, 1, 0], 'the chosen audience sees chosen rows but not followers ones');
+select is(
+  (select count(*) from public.venues where created_by = 'a0000000-0000-0000-0000-000000000001')::int
+    + (select count(*) from public.lists where user_id = 'a0000000-0000-0000-0000-000000000001')::int,
+  4, 'and RLS shows the chosen member exactly the public and chosen rows');
 
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select is(pg_temp.counts(), array[0, 0, 0, 0], 'the owner has nothing locked');

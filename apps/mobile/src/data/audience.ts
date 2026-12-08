@@ -26,6 +26,8 @@ export function useAudience() {
   const query = useQuery({
     queryKey: key,
     enabled: me !== null,
+    // New followers show up each time you open the screen, despite the app-wide staleTime.
+    refetchOnMount: 'always',
     queryFn: async (): Promise<Candidate[]> => {
       if (me === null) return [];
       const [followers, members] = await Promise.all([
