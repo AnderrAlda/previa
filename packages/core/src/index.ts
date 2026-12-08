@@ -17,3 +17,4 @@ export * from './nights';
 export * from './feed';
 export * from './secret';
 export * from './search';
+export * from './routes';

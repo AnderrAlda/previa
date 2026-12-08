@@ -43,3 +43,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Feed](./feed.md) covers the check-ins of the people you follow on `noche`, paging, and the 5 s refresh check with two users.
 - [Diary](./diary.md) covers `tus noches` in `tú` and the night page `night/<id>`: route, reel with hours, company and review.
 - [Presence](./presence.md) covers `noche` with friends by neighbourhood, ghost mode in `ajustes`, and the 6-hour expiry.
+- [Routes](./routes.md) covers `guardar ruta` on another user's night and `rutas guardadas` in `listas`, with stops at hidden venues left out.
