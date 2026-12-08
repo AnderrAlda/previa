@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { nightDateLabel } from '@previa/core';
 import { useMyLists } from '../../data/lists';
+import { useSavedRoutes } from '../../data/routes';
 import { space } from '../../theme';
 import { Button, Screen, Text } from '../../ui';
 import { AUDIENCE_NOTE } from '../../lists/labels';
@@ -46,9 +48,43 @@ export default function ListasScreen() {
             })
           )}
           <Button label="nueva lista" onPress={() => router.push('/lists/new')} />
+          <SavedRoutes />
         </ScrollView>
       )}
     </Screen>
+  );
+}
+
+function SavedRoutes() {
+  const routes = useSavedRoutes();
+  return (
+    <View style={styles.stack}>
+      <Text variant="stamp" tone="muted">
+        rutas guardadas
+      </Text>
+      {routes.isError ? (
+        <Button variant="ghost" label="reintentar" onPress={() => void routes.refetch()} />
+      ) : routes.isPending ? (
+        <Text tone="muted">…</Text>
+      ) : routes.data.length === 0 ? (
+        <Text tone="muted">guarda la ruta de una noche ajena y la tendrás aquí.</Text>
+      ) : (
+        routes.data.map((route) => (
+          <Pressable
+            key={route.nightId}
+            accessibilityRole="link"
+            accessibilityLabel={`ruta de @${route.owner}, ${nightDateLabel(route.nightOf)}`}
+            onPress={() => router.push({ pathname: '/night/[id]', params: { id: route.nightId } })}
+            style={styles.row}
+          >
+            <Text>{route.venues.join(' → ') || 'sin paradas a la vista'}</Text>
+            <Text variant="label" tone="muted">
+              {`@${route.owner} · ${nightDateLabel(route.nightOf)}`}
+            </Text>
+          </Pressable>
+        ))
+      )}
+    </View>
   );
 }
 

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFriends, useNight, useSaveNightReview, useToggleCompanion, type NightPage } from '../../data/nights';
+import { useSaveRoute, useSavedRoutes } from '../../data/routes';
 import { useMyId } from '../../lib/auth';
 import { color, radius, space } from '../../theme';
 import { Button, Chip, Screen, Text, TextField } from '../../ui';
@@ -46,9 +47,11 @@ function Entry({ night }: { night: NightPage }) {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text variant="title">{nightDateLabel(night.nightOf)}</Text>
       {route ? <Text>{route}</Text> : null}
+      {mine || night.stops.length === 0 ? null : <SaveRoute night={night} />}
 
+      {/* Numbered by what the viewer sees, so a stop hidden from them leaves no gap. */}
       <ScrollView horizontal contentContainerStyle={styles.reel} accessibilityLabel="carrete de la noche">
-        {night.stops.map((stop) => (
+        {night.stops.map((stop, i) => (
           <View key={stop.id} style={styles.stop}>
             <View style={styles.frame}>
               <Image
@@ -64,7 +67,7 @@ function Entry({ night }: { night: NightPage }) {
             </View>
             <Pressable accessibilityRole="link" onPress={() => router.push(`/venue/${stop.venue.id}`)}>
               <Text variant="label" tone="muted">
-                {stop.position} · {stop.venue.name}
+                {i + 1} · {stop.venue.name}
               </Text>
             </Pressable>
           </View>
@@ -91,6 +94,24 @@ function Entry({ night }: { night: NightPage }) {
         <Text tone={night.review ? 'text' : 'muted'}>{night.review || 'sin reseña'}</Text>
       )}
     </ScrollView>
+  );
+}
+
+function SaveRoute({ night }: { night: NightPage }) {
+  const routes = useSavedRoutes();
+  const save = useSaveRoute(night.id);
+  const saved = routes.data?.some((r) => r.nightId === night.id) ?? false;
+  return (
+    <View style={styles.block}>
+      {saved ? <Text tone="muted">ruta guardada en tus listas</Text> : null}
+      <Button
+        variant={saved ? 'ghost' : 'solid'}
+        label={saved ? 'quitar de tus rutas' : 'guardar ruta'}
+        onPress={() => save.mutate(!saved)}
+        disabled={routes.isPending || save.isPending}
+      />
+      {save.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+    </View>
   );
 }
 
