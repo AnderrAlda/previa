@@ -522,6 +522,11 @@ isOneToOne: false
 "is_time_zone":
 { Args: { "p_time_zone": string }; Returns: boolean
                            },
+"locked_counts":
+{ Args: { "p_owner": string }; Returns: {
+              "lists_chosen": number,"lists_followers": number,"venues_chosen": number,"venues_followers": number
+            }[]
+                           },
 "next_checkin_position":
 { Args: { "p_night": string }; Returns: number
                            },
