@@ -64,7 +64,7 @@ select is((select count(*)::int from public.ratings where checkin_id = '20000000
   'stranger cannot see a rating of a venue they cannot see');
 select is((select count(*)::int from public.venue_vibe where venue_id = 'f0000000-0000-0000-0000-00000000000f'), 0,
   'venue_vibe hides a venue the stranger cannot see');
-select is((select count(*)::int from public.venue_heat where venue_id = 'f0000000-0000-0000-0000-00000000000f'), 0,
+select is((select count(*)::int from public.venue_heat(array['f0000000-0000-0000-0000-00000000000f'::uuid])), 0,
   'venue_heat hides a venue the stranger cannot see');
 select is((select count(*)::int from storage.objects where name like 'a0000000-0000-0000-0000-000000000001/%'), 0,
   'stranger cannot read the photo of a check-in they cannot see');
@@ -104,7 +104,7 @@ select is((select count(*)::int from public.ratings where checkin_id = '20000000
   'follower sees the rating of the followers venue');
 select is((select ratings_count from public.venue_vibe where venue_id = 'f0000000-0000-0000-0000-00000000000f'), 1,
   'venue_vibe aggregates the venue for a follower');
-select is((select checkins_3h from public.venue_heat where venue_id = 'f0000000-0000-0000-0000-00000000000f'), 1,
+select is((select people_3h from public.venue_heat(array['f0000000-0000-0000-0000-00000000000f'::uuid])), 1,
   'venue_heat counts the fresh check-in for a follower');
 select is((select count(*)::int from storage.objects where name like 'a0000000-0000-0000-0000-000000000001/%'), 1,
   'follower can read the photo of a check-in they can see');

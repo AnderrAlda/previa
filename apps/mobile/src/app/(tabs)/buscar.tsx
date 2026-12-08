@@ -13,9 +13,10 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
+import { useVenueHeat } from '../../data/heat';
 import { useVibeSearch } from '../../data/search';
 import { color, space } from '../../theme';
-import { Chip, Screen, Text } from '../../ui';
+import { Chip, Heat, Screen, Text } from '../../ui';
 
 const DRINK_CEILINGS = [500, 800, 1200] as const;
 
@@ -26,6 +27,7 @@ export default function BuscarScreen() {
   const city = useOwnProfile().data?.city;
   const [query, setQuery] = useState<VibeQuery>({});
   const results = useVibeSearch(city?.id, query);
+  const heat = useVenueHeat(results.data?.map((hit) => hit.id) ?? []);
   const set = (patch: Partial<VibeQuery>) => setQuery((q) => ({ ...q, ...patch }));
 
   return (
@@ -98,7 +100,7 @@ export default function BuscarScreen() {
                 {results.data.length === 1 ? '1 sitio' : `${results.data.length} sitios`}
               </Text>
               {results.data.map((hit) => (
-                <Hit key={hit.id} hit={hit} />
+                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} />
               ))}
             </>
           )}
@@ -121,11 +123,14 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Hit({ hit }: { hit: VibeHit }) {
+function Hit({ hit, people }: { hit: VibeHit; people: number | undefined }) {
   const entry = hit.prices.entryCents === 0 ? 'entrada gratis' : `entrada ${formatEuros(hit.prices.entryCents)}`;
   const detail = [
     KIND_LABEL[hit.kind],
-    hit.genres.slice(0, 2).map((g) => GENRE_LABEL[g]).join(', '),
+    hit.genres
+      .slice(0, 2)
+      .map((g) => GENRE_LABEL[g])
+      .join(', '),
     entry,
     `copa ${formatEuros(hit.prices.drinkCents)}`,
   ].join(' · ');
@@ -145,6 +150,7 @@ function Hit({ hit }: { hit: VibeHit }) {
       {hit.visibility === 'public' ? null : (
         <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" />
       )}
+      {people === undefined ? null : <Heat people={people} compact />}
       <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
     </Pressable>
   );
