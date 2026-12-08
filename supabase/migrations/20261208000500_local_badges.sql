@@ -13,6 +13,8 @@ language sql stable security definer set search_path = '' as $$
   join public.cities c on c.id = n.city_id
   where n.user_id = any (p_user_ids)
     and auth.uid() is not null
+    -- A page asks for at most a few dozen reviewers; a bigger array is abuse, not a page.
+    and cardinality(p_user_ids) <= 100
     and exists (select 1 from public.checkins k where k.night_id = n.id)
   group by n.user_id, n.city_id, c.name
   having count(distinct n.night_of) >= 20

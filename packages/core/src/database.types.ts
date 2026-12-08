@@ -507,7 +507,7 @@ isOneToOne: false
                            },
 "local_badges":
 { Args: { "p_user_ids": (string)[] }; Returns: {
-              "city_id": string,"user_id": string
+              "city_id": string,"city_name": string,"user_id": string
             }[]
                            },
 "locked_counts":

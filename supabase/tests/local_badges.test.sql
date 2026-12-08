@@ -2,7 +2,7 @@
 -- local's score weighs double in venue_vibe.avg_score.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 -- Cast: lola goes out in Madrid, mostly in private; tito goes out once; vera only looks.
 insert into auth.users (id, email) values
@@ -46,8 +46,9 @@ select pg_temp.nights('a1000000-0000-0000-0000-000000000001', 'Madrid', 1, 10);
 select pg_temp.nights('a1000000-0000-0000-0000-000000000001', 'Barcelona', 3, 200);
 insert into public.nights (user_id, city_id, night_of)
 values ('a1000000-0000-0000-0000-000000000001', (select id from public.cities where name = 'Madrid'), current_date - 300);
--- tito: 19 Madrid nights, one short.
+-- tito: 20 nights out, but 19 in Madrid and 1 in Barcelona: a local of neither.
 select pg_temp.nights('a1000000-0000-0000-0000-000000000002', 'Madrid', 19, 100);
+select pg_temp.nights('a1000000-0000-0000-0000-000000000002', 'Barcelona', 1, 300);
 
 create function pg_temp.as_user(id text) returns void language sql as $$
   select set_config('role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', id)::text, true);
@@ -75,7 +76,7 @@ select ok(public.is_local('a1000000-0000-0000-0000-000000000001', (select id fro
 select ok(not public.is_local('a1000000-0000-0000-0000-000000000001', (select id from public.cities where name = 'Barcelona')),
   'is_local: not lola in Barcelona, 3 nights');
 select ok(not public.is_local('a1000000-0000-0000-0000-000000000002', (select id from public.cities where name = 'Madrid')),
-  'is_local: not tito, 19 nights');
+  'is_local: not tito, 19 Madrid nights plus 1 elsewhere');
 
 -- Ratings with known scores at Bar Test: lola (local) 10 on her public night, tito 4.
 reset role;
@@ -116,6 +117,12 @@ select is(
   (select count(*)::int from public.local_badges(array[]::uuid[])),
   0,
   'no ids, no badges'
+);
+select is(
+  (select count(*)::int from public.local_badges(
+    array['a1000000-0000-0000-0000-000000000001'::uuid] || array_fill(gen_random_uuid(), array[100]))),
+  0,
+  'more than 100 ids answer nothing'
 );
 
 select * from finish();
