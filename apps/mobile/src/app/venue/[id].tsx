@@ -1,4 +1,4 @@
-import { formatEuros, reviewsOf, VenueId, type VenueVibe } from '@previa/core';
+import { formatEuros, localsIn, reviewsOf, VenueId, type VenueVibe } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -11,10 +11,11 @@ import {
   hourLabel,
   KIND_LABEL,
 } from '../../check-in/labels';
+import { useLocalBadges } from '../../data/locals';
 import { useVenuePage, type VenueFicha, type VenueShot } from '../../data/venues';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { color, radius, space } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { Button, LocalStamp, Screen, Text } from '../../ui';
 
 const MAX_GENRES = 3;
 
@@ -65,6 +66,7 @@ function Ficha({ page }: { page: VenueFicha }) {
   const { venue, vibe, checkins } = page;
   const note = AUDIENCE_NOTE[venue.visibility];
   const reviews = reviewsOf(checkins);
+  const locals = localsIn(useLocalBadges(reviews.map((r) => r.userId)).data ?? [], venue.cityId);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -84,7 +86,8 @@ function Ficha({ page }: { page: VenueFicha }) {
       ) : (
         <>
           <Text>
-            {vibe.avgScore.toString().replace('.', ',')} · {vibe.ratingsCount} {vibe.ratingsCount === 1 ? 'nota' : 'notas'}
+            {vibe.avgScore.toString().replace('.', ',')} · {vibe.ratingsCount}{' '}
+            {vibe.ratingsCount === 1 ? 'nota' : 'notas'}
           </Text>
           <VibeLines vibe={vibe} />
         </>
@@ -108,9 +111,12 @@ function Ficha({ page }: { page: VenueFicha }) {
         reviews.map((r) => (
           <View key={r.id} style={styles.review}>
             <Text>{r.review}</Text>
-            <Text variant="label" tone="muted">
-              {r.score}/10 · @{r.username}
-            </Text>
+            <View style={styles.byline}>
+              <Text variant="label" tone="muted">
+                {r.score}/10 · @{r.username}
+              </Text>
+              {locals.has(r.userId) ? <LocalStamp label="local" /> : null}
+            </View>
           </View>
         ))
       )}
@@ -120,7 +126,10 @@ function Ficha({ page }: { page: VenueFicha }) {
 
 function VibeLines({ vibe }: { vibe: VenueVibe }) {
   const lines = [
-    vibe.genres.slice(0, MAX_GENRES).map((g) => GENRE_LABEL[g]).join(', '),
+    vibe.genres
+      .slice(0, MAX_GENRES)
+      .map((g) => GENRE_LABEL[g])
+      .join(', '),
     AMBIENCE_LABEL[vibe.ambience],
     `gente de ${CROWD_AGE_LABEL[vibe.crowdAge]}`,
     `vestimenta ${DRESS_CODE_LABEL[vibe.dressCode]}`,
@@ -144,7 +153,12 @@ function Shot({ shot }: { shot: VenueShot }) {
   return (
     <View style={styles.shot}>
       <View style={styles.frame}>
-        <Image source={{ uri: shot.urls.front }} style={styles.front} resizeMode="cover" accessibilityLabel={`foto de @${shot.username}`} />
+        <Image
+          source={{ uri: shot.urls.front }}
+          style={styles.front}
+          resizeMode="cover"
+          accessibilityLabel={`foto de @${shot.username}`}
+        />
         <Image source={{ uri: shot.urls.back }} style={styles.back} resizeMode="cover" />
       </View>
       <Text variant="label" tone="muted">
@@ -159,7 +173,13 @@ const styles = StyleSheet.create({
   state: { gap: space.md },
   lock: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   vibe: { gap: space.xs },
-  review: { gap: space.xs, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  review: {
+    gap: space.xs,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+  },
+  byline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   shot: { gap: space.xs },
   frame: { aspectRatio: 3 / 4, width: '100%', backgroundColor: color.line },
   front: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },

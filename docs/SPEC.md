@@ -38,7 +38,7 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Sitios secretos | P13 | #13 | hecha |
 | Búsqueda por vibe | P14 | #14 | hecha |
 | Rutas de la noche | P15 | #15 | hecha |
-| Locales con insignia | P16 | #16 | pendiente |
+| Locales con insignia | P16 | #16 | hecha |
 | Termómetro en directo | P17 | #17 | pendiente |
 | Notificaciones push | P18 | #18 | hecha |
 | Notificación aleatoria el finde | P19 | #19 | hecha |

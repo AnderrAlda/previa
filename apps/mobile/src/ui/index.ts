@@ -4,3 +4,4 @@ export { Text } from './Text';
 export { TextField } from './TextField';
 export { Chip } from './Chip';
 export { Toggle } from './Toggle';
+export { LocalStamp } from './LocalStamp';

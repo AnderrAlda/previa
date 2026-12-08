@@ -190,3 +190,40 @@ from (values
 
 -- The check-ins above published her as present; she was out weeks ago, not now.
 delete from public.presence where user_id = 'f0000000-0000-0000-0000-0000000000c0';
+
+-- A fourth user, `vecina` (Madrid, followed by nobody), has 20 past nights out in Madrid: exactly
+-- the threshold of a local badge. One unrated check-in per night at Vermut y Vinilo, so she leaves
+-- no vibe behind; her check-ins have no photos in storage.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-0000000000d0',
+  'authenticated', 'authenticated', 'vecina@previa.test', '', now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', '', '', '', '', ''
+);
+
+insert into public.profiles (id, username, display_name, home_city_id)
+values (
+  'f0000000-0000-0000-0000-0000000000d0', 'vecina', 'Vecina',
+  (select id from public.cities where name = 'Madrid')
+);
+
+with nights as (
+  insert into public.nights (user_id, city_id, night_of)
+  select 'f0000000-0000-0000-0000-0000000000d0', (select id from public.cities where name = 'Madrid'), current_date - d
+  from generate_series(30, 49) as d
+  returning id, night_of
+)
+insert into public.checkins (night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
+select n.id, 'f0000000-0000-0000-0000-0000000000d0', v.id, 1,
+  'f0000000-0000-0000-0000-0000000000d0/seed-' || n.id || '-front.jpg',
+  'f0000000-0000-0000-0000-0000000000d0/seed-' || n.id || '-back.jpg',
+  n.night_of + time '23:30'
+from nights n
+join public.venues v on v.name = 'Vermut y Vinilo' and v.created_by is null;
+
+delete from public.presence where user_id = 'f0000000-0000-0000-0000-0000000000d0';

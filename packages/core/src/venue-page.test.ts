@@ -5,6 +5,7 @@ const checkinRow = (n: number, rating: unknown) => ({
   id: `d0000000-0000-0000-0000-00000000000${n}`,
   photo_front: `u/${n}-front.jpg`,
   photo_back: `u/${n}-back.jpg`,
+  user_id: 'f0000000-0000-0000-0000-00000000000f',
   created_at: `2026-12-0${n}T23:30:00+00:00`,
   night: { user: { username: 'prueba' } },
   rating,
@@ -41,6 +42,7 @@ describe('VenueCheckin', () => {
   it('takes the username from the nested night and keeps both photo paths', () => {
     const checkin = VenueCheckin.parse(checkinRow(1, { score: 9, review: 'vinilo bueno' }));
     expect(checkin.username).toBe('prueba');
+    expect(checkin.userId).toBe('f0000000-0000-0000-0000-00000000000f');
     expect(checkin.photos).toEqual({ front: 'u/1-front.jpg', back: 'u/1-back.jpg' });
     expect(checkin.rating).toEqual({ score: 9, review: 'vinilo bueno' });
   });
@@ -58,7 +60,13 @@ describe('reviewsOf', () => {
       checkinRow(1, { score: 9, review: ' buen rollo ' }),
     ].map((row) => VenueCheckin.parse(row));
     expect(reviewsOf(checkins)).toEqual([
-      { id: checkins[2]?.id, username: 'prueba', score: 9, review: 'buen rollo' },
+      {
+        id: checkins[2]?.id,
+        userId: 'f0000000-0000-0000-0000-00000000000f',
+        username: 'prueba',
+        score: 9,
+        review: 'buen rollo',
+      },
     ]);
   });
 });

@@ -14,6 +14,7 @@ function venue(name: string, at: LatLng | null) {
     visibility: 'public',
     lat: at?.lat ?? null,
     lng: at?.lng ?? null,
+    city_id: 'c0000000-0000-0000-0000-000000000001',
     created_by: null,
   });
 }
@@ -31,6 +32,7 @@ describe('Venue', () => {
   it('turns lat and lng into one optional point', () => {
     expect(near.at).toEqual({ lat: 40.417, lng: -3.704 });
     expect(noCoordsA.at).toBeNull();
+    expect(near.cityId).toBe('c0000000-0000-0000-0000-000000000001');
   });
 });
 

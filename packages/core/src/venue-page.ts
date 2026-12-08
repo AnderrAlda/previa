@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AMBIENCES, CROWD_AGES, DOOR_EASES, DRESS_CODES, MUSIC_GENRES } from './enums';
-import { CheckinId } from './ids';
+import { CheckinId, UserId } from './ids';
 import { Username } from './profile';
 import type { Venue } from './venues';
 
@@ -42,13 +42,14 @@ export const VenueVibe = z
 export type VenueVibe = z.infer<typeof VenueVibe>;
 
 export const VENUE_CHECKIN_SELECT =
-  'id, photo_front, photo_back, created_at, night:nights(user:profiles!nights_user_id_fkey(username)), rating:ratings(score, review)';
+  'id, user_id, photo_front, photo_back, created_at, night:nights(user:profiles!nights_user_id_fkey(username)), rating:ratings(score, review)';
 
 export const VenueCheckin = z
   .object({
     id: CheckinId,
     photo_front: z.string(),
     photo_back: z.string(),
+    user_id: UserId,
     created_at: z.string(),
     night: z.object({ user: z.object({ username: Username }) }),
     rating: z.object({ score: z.int().min(1).max(10), review: z.string() }).nullable(),
@@ -57,6 +58,7 @@ export const VenueCheckin = z
     id: row.id,
     photos: { front: row.photo_front, back: row.photo_back },
     at: row.created_at,
+    userId: row.user_id,
     username: row.night.user.username,
     rating: row.rating,
   }));
@@ -64,12 +66,12 @@ export type VenueCheckin = z.infer<typeof VenueCheckin>;
 
 export type VenuePage = { venue: Venue; vibe: VenueVibe | null; checkins: VenueCheckin[] };
 
-export type VenueReview = { id: CheckinId; username: Username; score: number; review: string };
+export type VenueReview = { id: CheckinId; userId: UserId; username: Username; score: number; review: string };
 
 export function reviewsOf(checkins: readonly VenueCheckin[]): VenueReview[] {
-  return checkins.flatMap(({ id, username, rating }) => {
+  return checkins.flatMap(({ id, userId, username, rating }) => {
     const review = rating?.review.trim() ?? '';
-    return rating && review !== '' ? [{ id, username, score: rating.score, review }] : [];
+    return rating && review !== '' ? [{ id, userId, username, score: rating.score, review }] : [];
   });
 }
 

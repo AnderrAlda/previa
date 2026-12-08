@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
 import { color, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
+import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
 import { Reveal } from '../../secret/Reveal';
 import { Button, Screen, Text } from '../../ui';
 
@@ -91,6 +92,7 @@ function UserProfile({ page }: { page: UserPage }) {
       <Text variant="title">{profile.displayName}</Text>
       <Text tone="muted">@{profile.username}</Text>
       <Text tone="muted">{profile.city.name.toLowerCase()}</Text>
+      <ProfileLocalStamp userId={profile.id} />
       <Text>
         {followers} {followers === 1 ? 'seguidor' : 'seguidores'} · {following} siguiendo
       </Text>

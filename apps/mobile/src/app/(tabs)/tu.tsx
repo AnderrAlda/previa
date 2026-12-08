@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useDiary } from '../../data/nights';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
+import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
 import { color, space } from '../../theme';
 import { Button, Screen, Text } from '../../ui';
 
@@ -23,6 +24,7 @@ export default function TuScreen() {
             <Text variant="title">{profile.data.displayName}</Text>
             <Text tone="muted">@{profile.data.username}</Text>
             <Text tone="muted">{profile.data.city.name.toLowerCase()}</Text>
+            <ProfileLocalStamp userId={profile.data.id} />
             <Button variant="ghost" label="compartir tu perfil" onPress={() => shareProfile(profile.data.username)} />
           </>
         ) : profile.isError ? (
