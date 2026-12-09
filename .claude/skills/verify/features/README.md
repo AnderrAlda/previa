@@ -46,3 +46,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Routes](./routes.md) covers `guardar ruta` on another user's night and `rutas guardadas` in `listas`, with stops at hidden venues left out.
 - [Locals](./locals.md) covers the local badge next to a review and on profiles.
 - [Badges](./badges.md) covers `insignias` in `tú`: earned and locked badges worked out from your diary.
+- [Stats](./stats.md) covers `tus números` in `tú`: nights, venues, repeated venue, genre and arrival from your diary.

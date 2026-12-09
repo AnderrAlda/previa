@@ -10,7 +10,7 @@
 
 ## How to get to it (user POV)
 
-Sign in and open `tú`; the section sits above `tus noches`. Seed: `vecina@previa.test` has 20 Madrid nights at Vermut y Vinilo (00:30 local), the ten most recent closed at Sótano Nueve (04:00 local): 4/7 (primera noche, cerraste 10 discotecas, lo de siempre, lunes). `prueba` has 0/7.
+Sign in and open `tú`; the section sits above `tus noches`. Seed: `vecina@previa.test` has 20 Madrid nights at Vermut y Vinilo (23:30 local), the ten most recent closed at Sótano Nueve (04:00 local): 4/7 (primera noche, cerraste 10 discotecas, lo de siempre, lunes). `prueba` has 0/7.
 
 ## Driving it with Maestro
 

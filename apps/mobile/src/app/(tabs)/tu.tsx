@@ -7,6 +7,7 @@ import { useDiary } from '../../data/nights';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
 import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
+import { ProfileStats } from '../../stats/ProfileStats';
 import { color, space } from '../../theme';
 import { Button, Screen, Text } from '../../ui';
 
@@ -39,6 +40,7 @@ export default function TuScreen() {
             …
           </Text>
         )}
+        <ProfileStats />
         <ProfileBadges />
         <Diary />
         <Button variant="ghost" label="ajustes" onPress={() => router.push('/settings')} />
