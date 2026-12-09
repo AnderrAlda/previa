@@ -46,6 +46,10 @@ export function YearSummary({ stats }: { stats: YearStats }) {
   const [share, setShare] = useState<'idle' | 'busy' | 'failed'>('idle');
   const card = useRef<ComponentRef<typeof View>>(null);
   const slide = slides[i]!;
+  const go = (to: number) => {
+    setI(to);
+    setShare('idle');
+  };
 
   async function onShare() {
     setShare('busy');
@@ -61,7 +65,16 @@ export function YearSummary({ stats }: { stats: YearStats }) {
   return (
     <View style={styles.wrap}>
       {/* The card is what the image shows: keep it self-contained, nothing interactive inside. */}
-      <View ref={card} collapsable={false} style={styles.card} testID={`year-${slide.id}`}>
+      <View
+        ref={card}
+        collapsable={false}
+        style={styles.card}
+        testID={`year-${slide.id}`}
+        accessible
+        accessibilityLabel={[`${stats.year}, ${i + 1} de ${slides.length}`, `${slide.label}: ${slide.value}`, slide.detail]
+          .filter(Boolean)
+          .join('. ')}
+      >
         <View style={styles.head}>
           <Text variant="stamp" tone="accent">
             ● {stats.year}
@@ -70,7 +83,7 @@ export function YearSummary({ stats }: { stats: YearStats }) {
             {i + 1}/{slides.length}
           </Text>
         </View>
-        <View style={styles.body} accessible accessibilityLabel={`${slide.label}: ${slide.value}. ${slide.detail ?? ''}`}>
+        <View style={styles.body}>
           <Text variant="stamp" tone="muted">
             {slide.label}
           </Text>
@@ -85,17 +98,26 @@ export function YearSummary({ stats }: { stats: YearStats }) {
       </View>
 
       {slide.nightId ? (
-        <Pressable accessibilityRole="link" onPress={() => router.push(`/night/${slide.nightId}`)} hitSlop={space.sm}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="ver la noche de tu ruta más larga"
+          onPress={() => router.push(`/night/${slide.nightId}`)}
+          hitSlop={space.sm}
+        >
           <Text tone="muted">ver esa noche</Text>
         </Pressable>
       ) : null}
 
       <View style={styles.nav}>
-        <Button variant="ghost" label="anterior" onPress={() => setI(i - 1)} disabled={i === 0} />
-        <Button label="siguiente" onPress={() => setI(i + 1)} disabled={i === slides.length - 1} />
+        <Button variant="ghost" label="anterior" onPress={() => go(i - 1)} disabled={i === 0} />
+        <Button label="siguiente" onPress={() => go(i + 1)} disabled={i === slides.length - 1} />
       </View>
       <Button variant="ghost" label="compartir como imagen" onPress={() => void onShare()} disabled={share === 'busy'} />
-      {share === 'failed' ? <Text tone="accent">no ha salido la imagen. prueba otra vez.</Text> : null}
+      {share === 'failed' ? (
+        <Text tone="accent" accessibilityLiveRegion="polite" role="alert">
+          no ha salido la imagen. prueba otra vez.
+        </Text>
+      ) : null}
     </View>
   );
 }

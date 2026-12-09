@@ -6,6 +6,7 @@
   "compilerOptions": {
     // view-shot ships its TS source under the react-native condition, and it does not pass our
     // strict flags: point the types at its compiled declarations (Metro still bundles src).
+    // The path relies on node-linker=hoisted in .npmrc.
     "types": [
       "expo/types"
     ],
