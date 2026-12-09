@@ -1,0 +1,46 @@
+# Creates a list, adds a seed venue with a note, then deletes the list so the seed stays as it was.
+# Expects a fresh seed (`verify.sh up`): prueba has no lists.
+# Web twin (with reordering and the reader's view): web/lists.mjs.
+appId: ${APP_ID}
+---
+- runFlow: sign-in.yaml
+- tapOn:
+    id: tab-listas
+- assertVisible: ".*la tuya aún está vacía.*"
+- tapOn: "nueva lista"
+- tapOn:
+    id: list-title
+- inputText: sitios sin reguetón
+- tapOn:
+    id: list-description
+- inputText: para salir sin que te revienten los oídos
+- hideKeyboard
+- takeScreenshot: 1-nueva
+- tapOn: "crear lista"
+- extendedWaitUntil:
+    visible: "aún no hay sitios. añade el primero."
+    timeout: 10000
+- tapOn: "añadir sitio"
+- tapOn:
+    id: venue-search
+# Part of the name, so the full-match tap hits the result row and not the search field.
+- inputText: Polilla
+- tapOn: "La Polilla Insomne"
+- tapOn:
+    id: item-note
+- inputText: vinilo y nadie grita
+- hideKeyboard
+- tapOn: "añadir"
+- extendedWaitUntil:
+    visible: "vinilo y nadie grita"
+    timeout: 10000
+- takeScreenshot: 2-con-sitio
+- tapOn: "editar"
+- scrollUntilVisible:
+    element: "borrar lista"
+- tapOn: "borrar lista"
+- tapOn: "sí, borrar"
+- extendedWaitUntil:
+    visible: ".*la tuya aún está vacía.*"
+    timeout: 10000
+- takeScreenshot: 3-borrada

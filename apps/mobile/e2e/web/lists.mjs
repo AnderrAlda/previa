@@ -40,6 +40,8 @@ async function signOutAndIn(email) {
   await open('/tu');
   await page.getByTestId('tab-tu').click();
   await text('cerrar sesión').click();
+  // Signing out is async: navigating before it lands keeps the old session.
+  await text('mándame el código').waitFor();
   await signIn(page, APP_URL, email);
 }
 
@@ -108,7 +110,8 @@ try {
   await signOutAndIn('noche@previa.test');
   await open('/u/prueba');
   await text('@prueba').waitFor();
-  await text('ninguna a la vista.').waitFor();
+  // Since the padlocks (secret.mjs), a hidden list is counted instead of "ninguna a la vista.".
+  await text('1 lista secreta. síguele para verla.').waitFor();
   await hidden(TITLE);
   await open(`/lists/${listId}`);
   await text('esta lista no existe o no la puedes ver.').waitFor();
