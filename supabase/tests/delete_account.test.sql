@@ -1,7 +1,7 @@
 -- Account deletion (#62): the caller's rows and photos go, nobody else's do.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'alice@test.local'),
@@ -118,6 +118,19 @@ select results_eq(
            (select count(*) from public.push_tokens where user_id = 'b0000000-0000-0000-0000-000000000002')::int$$,
   $$values (1, 1)$$,
   'bob keeps his night and his token');
+
+-- #65: an access token outlives the account by up to an hour; it must not upload
+-- into the dead user's folder, where nothing would ever clean it up.
+set local role authenticated;
+set local request.jwt.claims to '{"sub": "a0000000-0000-0000-0000-000000000001"}';
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('checkin-photos', 'a0000000-0000-0000-0000-000000000001/late.jpg')$$,
+  '42501', null, 'a deleted user''s token cannot upload a photo');
+set local request.jwt.claims to '{"sub": "b0000000-0000-0000-0000-000000000002"}';
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values ('checkin-photos', 'b0000000-0000-0000-0000-000000000002/new.jpg')$$,
+  'a user with a profile can still upload to their folder');
+reset role;
 
 select * from finish();
 rollback;
