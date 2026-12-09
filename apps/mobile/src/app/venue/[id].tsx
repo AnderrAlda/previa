@@ -44,7 +44,7 @@ export default function VenueScreen() {
           <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
         </View>
       ) : page.isPending ? (
-        <Text variant="title" tone="muted">
+        <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : (
@@ -96,7 +96,7 @@ function Ficha({ page }: { page: VenueFicha }) {
         </>
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         fotos
       </Text>
       {checkins.length === 0 ? (
@@ -105,7 +105,7 @@ function Ficha({ page }: { page: VenueFicha }) {
         checkins.map((shot) => <Shot key={shot.id} shot={shot} />)
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         reseñas
       </Text>
       {reviews.length === 0 ? (

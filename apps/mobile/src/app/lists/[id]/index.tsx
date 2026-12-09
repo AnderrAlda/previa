@@ -32,7 +32,7 @@ export default function ListScreen() {
           <Button variant="ghost" label="reintentar" onPress={() => void list.refetch()} />
         </View>
       ) : list.isPending ? (
-        <Text variant="title" tone="muted">
+        <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : list.data === null ? (

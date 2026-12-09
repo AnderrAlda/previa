@@ -36,7 +36,7 @@ export default function TuScreen() {
             <Button variant="ghost" label="reintentar" onPress={() => void profile.refetch()} />
           </>
         ) : (
-          <Text variant="title" tone="muted">
+          <Text variant="title" tone="muted" accessibilityRole="none">
             …
           </Text>
         )}
@@ -54,7 +54,7 @@ function Diary() {
   const diary = useDiary();
   return (
     <View style={styles.diary}>
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         tus noches
       </Text>
       {diary.data ? (

@@ -17,7 +17,7 @@ export function Badges({ diary }: { diary: readonly BadgeNight[] }) {
   const { earned, locked } = badgeBoard(diary);
   return (
     <View style={styles.section} testID="badges">
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         insignias · {earned.length}/{BADGES.length}
       </Text>
       {earned.map((b) => (

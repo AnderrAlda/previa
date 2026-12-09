@@ -29,7 +29,7 @@ export default function NightScreen() {
           <Button variant="ghost" label="reintentar" onPress={() => void night.refetch()} />
         </View>
       ) : night.isPending && NightId.safeParse(id).success ? (
-        <Text variant="title" tone="muted">
+        <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : (
@@ -74,7 +74,7 @@ function Entry({ night }: { night: NightPage }) {
         ))}
       </ScrollView>
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         con quién
       </Text>
       {mine ? (
@@ -85,7 +85,7 @@ function Entry({ night }: { night: NightPage }) {
         <Text>{night.companions.map((c) => `@${c.username}`).join(', ')}</Text>
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         reseña
       </Text>
       {mine ? (

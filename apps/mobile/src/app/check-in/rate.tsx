@@ -50,7 +50,7 @@ function Group({ title, note, children }: { title: string; note?: string; childr
   return (
     <View style={styles.group}>
       <View style={styles.heading}>
-        <Text variant="label" tone="muted">
+        <Text variant="label" tone="muted" accessibilityRole="header">
           {title}
         </Text>
         {note ? (
