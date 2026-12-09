@@ -473,6 +473,9 @@ isOneToOne: false
               "city_id": string,"user_ids": (string)[]
             }[]
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "feed":
 { Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number }; Returns: {
               "created_at": string,

@@ -1,6 +1,9 @@
+import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useGhostMode } from '../../data/presence';
+import { deleteAccount, useMyId } from '../../lib/auth';
 import { space } from '../../theme';
 import { Button, Screen, Text, Toggle } from '../../ui';
 
@@ -36,10 +39,35 @@ export default function SettingsScreen() {
         <Text>tu gente</Text>
         <Text tone="muted">quién ve lo que marcas como secreto.</Text>
       </Pressable>
+      <DeleteAccount />
     </Screen>
+  );
+}
+
+// On success the auth gate sees the sign-out and swaps to the sign-in screen.
+function DeleteAccount() {
+  const me = useMyId();
+  const [asking, setAsking] = useState(false);
+  const remove = useMutation({
+    mutationFn: async () => {
+      if (me === null) throw new Error('deleting an account needs a signed-in user');
+      await deleteAccount(me);
+    },
+  });
+  if (!asking) return <Button variant="ghost" label="borrar cuenta" onPress={() => setAsking(true)} />;
+  return (
+    <View style={styles.confirm}>
+      <Text tone="muted">
+        se borra todo: tus noches, fotos, notas, listas y a quién sigues. no hay vuelta atrás.
+      </Text>
+      <Button label="sí, borrar mi cuenta" disabled={remove.isPending} onPress={() => remove.mutate()} />
+      <Button variant="ghost" label="mejor no" disabled={remove.isPending} onPress={() => setAsking(false)} />
+      {remove.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   link: { gap: space.xs, paddingVertical: space.md },
+  confirm: { gap: space.sm },
 });

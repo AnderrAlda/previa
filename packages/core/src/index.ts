@@ -22,3 +22,4 @@ export * from './locals';
 export * from './heat';
 export * from './badges';
 export * from './stats';
+export * from './account';
