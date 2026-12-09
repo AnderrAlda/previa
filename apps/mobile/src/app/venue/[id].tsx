@@ -44,7 +44,7 @@ export default function VenueScreen() {
           <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
         </View>
       ) : page.isPending ? (
-        <Text variant="title" tone="muted">
+        <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : (

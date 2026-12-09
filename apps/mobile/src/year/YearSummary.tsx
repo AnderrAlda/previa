@@ -87,7 +87,7 @@ export function YearSummary({ stats }: { stats: YearStats }) {
           <Text variant="stamp" tone="muted">
             {slide.label}
           </Text>
-          <Text variant="title" accessibilityRole="text" style={styles.value}>
+          <Text variant="title" accessibilityRole="none" style={styles.value}>
             {slide.value}
           </Text>
           {slide.detail ? <Text tone="muted">{slide.detail}</Text> : null}

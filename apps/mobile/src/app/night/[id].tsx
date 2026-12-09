@@ -29,7 +29,7 @@ export default function NightScreen() {
           <Button variant="ghost" label="reintentar" onPress={() => void night.refetch()} />
         </View>
       ) : night.isPending && NightId.safeParse(id).success ? (
-        <Text variant="title" tone="muted">
+        <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : (

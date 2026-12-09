@@ -36,7 +36,7 @@ export default function TuScreen() {
             <Button variant="ghost" label="reintentar" onPress={() => void profile.refetch()} />
           </>
         ) : (
-          <Text variant="title" tone="muted">
+          <Text variant="title" tone="muted" accessibilityRole="none">
             …
           </Text>
         )}
