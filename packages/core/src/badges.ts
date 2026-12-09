@@ -1,6 +1,7 @@
 import type { VenueKind } from './enums';
 
-// What a badge needs from a night: its date, its city's clock and the route. A diary Night fits.
+// What a badge needs from a night: its date, its city's clock and the route in check-in order
+// (first stop first). A diary Night fits.
 export type BadgeNight = {
   nightOf: string;
   timeZone: string;
@@ -11,7 +12,7 @@ export type NightStats = {
   nights: number; // nights with at least one check-in
   clubClosings: number; // nights whose last stop is a club
   earlyNights: number; // nights whose first check-in is before 1 a.m. (an evening start counts)
-  maxStops: number; // most stops in one night
+  maxVenues: number; // most distinct venues in one night
   mostNightsAtOneVenue: number; // most distinct nights at the same venue
   breakfastCheckins: number; // check-ins from 6 to 11:59 in the morning
   mondayNights: number; // nights out on a Monday
@@ -28,7 +29,7 @@ export function nightStats(diary: readonly BadgeNight[]): NightStats {
   const nightsAt = new Map<string, number>();
   let clubClosings = 0;
   let earlyNights = 0;
-  let maxStops = 0;
+  let maxVenues = 0;
   let breakfastCheckins = 0;
   let mondayNights = 0;
 
@@ -37,19 +38,19 @@ export function nightStats(diary: readonly BadgeNight[]): NightStats {
     if (night.stops.at(-1)!.venue.kind === 'club') clubClosings++;
     // A night is read from its first check-in; from noon to 00:59 is "before 1".
     if (hours[0]! >= 12 || hours[0]! < 1) earlyNights++;
-    maxStops = Math.max(maxStops, night.stops.length);
+    const venues = new Set(night.stops.map((s) => s.venue.id));
+    maxVenues = Math.max(maxVenues, venues.size);
     breakfastCheckins += hours.filter((h) => h >= 6 && h < 12).length;
     // night_of is a calendar date: read it in UTC so no device zone shifts the day.
     if (new Date(`${night.nightOf}T00:00:00Z`).getUTCDay() === 1) mondayNights++;
-    for (const venue of new Set(night.stops.map((s) => s.venue.id)))
-      nightsAt.set(venue, (nightsAt.get(venue) ?? 0) + 1);
+    for (const venue of venues) nightsAt.set(venue, (nightsAt.get(venue) ?? 0) + 1);
   }
 
   return {
     nights: out.length,
     clubClosings,
     earlyNights,
-    maxStops,
+    maxVenues,
     mostNightsAtOneVenue: Math.max(0, ...nightsAt.values()),
     breakfastCheckins,
     mondayNights,
@@ -82,7 +83,7 @@ export const BADGES: readonly Badge[] = [
     id: 'cinco-sitios',
     title: 'cinco sitios, una noche',
     hint: 'haz check-in en 5 sitios la misma noche',
-    earned: (s) => s.maxStops >= 5,
+    earned: (s) => s.maxVenues >= 5,
   },
   {
     id: 'lo-de-siempre',

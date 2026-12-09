@@ -193,7 +193,7 @@ delete from public.presence where user_id = 'f0000000-0000-0000-0000-0000000000c
 
 -- A fourth user, `vecina` (Madrid, followed by nobody), has 20 past nights out in Madrid: exactly
 -- the threshold of a local badge. One unrated check-in per night at Vermut y Vinilo, so she leaves
--- no vibe behind; her check-ins have no photos in storage.
+-- no vibe behind; her check-ins have no photos in storage. Hours are Madrid's, whatever the season.
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -222,17 +222,17 @@ insert into public.checkins (night_id, user_id, venue_id, position, photo_front,
 select n.id, 'f0000000-0000-0000-0000-0000000000d0', v.id, 1,
   'f0000000-0000-0000-0000-0000000000d0/seed-' || n.id || '-front.jpg',
   'f0000000-0000-0000-0000-0000000000d0/seed-' || n.id || '-back.jpg',
-  n.night_of + time '23:30'
+  (n.night_of + time '23:30') at time zone 'Europe/Madrid'
 from nights n
 join public.venues v on v.name = 'Vermut y Vinilo' and v.created_by is null;
 
--- Ten of those nights (the most recent ten) she closes at Sótano Nueve at 3 in the morning: ten
+-- Ten of those nights (the most recent ten) she closes at Sótano Nueve at 4 in the morning, Madrid time: ten
 -- nights that end in a club, the "cerraste 10 discotecas" badge. Still unrated, still no photos.
 insert into public.checkins (night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
 select n.id, n.user_id, v.id, 2,
   n.user_id || '/seed-' || n.id || '-2-front.jpg',
   n.user_id || '/seed-' || n.id || '-2-back.jpg',
-  (n.night_of + 1) + time '03:00'
+  ((n.night_of + 1) + time '04:00') at time zone 'Europe/Madrid'
 from public.nights n
 join public.venues v on v.name = 'Sótano Nueve' and v.created_by is null
 where n.user_id = 'f0000000-0000-0000-0000-0000000000d0' and n.night_of >= current_date - 39;

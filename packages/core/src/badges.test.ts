@@ -32,7 +32,7 @@ describe('nightStats', () => {
       nights: 0,
       clubClosings: 0,
       earlyNights: 0,
-      maxStops: 0,
+      maxVenues: 0,
       mostNightsAtOneVenue: 0,
       breakfastCheckins: 0,
       mondayNights: 0,
@@ -109,6 +109,9 @@ describe('the rest of the board', () => {
     const four = night('2026-12-05', ...['a', 'b', 'c', 'd'].map((v, i): StopSpec => [`0${i}:00`, v, 'bar']));
     expect(earned([five])).toContain('cinco-sitios');
     expect(earned([four])).not.toContain('cinco-sitios');
+    // Five check-ins at two places are two places.
+    const two = night('2026-12-06', ...[0, 1, 2, 3, 4].map((i): StopSpec => [`0${i}:00`, i % 2 ? 'a' : 'b', 'bar']));
+    expect(earned([two])).not.toContain('cinco-sitios');
   });
 
   it('lo de siempre: the same venue on five different nights', () => {
