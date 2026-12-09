@@ -44,7 +44,7 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Notificación aleatoria el finde | P19 | #19 | hecha |
 | Dónde está tu gente (presencia) | P20 | #20 | hecha |
 | Insignias con humor | P21 | #21 | hecha |
-| Estadísticas del perfil | P22 | #22 | pendiente |
+| Estadísticas del perfil | P22 | #22 | hecha |
 | Resumen anual | P23 | #23 | pendiente |
 | Contenido de arranque | P24 | #24 | hecha (herramienta; falta contenido suficiente) |
 | Filtro de contenido | base, P25 | #25 | base hecha; endurecer pendiente |

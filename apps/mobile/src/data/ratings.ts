@@ -15,7 +15,10 @@ export function useSaveRating() {
   return useMutation({
     mutationFn: saveRating,
     retry: shouldRetry,
+    // The diary carries each note's genres for your profile numbers.
     onSuccess: () =>
-      Promise.all([queryClient.invalidateQueries({ queryKey: ['venues'] }), queryClient.invalidateQueries({ queryKey: ['venue'] })]),
+      Promise.all(
+        ['venues', 'venue', 'diary', 'night'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+      ),
   });
 }

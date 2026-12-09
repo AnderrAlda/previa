@@ -46,6 +46,17 @@ describe('Night', () => {
     expect(night.stops).toEqual([]);
   });
 
+  it('carries the genres of your note at each stop, none without a note', () => {
+    const night = Night.parse({
+      ...row,
+      stops: [
+        { ...stop(1, 'a', '2026-12-04T22:15:00Z'), rating: { music: ['indie', 'rock'] } },
+        { ...stop(2, 'b', '2026-12-04T23:15:00Z'), rating: null },
+      ],
+    });
+    expect(night.stops.map((s) => s.music)).toEqual([['indie', 'rock'], []]);
+  });
+
   it('rejects a review over 500 characters', () => {
     expect(Night.safeParse({ ...row, review: 'a'.repeat(501) }).success).toBe(false);
   });

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { VENUE_KINDS } from './enums';
+import { MUSIC_GENRES, VENUE_KINDS } from './enums';
 import { CheckinId, NightId, UserId, VenueId } from './ids';
 import { Username } from './profile';
 
@@ -8,7 +8,7 @@ export const NIGHT_REVIEW_MAX = 500;
 // One select for the diary and for a single night: the route, the people and the city's clock.
 export const NIGHT_SELECT =
   'id, user_id, night_of, review, city:cities(time_zone), ' +
-  'stops:checkins(id, position, created_at, photo_front, photo_back, venue:venues(id, name, kind)), ' +
+  'stops:checkins(id, position, created_at, photo_front, photo_back, venue:venues(id, name, kind), rating:ratings(music)), ' +
   'companions:night_companions(user:profiles(id, username, display_name))';
 
 const Stop = z.object({
@@ -18,6 +18,8 @@ const Stop = z.object({
   photo_front: z.string(),
   photo_back: z.string(),
   venue: z.object({ id: VenueId, name: z.string(), kind: z.enum(VENUE_KINDS) }).nullable(),
+  // Your note at this stop, one-to-one with the check-in; only its genres travel.
+  rating: z.object({ music: z.array(z.enum(MUSIC_GENRES)) }).nullable().optional(),
 });
 
 export const Companion = z.object({ id: UserId, username: Username, display_name: z.string() }).transform((p) => ({
@@ -44,7 +46,7 @@ export const Night = z
     review: row.review,
     timeZone: row.city.time_zone,
     stops: row.stops
-      .flatMap(({ venue, ...s }) =>
+      .flatMap(({ venue, rating, ...s }) =>
         venue === null
           ? []
           : [
@@ -53,6 +55,7 @@ export const Night = z
                 position: s.position,
                 at: s.created_at,
                 venue,
+                music: rating?.music ?? [],
                 photos: { front: s.photo_front, back: s.photo_back },
               },
             ],
