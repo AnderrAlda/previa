@@ -45,9 +45,9 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Dónde está tu gente (presencia) | P20 | #20 | hecha |
 | Insignias con humor | P21 | #21 | hecha |
 | Estadísticas del perfil | P22 | #22 | hecha |
-| Resumen anual | P23 | #23 | pendiente |
+| Resumen anual | P23 | #23 | hecha |
 | Contenido de arranque | P24 | #24 | hecha (herramienta; falta contenido suficiente) |
-| Filtro de contenido | base, P25 | #25 | base hecha; endurecer pendiente |
+| Filtro de contenido | base, P25 | #25 | hecha |
 | Flujos de un usuario nuevo (e2e) | P26 | #26 | pendiente |
 | Builds de iOS y Android | P27 | #27 | pendiente |
 
