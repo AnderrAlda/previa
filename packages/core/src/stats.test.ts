@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MusicGenre } from './enums';
-import { profileStats, type StatsNight } from './stats';
+import { nightYears, profileStats, yearStats, type StatsNight, type YearNight } from './stats';
 
 // A hand-built night in Madrid (UTC+1 in December): stops are [local "HH:MM" on the night or the
 // morning after, venue id, genres of your note there, if any].
@@ -111,5 +111,59 @@ describe('profileStats', () => {
   it('does not depend on the order of the stops', () => {
     const n = night('2026-12-01', ['01:00', 'b'], ['23:00', 'a']);
     expect(profileStats([n]).arrival).toBe('23:00');
+  });
+});
+
+describe('yearStats', () => {
+  const withId = (id: string, n: StatsNight): YearNight => ({ ...n, id });
+
+  it('counts the night of 31 December into 1 January in the year that ended', () => {
+    const nye = withId('nye', night('2025-12-31', ['23:30', 'polilla'], ['02:00', 'sotano']));
+    const jan = withId('jan', night('2026-01-01', ['23:00', 'vermut']));
+    const diary = [nye, jan];
+    // the second stop is already 1 January on the clock
+    expect(nye.stops[1]!.at.startsWith('2026-01-01')).toBe(true);
+    expect(yearStats(diary, 2025)).toMatchObject({ year: 2025, nights: 1, venues: 2 });
+    expect(yearStats(diary, 2026)).toMatchObject({ year: 2026, nights: 1, venues: 1 });
+    expect(nightYears(diary)).toEqual([2026, 2025]);
+  });
+
+  it('keeps the profile numbers to the year asked for', () => {
+    const diary = [
+      withId('a', night('2025-03-01', ['23:00', 'polilla', ['techno']])),
+      withId('b', night('2025-03-08', ['23:00', 'polilla', ['techno']])),
+      withId('c', night('2024-03-01', ['23:00', 'sotano', ['reggaeton']])),
+      withId('d', night('2024-03-08', ['23:00', 'sotano', ['reggaeton']])),
+      withId('e', night('2024-03-15', ['23:00', 'sotano', ['reggaeton']])),
+    ];
+    expect(yearStats(diary, 2025)).toMatchObject({
+      nights: 2,
+      topVenue: { id: 'polilla', nights: 2 },
+      topGenre: 'techno',
+      arrival: '23:00',
+    });
+  });
+
+  it('picks the night with the most stops as the longest route, in the order you went', () => {
+    const s = yearStats(
+      [
+        withId('short', night('2025-05-01', ['23:00', 'polilla'])),
+        withId('long', night('2025-04-01', ['01:00', 'sotano'], ['23:00', 'vermut'], ['00:00', 'polilla'])),
+      ],
+      2025,
+    );
+    expect(s.longestRoute).toEqual({ nightId: 'long', nightOf: '2025-04-01', stops: ['VERMUT', 'POLILLA', 'SOTANO'] });
+  });
+
+  it('breaks a tie on stops with the latest night, then the id', () => {
+    const two = (id: string, nightOf: string) => withId(id, night(nightOf, ['23:00', 'polilla'], ['01:00', 'sotano']));
+    expect(yearStats([two('a', '2025-01-03'), two('b', '2025-02-03')], 2025).longestRoute?.nightId).toBe('b');
+    expect(yearStats([two('z', '2025-02-03'), two('y', '2025-02-03')], 2025).longestRoute?.nightId).toBe('y');
+  });
+
+  it('has nothing to say about a year without nights', () => {
+    const s = yearStats([withId('a', night('2025-01-03', ['23:00', 'polilla'])), withId('x', night('2024-01-03'))], 2024);
+    expect(s).toMatchObject({ nights: 0, venues: 0, longestRoute: null, arrival: null });
+    expect(nightYears([withId('x', night('2024-01-03'))])).toEqual([]);
   });
 });
