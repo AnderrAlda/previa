@@ -11,8 +11,12 @@
 - **Tu zona aproximada**, solo al hacer check-in y solo para tus amigos (gente
   a la que sigues y que te sigue): una celda de ~1 km y el barrio, nunca tus
   coordenadas. Caduca a las 6 horas y el modo fantasma la borra.
-- **Un token de notificaciones** del dispositivo, para avisarte. Se borra al
-  cerrar sesión.
+- **Un token de notificaciones** del dispositivo, para avisarte. La app lo
+  borra al cerrar sesión.
+
+## Qué usamos sin guardarlo
+- **La posición del teléfono**, mientras usas la app y solo si das permiso,
+  para ordenar los sitios por cercanía. No se envía ni se guarda.
 
 ## Qué no hacemos
 - No vendemos datos ni enseñamos anuncios.

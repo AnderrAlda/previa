@@ -11,6 +11,7 @@ const plugin = (name) => app.plugins.find((p) => (Array.isArray(p) ? p[0] : p) =
 test('eas.json: internal preview builds and store builds with remote versions', () => {
   assert.equal(eas.cli.appVersionSource, 'remote');
   assert.equal(eas.build.preview.distribution, 'internal');
+  assert.equal(eas.build.preview.android.buildType, 'apk');
   assert.equal(eas.build.production.autoIncrement, true);
   for (const profile of ['preview', 'production']) {
     // EXPO_PUBLIC_SUPABASE_* come from the EAS environment, never from the repo.
@@ -26,6 +27,11 @@ test('app.json: every permission prompt is in the app tone and nothing extra is 
   const camera = plugin('expo-camera')[1];
   assert.match(location.locationWhenInUsePermission, /^previa /);
   assert.equal(location.isAndroidBackgroundLocationEnabled ?? false, false);
+  // Without `false` the plugin writes English "Always" and motion prompts into Info.plist.
+  assert.equal(location.locationAlwaysAndWhenInUsePermission, false);
+  assert.equal(location.locationAlwaysPermission, false);
+  assert.equal(location.motionUsagePermission, false);
+  assert.equal(location.locationFullAccuracyPermission, false);
   assert.match(camera.cameraPermission, /^previa /);
   assert.equal(camera.microphonePermission, false);
   // The photos are taken on the spot: no microphone and no gallery.
@@ -47,7 +53,7 @@ test('app.json: notification icon and every referenced asset exist', () => {
   for (const asset of assets) assert.ok(existsSync(new URL(`../${asset}`, import.meta.url)), asset);
 });
 
-test('store.config.json: Spanish listing within Apple limits, rated 17+', () => {
+test('store.config.json: Spanish listing within Apple limits, declared as frequent alcohol references', () => {
   const { apple } = read('store.config.json');
   const info = apple.info['es-ES'];
   assert.ok(info.title.length >= 2 && info.title.length <= 30);
@@ -57,5 +63,4 @@ test('store.config.json: Spanish listing within Apple limits, rated 17+', () => 
   assert.ok(info.promoText.length <= 170);
   assert.match(info.privacyPolicyUrl, /^https:\/\//);
   assert.equal(apple.advisory.alcoholTobaccoOrDrugUseOrReferences, 'FREQUENT_OR_INTENSE');
-  assert.equal(apple.advisory.ageRatingOverride, 'SEVENTEEN_PLUS');
 });

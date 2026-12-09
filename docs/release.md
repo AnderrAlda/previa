@@ -27,7 +27,8 @@ se guardan en el entorno de EAS, nunca en el repo.
    Connect; apunta su `ascAppId` en `eas.json`) y `npx eas-cli@latest metadata:push`.
 6. Android: la primera subida a Google Play se hace a mano en Play Console
    (pista interna). Después, `npx eas-cli@latest submit -p android --latest`
-   con la cuenta de servicio de Google Play; sube como borrador (`releaseStatus: draft`).
+   con la cuenta de servicio de Google Play (súbela a EAS con
+   `npx eas-cli@latest credentials`); sube como borrador (`releaseStatus: draft`).
 7. Instala los dos builds y pasa a mano los flujos de P26
    (`apps/mobile/e2e/*.yaml`).
 
@@ -36,7 +37,16 @@ se guardan en el entorno de EAS, nunca en el repo.
   registro (guía 5.1.1(v)) y Google Play también. La app aún no lo tiene.
 - Revisar y firmar [`privacidad.md`](privacidad.md) y la sección de privacidad
   de las fichas (email, fotos, ubicación aproximada, contenido del usuario).
-- Edad: la ficha de Apple va a 17+ (referencias frecuentes al alcohol); en
-  Google Play, el cuestionario de contenido con las mismas respuestas.
+- **Cuenta de demo para el revisor de Apple**: la app solo entra con un código
+  enviado al email, así que el revisor no puede entrar sin ayuda. Hay que
+  decidir cómo (un buzón compartido, un usuario de prueba con código fijo...) y
+  rellenar `apple.review` en `store.config.json` sin poner la contraseña en el
+  repo.
+- Edad: `store.config.json` declara referencias frecuentes al alcohol. Confirma
+  en App Store Connect que sale la edad más alta (Apple cambió las franjas en
+  2025) y valida la ficha con `npx eas-cli@latest metadata:lint`. En Google
+  Play, el cuestionario de contenido con las mismas respuestas.
+- iOS solo pide cámara y ubicación en uso: el plugin de `expo-location` tiene
+  desactivados los textos de ubicación siempre, precisión total y movimiento.
 - Ficha de Google Play (no la cubre `eas metadata`): copiar título, descripción
   corta y larga de `store.config.json`; capturas de los dos sistemas.

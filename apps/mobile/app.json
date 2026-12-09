@@ -56,7 +56,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "previa usa tu ubicación para ordenar los sitios por cercanía. nunca la comparte."
+          "locationWhenInUsePermission": "previa usa tu ubicación para ordenar los sitios por cercanía. nunca la comparte.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
         }
       ],
       [
