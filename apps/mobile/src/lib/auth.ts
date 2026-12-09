@@ -67,8 +67,8 @@ export async function signOut() {
   await supabase.auth.signOut();
 }
 
-// Photos first: delete_account refuses while any remain, so a failure halfway
-// leaves the account whole and the user can try again.
+// Photos first: delete_account refuses while any remain. A failure after they are
+// gone leaves the account with its rows but without photos; trying again finishes it.
 export async function deleteAccount(me: UserId) {
   await removeAllPhotos(supabase.storage.from(CHECKIN_PHOTOS_BUCKET), me);
   const { error } = await supabase.rpc('delete_account');

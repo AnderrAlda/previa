@@ -1,7 +1,7 @@
 -- Account deletion (#62): the caller's rows and photos go, nobody else's do.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'alice@test.local'),
@@ -25,7 +25,11 @@ insert into public.night_companions (night_id, user_id) values
 insert into public.checkins (id, night_id, user_id, venue_id, position, photo_front, photo_back) values
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
    'e0000000-0000-0000-0000-000000000001', 1,
-   'a0000000-0000-0000-0000-000000000001/1-front.jpg', 'a0000000-0000-0000-0000-000000000001/1-back.jpg');
+   'a0000000-0000-0000-0000-000000000001/1-front.jpg', 'a0000000-0000-0000-0000-000000000001/1-back.jpg'),
+  -- Bob, her follower, has a stop at her secret venue.
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002',
+   'e0000000-0000-0000-0000-000000000002', 1,
+   'b0000000-0000-0000-0000-000000000002/9-front.jpg', 'b0000000-0000-0000-0000-000000000002/9-back.jpg');
 insert into public.ratings (checkin_id, score, music, crowd_age, drink_cents, beer_cents, entry_cents,
                             dress_code, door_ease, fills_at_hour, empties_at_hour, ambience) values
   ('20000000-0000-0000-0000-000000000001', 9, '{techno}', 'age_22_25', 900, 400, 0,
@@ -106,6 +110,9 @@ select results_eq(
   $$select id, created_by from public.venues where id in ('e0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000002')$$,
   $$values ('e0000000-0000-0000-0000-000000000001'::uuid, null::uuid)$$,
   'her secret venue is gone and her public one stays without an author');
+-- Secret venues die with their owner (schema migration), and so do other people's stops there.
+select is_empty($$select 1 from public.checkins where id = '20000000-0000-0000-0000-000000000002'$$,
+  'bob''s stop at her secret venue goes with the venue');
 select results_eq(
   $$select (select count(*) from public.nights where user_id = 'b0000000-0000-0000-0000-000000000002')::int,
            (select count(*) from public.push_tokens where user_id = 'b0000000-0000-0000-0000-000000000002')::int$$,
