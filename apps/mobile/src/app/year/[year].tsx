@@ -22,7 +22,7 @@ export default function YearScreen() {
         <Text tone="muted">atrás</Text>
       </Pressable>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title">
           tu año de noche{year !== null ? ` · ${year}` : ''}
         </Text>
         {year === null ? (

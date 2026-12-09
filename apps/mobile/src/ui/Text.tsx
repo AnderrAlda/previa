@@ -3,6 +3,8 @@ import { color, type TextTone, type TextVariant, type as typeScale } from '../th
 
 export type TextProps = RNTextProps & { variant?: TextVariant; tone?: TextTone };
 
+// A `title` is the screen's heading, so screen readers can jump to it; pass another role to opt out.
 export function Text({ variant = 'body', tone = 'text', style, ...rest }: TextProps) {
-  return <RNText {...rest} style={[typeScale[variant], { color: color[tone] }, style]} />;
+  const role = variant === 'title' ? 'header' : undefined;
+  return <RNText accessibilityRole={role} {...rest} style={[typeScale[variant], { color: color[tone] }, style]} />;
 }

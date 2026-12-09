@@ -110,7 +110,7 @@ function UserProfile({ page }: { page: UserPage }) {
       )}
       {follow.isError && <Text tone="muted">no ha salido. prueba otra vez.</Text>}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         sitios
       </Text>
       {venues.length === 0 && lockedNote('venues', locked.venues) === null ? (
@@ -128,7 +128,7 @@ function UserProfile({ page }: { page: UserPage }) {
       )}
       <LockedRow kind="venues" locked={locked.venues} />
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         listas
       </Text>
       {lists.length === 0 && lockedNote('lists', locked.lists) === null ? (

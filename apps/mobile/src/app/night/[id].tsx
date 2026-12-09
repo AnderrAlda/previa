@@ -74,7 +74,7 @@ function Entry({ night }: { night: NightPage }) {
         ))}
       </ScrollView>
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         con quién
       </Text>
       {mine ? (
@@ -85,7 +85,7 @@ function Entry({ night }: { night: NightPage }) {
         <Text>{night.companions.map((c) => `@${c.username}`).join(', ')}</Text>
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         reseña
       </Text>
       {mine ? (

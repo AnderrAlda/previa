@@ -54,7 +54,7 @@ function Diary() {
   const diary = useDiary();
   return (
     <View style={styles.diary}>
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         tus noches
       </Text>
       {diary.data ? (

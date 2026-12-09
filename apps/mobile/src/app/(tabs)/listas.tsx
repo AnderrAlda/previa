@@ -57,7 +57,7 @@ function SavedRoutes() {
   const routes = useSavedRoutes();
   return (
     <View style={styles.stack}>
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         rutas guardadas
       </Text>
       {routes.isError ? (

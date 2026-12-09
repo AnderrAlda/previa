@@ -96,7 +96,7 @@ function Ficha({ page }: { page: VenueFicha }) {
         </>
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         fotos
       </Text>
       {checkins.length === 0 ? (
@@ -105,7 +105,7 @@ function Ficha({ page }: { page: VenueFicha }) {
         checkins.map((shot) => <Shot key={shot.id} shot={shot} />)
       )}
 
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         reseñas
       </Text>
       {reviews.length === 0 ? (

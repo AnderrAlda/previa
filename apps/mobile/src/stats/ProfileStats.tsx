@@ -33,7 +33,7 @@ export function Stats({ diary }: { diary: readonly StatsNight[] }) {
   ];
   return (
     <View style={styles.section} testID="stats">
-      <Text variant="stamp" tone="muted">
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
         tus números
       </Text>
       {rows.map(([id, label, value]) => (
