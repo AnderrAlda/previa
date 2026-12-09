@@ -2,7 +2,7 @@
 -- notes that must pass, and disguised labels and insults that must not.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(43);
 
 -- Allowed: words that look like a blocked term, or blocked words used to
 -- describe the place rather than people.
@@ -25,7 +25,8 @@ select is(public.find_blocked_term(t), null, 'allowed: ' || t) from unnest(array
   'Un zorro pintado en la pared y luz roja',
   '¡Qué noche! Volveremos seguro',
   'Kanibal Bar: buen techno y cerveza negra bien fría',
-  'Pinchan rock, punk y algo de reggaeton a última hora'
+  'Pinchan rock, punk y algo de reggaeton a última hora',
+  'De puta madre de puta madre, repetimos'
 ]) as t;
 
 -- Blocked: spelling variants, letters repeated or written apart, slang forms.
@@ -48,7 +49,10 @@ select isnt(public.find_blocked_term(t), null, 'blocked: ' || t) from unnest(arr
   'menuda tortillera',
   'el encargado un malparido',
   'cabroneees',
-  'la de la puerta una puta'
+  'la de la puerta una puta',
+  'eres un gilipollas!',
+  'eres una puta!!',
+  'un hijo de puta madre'
 ]) as t;
 
 select is(public.find_blocked_term('Lleno de P-I-J-O-S'), 'pijo', 'the term reported is the canonical one');

@@ -1,11 +1,15 @@
 -- Harder content filter (P25): catch disguised labels and insults, and stop
 -- blocking words that legitimately describe a place.
 
--- '!' joins the leetspeak set (g!lipollas).
+-- A '!' between letters or digits reads as an i (g!lipollas); any other '!'
+-- stays punctuation, so "gilipollas!" is still one word.
 create or replace function public.normalize_text(input text) returns text
 language sql immutable parallel safe set search_path = '' as $$
   select btrim(regexp_replace(
-    translate(lower(extensions.unaccent('extensions.unaccent'::regdictionary, input)), '0134578@$!', 'oieastbasi'),
+    translate(
+      regexp_replace(lower(extensions.unaccent('extensions.unaccent'::regdictionary, input)),
+        '(?<=[a-z0-9])!(?=[a-z0-9])', 'i', 'g'),
+      '0134578@$', 'oieastbas'),
     '[^a-z]+', ' ', 'g'))
 $$;
 
@@ -23,11 +27,13 @@ alter table public.allowed_phrases enable row level security;
 --   repeated letters: "kaaani", "subnormaaal" (each letter of a term matches one or more);
 --   any plural ending: pijos, cabrones, cabroneees.
 -- Each letter of a term must still appear at least as many times as in the term,
--- so "bollera" does not match "bolera".
+-- so "bollera" does not match "bolera". Allowed phrases only excuse one-word
+-- terms: "hijo de puta madre" is still caught by "hijo de puta".
 create or replace function public.find_blocked_term(input text) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare
   padded text := ' ' || public.normalize_text(input) || ' ';
+  stripped text;
   allowed text;
   hit text;
 begin
@@ -35,12 +41,14 @@ begin
     return null;
   end if;
   padded := regexp_replace(padded, '(?<= [a-z]) (?=[a-z] )', '', 'g');
+  stripped := padded;
   for allowed in select a.phrase from public.allowed_phrases a loop
-    padded := replace(padded, ' ' || allowed || ' ', ' ');
+    stripped := regexp_replace(stripped, ' ' || allowed || '(?= )', '', 'g');
   end loop;
   select t.term into hit
-  from public.blocked_terms t
-  where padded ~ (' ' || regexp_replace(t.term, '([a-z])', '\1+', 'g') || '(e*s+)? ')
+  from public.blocked_terms t,
+       lateral (select ' ' || regexp_replace(t.term, '([a-z])', '\1+', 'g') || '(e*s+)? ' as pattern) p
+  where stripped ~ p.pattern or (t.term like '% %' and padded ~ p.pattern)
   order by t.term
   limit 1;
   return hit;
