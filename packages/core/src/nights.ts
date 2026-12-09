@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { VENUE_KINDS } from './enums';
 import { CheckinId, NightId, UserId, VenueId } from './ids';
 import { Username } from './profile';
 
@@ -7,7 +8,7 @@ export const NIGHT_REVIEW_MAX = 500;
 // One select for the diary and for a single night: the route, the people and the city's clock.
 export const NIGHT_SELECT =
   'id, user_id, night_of, review, city:cities(time_zone), ' +
-  'stops:checkins(id, position, created_at, photo_front, photo_back, venue:venues(id, name)), ' +
+  'stops:checkins(id, position, created_at, photo_front, photo_back, venue:venues(id, name, kind)), ' +
   'companions:night_companions(user:profiles(id, username, display_name))';
 
 const Stop = z.object({
@@ -16,7 +17,7 @@ const Stop = z.object({
   created_at: z.string(),
   photo_front: z.string(),
   photo_back: z.string(),
-  venue: z.object({ id: VenueId, name: z.string() }).nullable(),
+  venue: z.object({ id: VenueId, name: z.string(), kind: z.enum(VENUE_KINDS) }).nullable(),
 });
 
 export const Companion = z.object({ id: UserId, username: Username, display_name: z.string() }).transform((p) => ({

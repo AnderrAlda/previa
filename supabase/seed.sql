@@ -226,4 +226,15 @@ select n.id, 'f0000000-0000-0000-0000-0000000000d0', v.id, 1,
 from nights n
 join public.venues v on v.name = 'Vermut y Vinilo' and v.created_by is null;
 
+-- Ten of those nights (the most recent ten) she closes at Sótano Nueve at 3 in the morning: ten
+-- nights that end in a club, the "cerraste 10 discotecas" badge. Still unrated, still no photos.
+insert into public.checkins (night_id, user_id, venue_id, position, photo_front, photo_back, created_at)
+select n.id, n.user_id, v.id, 2,
+  n.user_id || '/seed-' || n.id || '-2-front.jpg',
+  n.user_id || '/seed-' || n.id || '-2-back.jpg',
+  (n.night_of + 1) + time '03:00'
+from public.nights n
+join public.venues v on v.name = 'Sótano Nueve' and v.created_by is null
+where n.user_id = 'f0000000-0000-0000-0000-0000000000d0' and n.night_of >= current_date - 39;
+
 delete from public.presence where user_id = 'f0000000-0000-0000-0000-0000000000d0';

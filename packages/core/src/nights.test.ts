@@ -7,7 +7,7 @@ const stop = (position: number, name: string, at: string) => ({
   created_at: at,
   photo_front: `u/${position}-front.jpg`,
   photo_back: `u/${position}-back.jpg`,
-  venue: { id: `b0000000-0000-0000-0000-00000000000${position}`, name },
+  venue: { id: `b0000000-0000-0000-0000-00000000000${position}`, name, kind: 'bar' as const },
 });
 
 const row = {
