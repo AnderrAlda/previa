@@ -1,6 +1,8 @@
 # Checks in at a seed venue, opens `puntuar`, saves the empty form (the missing fields are named),
 # fills every field, saves and lands on `nota guardada`. Web twin: web/rate.mjs.
-# The simulator has no lens: see .claude/skills/verify/features/check-in.md.
+# Unlike check-in.yaml it needs a real shot: run it where the device has a camera (the Android
+# emulator's virtual one); the iOS simulator has no lens (.claude/skills/verify/features/check-in.md).
+# Expects a fresh seed (`verify.sh up`): "parada 1" means prueba has no night yet.
 appId: ${APP_ID}
 ---
 - runFlow: sign-in.yaml

@@ -5,13 +5,14 @@
 set -euo pipefail
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 VERIFY=$ROOT/.claude/skills/verify/scripts/verify.sh
-eval "$("$VERIFY" env)"
+env_out=$("$VERIFY" env)
+eval "$env_out"
 flows=("$@")
 ((${#flows[@]})) || flows=(sign-up check-in rate lists follow secret)
 cd "$ROOT"
 for f in "${flows[@]}"; do
   echo "::group::$f"
-  pnpm dlx supabase@3.5.0 db reset >/dev/null 2>&1
+  pnpm dlx supabase@3.5.0 db reset >"$ROOT/.verify/reset.log" 2>&1 || { tail -20 "$ROOT/.verify/reset.log"; exit 1; }
   "$VERIFY" flow "$ROOT/apps/mobile/e2e/web/$f.mjs" web
   echo "::endgroup::"
 done

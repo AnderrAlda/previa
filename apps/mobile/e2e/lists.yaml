@@ -1,4 +1,5 @@
 # Creates a list, adds a seed venue with a note, then deletes the list so the seed stays as it was.
+# Expects a fresh seed (`verify.sh up`): prueba has no lists.
 # Web twin (with reordering and the reader's view): web/lists.mjs.
 appId: ${APP_ID}
 ---
@@ -22,8 +23,9 @@ appId: ${APP_ID}
 - tapOn: "añadir sitio"
 - tapOn:
     id: venue-search
-- inputText: La Polilla Insomne
-- tapOn: ".*La Polilla Insomne.*"
+# Part of the name, so the full-match tap hits the result row and not the search field.
+- inputText: Polilla
+- tapOn: "La Polilla Insomne"
 - tapOn:
     id: item-note
 - inputText: vinilo y nadie grita
