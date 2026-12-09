@@ -1,0 +1,71 @@
+# Checks in at a seed venue, opens `puntuar`, saves the empty form (the missing fields are named),
+# fills every field, saves and lands on `nota guardada`. Web twin: web/rate.mjs.
+# The simulator has no lens: see .claude/skills/verify/features/check-in.md.
+appId: ${APP_ID}
+---
+- runFlow: sign-in.yaml
+- tapOn: "check-in"
+- extendedWaitUntil:
+    visible: "La Polilla Insomne"
+    timeout: 10000
+- tapOn: "La Polilla Insomne"
+- extendedWaitUntil:
+    visible: "disparar"
+    timeout: 10000
+- tapOn: "disparar"
+- extendedWaitUntil:
+    visible: "vale"
+    timeout: 30000
+- tapOn: "vale"
+- extendedWaitUntil:
+    visible: "parada 1 de la noche"
+    timeout: 20000
+- takeScreenshot: 1-parada
+- tapOn: "puntuar"
+- extendedWaitUntil:
+    visible: "¿qué tal estuvo\\?"
+    timeout: 10000
+- tapOn: "guardar"
+- assertVisible: "falta: nota, música, edad.*"
+- takeScreenshot: 2-faltan-campos
+- tapOn: "9"
+- tapOn: "techno"
+- tapOn: "house"
+- tapOn: "22-25"
+- tapOn:
+    id: price-copa
+- inputText: "8,50"
+- tapOn:
+    id: price-caña
+- inputText: "3"
+- tapOn:
+    id: price-entrada
+- inputText: "0"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "informal"
+- tapOn: "informal"
+- tapOn: "cola"
+- tapOn:
+    text: "1h"
+    index: 0
+- tapOn:
+    text: "5h"
+    index: 1
+- scrollUntilVisible:
+    element: "para bailar"
+- tapOn: "para bailar"
+- tapOn:
+    id: review
+- inputText: vinilo bueno y buen rollo
+- hideKeyboard
+- tapOn: "guardar"
+- extendedWaitUntil:
+    visible: "nota guardada"
+    timeout: 10000
+- takeScreenshot: 3-guardada
+- tapOn: "listo"
+- extendedWaitUntil:
+    visible:
+      id: tab-index
+    timeout: 10000
