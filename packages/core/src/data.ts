@@ -70,3 +70,9 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (!(error instanceof DataFailure)) return false;
   return error.error.kind === 'network' || error.error.kind === 'unknown';
 }
+
+// React Native AppState status: only `active` is in front of the user. iOS passes through `inactive`
+// for the app switcher or an incoming call, and Android reports `background`.
+export function isForeground(status: string): boolean {
+  return status === 'active';
+}

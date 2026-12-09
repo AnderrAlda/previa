@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { DataFailure, decode, shouldRetry, toDataError, type DataError } from './data';
+import { DataFailure, decode, isForeground, shouldRetry, toDataError, type DataError } from './data';
 import { City, ListSummary, PROFILE_SELECT, Profile } from './rows';
 
 const madrid = '6f1c1d2e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
@@ -184,5 +184,15 @@ describe('shouldRetry', () => {
 
   it('does not retry an error that is not a DataFailure', () => {
     expect(shouldRetry(0, new Error('boom'))).toBe(false);
+  });
+});
+
+describe('isForeground', () => {
+  it('counts only an active app as focused', () => {
+    expect(isForeground('active')).toBe(true);
+  });
+
+  it('treats background, the iOS inactive state and unknown states as unfocused', () => {
+    for (const status of ['background', 'inactive', 'unknown', 'extension']) expect(isForeground(status)).toBe(false);
   });
 });
