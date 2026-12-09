@@ -74,3 +74,50 @@ export function profileStats(diary: readonly StatsNight[]): ProfileStats {
     arrival: out.length ? clock(Math.round(arrivals / out.length)) : null,
   };
 }
+
+// A night as the year summary needs it: the profile's night plus its id, to link the longest route.
+export type YearNight = StatsNight & { id: string };
+
+export type YearStats = ProfileStats & {
+  year: number;
+  // the night with the most stops; ties go to the latest night, then the id
+  longestRoute: { nightId: string; nightOf: string; stops: string[] } | null;
+};
+
+// night_of is the date the night started on, so the night of 31 December into 1 January belongs
+// to the year that ended: read the year straight off it, never off the check-in clock.
+export function nightYear(nightOf: string): number {
+  return Number(nightOf.slice(0, 4));
+}
+
+// The years you went out in, latest first.
+export function nightYears(diary: readonly StatsNight[]): number[] {
+  const years = new Set(diary.filter((n) => n.stops.length > 0).map((n) => nightYear(n.nightOf)));
+  return [...years].sort((a, b) => b - a);
+}
+
+export function yearStats(diary: readonly YearNight[], year: number): YearStats {
+  const nights = diary.filter((n) => n.stops.length > 0 && nightYear(n.nightOf) === year);
+  let longest: YearNight | null = null;
+  for (const n of nights) {
+    if (
+      !longest ||
+      n.stops.length > longest.stops.length ||
+      (n.stops.length === longest.stops.length &&
+        (n.nightOf > longest.nightOf || (n.nightOf === longest.nightOf && n.id < longest.id)))
+    ) {
+      longest = n;
+    }
+  }
+  return {
+    ...profileStats(nights),
+    year,
+    longestRoute: longest
+      ? {
+          nightId: longest.id,
+          nightOf: longest.nightOf,
+          stops: [...longest.stops].sort((a, b) => a.at.localeCompare(b.at)).map((s) => s.venue.name),
+        }
+      : null,
+  };
+}
