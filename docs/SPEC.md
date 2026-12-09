@@ -48,8 +48,8 @@ PR del roadmap que la construye y su issue. Estado a 2026-12-08.
 | Resumen anual | P23 | #23 | hecha |
 | Contenido de arranque | P24 | #24 | hecha (herramienta; falta contenido suficiente) |
 | Filtro de contenido | base, P25 | #25 | hecha |
-| Flujos de un usuario nuevo (e2e) | P26 | #26 | pendiente |
-| Builds de iOS y Android | P27 | #27 | pendiente |
+| Flujos de un usuario nuevo (e2e) | P26 | #26 | hecha (web; nativo en #61) |
+| Builds de iOS y Android | P27 | #27 | config hecha ([release.md](release.md)); builds del operador |
 
 El orden lo da `node scripts/roadmap-issues.mjs --check` (por oleadas).
 

@@ -1,0 +1,40 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 previa",
+    "categories": [
+      "SOCIAL_NETWORKING",
+      "LIFESTYLE"
+    ],
+    "info": {
+      "es-ES": {
+        "title": "previa",
+        "subtitle": "el diario de tus noches",
+        "promoText": "apunta dónde sales, puntúa el sitio por su vibe y sigue a gente con tu mismo rollo. nada de guías: gente real que ha estado allí.",
+        "description": "previa es el diario de tus noches.\n\napunta cada salida con la ruta de sitios en orden, con quién fuiste y una reseña corta. puntúa cada sitio por su vibe: música, edad, precios, puerta, hora buena y ambiente.\n\n· check-in con foto doble, en el momento. nada de galería.\n· listas tuyas y de otros: \"bares para empezar un jueves\", \"sitios sin reguetón\".\n· sigue a gente por su gusto, no solo por amistad.\n· termómetro en directo: cómo está cada sitio esta noche.\n· sitios secretos que solo ves si alguien de confianza te los enseña.\n· insignias con humor, tus estadísticas y \"tu año de noche\".\n\nlas reseñas describen el sitio, no a la gente, y pasan un filtro de contenido. dónde has hecho check-in solo lo ven tus amigos, aproximado y con modo fantasma.\n\nsin anuncios. sin locales que pagan por salir arriba.",
+        "keywords": [
+          "noche",
+          "bares",
+          "discotecas",
+          "fiesta",
+          "ocio nocturno",
+          "diario",
+          "reseñas",
+          "vibe",
+          "salir",
+          "planes"
+        ],
+        "releaseNotes": "primera versión.",
+        "privacyPolicyUrl": "https://github.com/AnderrAlda/previa/blob/main/docs/privacidad.md",
+        "supportUrl": "https://github.com/AnderrAlda/previa/issues"
+      }
+    },
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "FREQUENT_OR_INTENSE",
+      "matureOrSuggestiveThemes": "INFREQUENT_OR_MILD",
+      "profanityOrCrudeHumor": "INFREQUENT_OR_MILD",
+      "unrestrictedWebAccess": false,
+      "gambling": false
+    }
+  }
+}
