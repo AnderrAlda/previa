@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audience_members": {
+            "allowed_phrases": {
+                  Row: {
+                    "created_at": string,"phrase": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"phrase": string
+                  }
+                  Update: {
+                    "created_at"?: string,"phrase"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"audience_members": {
                   Row: {
                     "created_at": string,"member_id": string,"owner_id": string
                   }

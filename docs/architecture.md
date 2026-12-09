@@ -39,7 +39,7 @@ Cada regla de `vision.md` está en el esquema y no en condicionales de la app.
 | Ubicación solo para amigos, aproximada y con modo fantasma | `presence` guarda una celda de ~1 km (`geohash6`), la ciudad y el barrio más cercano de `zones`, nunca coordenadas. La escribe solo un trigger al hacer check-in en un sitio con coordenadas (responder al prompt abre el check-in). Solo la leen los amigos (seguimiento mutuo), nadie la lee pasadas 6 horas (la política `presence_read`), y activar `profiles.ghost_mode` la borra y deja de publicarla. |
 | Termómetro en directo | Función `security definer` `venue_heat(venue_ids)`: cuenta las personas distintas con check-in en las últimas 3 horas (también las de noches privadas; `created_at` futuro no cuenta) en los sitios que quien mira puede ver, y solo devuelve el número por sitio (≤100 ids). La app pregunta cada 30 s: Realtime respeta RLS y no avisaría de los check-ins privados. Niveles en `core/heat.ts`. |
 | Locales con insignia | Función `security definer` `local_badges(user_ids)`: cuenta todas las noches con check-in por usuario y ciudad (umbral 20, sea quien sea quien mira) y solo devuelve quién es local de dónde; `is_local` pondera ×2 su nota en `venue_vibe`. |
-| Filtro de contenido | Tabla `blocked_terms` y un trigger `before insert or update` en cada columna de texto libre. Normaliza tildes, mayúsculas y leetspeak. Postgres es la única frontera, así que el filtro no se puede saltar desde ningún cliente. |
+| Filtro de contenido | Tabla `blocked_terms` y un trigger `before insert or update` en cada columna de texto libre. Normaliza tildes, mayúsculas y leetspeak, junta letras sueltas (`p i j o`) y acepta letras repetidas (`kaaani`, sin que `bollera` case con `bolera`). `allowed_phrases` quita antes frases hechas que hablan del sitio (`de puta madre`). La lista evita palabras que suelen describir el sitio (`chulito`, `pringada`, `se ha retrasado`). Corpus en `supabase/tests/content_filter_corpus.test.sql`. Postgres es la única frontera, así que el filtro no se puede saltar desde ningún cliente. |
 | Búsqueda por vibe | Vista `venue_vibe` (moda y medias de las fichas) filtrada con `VibeQuery` de core. |
 | Notificación aleatoria el finde | `night_prompts` guarda una fila por ciudad y semana con su hora (`night_prompt_fires_at`, de 23:00 a 02:00 del viernes o el sábado en `cities.time_zone`). pg_cron llama cada 5 minutos a la Edge Function `night-prompt`, que reclama las filas vencidas con `claim_night_prompts` y envía por `push`. La clave primaria y `sent_at` hacen que no se programe ni se envíe dos veces. Una fila con más de 30 minutos de retraso no se envía. |
 
@@ -52,7 +52,7 @@ JSON `{column, term}` y la pista es una frase en español para la app.
 
 Tablas: `cities`, `profiles`, `follows`, `audience_members`, `venues`, `nights`,
 `night_companions`, `checkins`, `ratings`, `lists`, `list_items`, `route_saves`,
-`presence`, `zones`, `push_tokens`, `night_prompts`, `blocked_terms`.
+`presence`, `zones`, `push_tokens`, `night_prompts`, `blocked_terms`, `allowed_phrases`.
 
 Las funcionalidades que se calculan a partir de los datos (insignias con humor,
 resumen anual) se escriben como funciones puras sobre estas tablas cuando se
