@@ -54,6 +54,7 @@ export default function RootLayout() {
           <Stack.Screen name="lists" />
           <Stack.Screen name="venue/[id]" />
           <Stack.Screen name="night/[id]" />
+          <Stack.Screen name="year/[year]" />
           <Stack.Screen name="settings" />
           <Stack.Screen
             name="check-in"

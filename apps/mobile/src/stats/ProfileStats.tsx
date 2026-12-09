@@ -1,15 +1,23 @@
-import { profileStats, type StatsNight } from '@previa/core';
+import { nightYears, profileStats, type StatsNight } from '@previa/core';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { GENRE_LABEL } from '../check-in/labels';
 import { useDiary } from '../data/nights';
 import { space } from '../theme';
-import { Text } from '../ui';
+import { Button, Text } from '../ui';
 
 // Your numbers on Tú, once the diary is in and has a night; the diary section already says when
 // it fails or is empty.
 export function ProfileStats() {
   const diary = useDiary();
-  return diary.data?.length ? <Stats diary={diary.data} /> : null;
+  if (!diary.data?.length) return null;
+  const year = nightYears(diary.data)[0];
+  return (
+    <>
+      <Stats diary={diary.data} />
+      {year ? <Button variant="ghost" label={`tu año de noche · ${year}`} onPress={() => router.push(`/year/${year}`)} /> : null}
+    </>
+  );
 }
 
 // Worked out from your own diary: nights, venues, the one you repeat, the genre of your notes and
