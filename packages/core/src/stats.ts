@@ -53,7 +53,9 @@ export function profileStats(diary: readonly StatsNight[]): ProfileStats {
   let topLast = '';
   for (const [id, v] of venues) {
     if (v.nights < 2) continue; // one night somewhere is not repeating it
-    if (!topVenue || v.nights > topVenue.nights || (v.nights === topVenue.nights && v.last > topLast)) {
+    // Most nights, then the most recent night, then the id so the diary's order never decides.
+    const tie = topVenue && v.nights === topVenue.nights;
+    if (!topVenue || v.nights > topVenue.nights || (tie && (v.last > topLast || (v.last === topLast && id < topVenue.id)))) {
       topVenue = { id, name: v.name, nights: v.nights };
       topLast = v.last;
     }

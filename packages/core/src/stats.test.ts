@@ -56,6 +56,13 @@ describe('profileStats', () => {
     expect(stats.topVenue?.id).toBe('sotano');
   });
 
+  it('breaks a full venue tie by id, whatever the diary order', () => {
+    const a = night('2026-12-01', ['23:00', 'sotano'], ['01:00', 'polilla']);
+    const b = night('2026-12-02', ['23:00', 'polilla'], ['01:00', 'sotano']);
+    expect(profileStats([a, b]).topVenue?.id).toBe('polilla');
+    expect(profileStats([b, a]).topVenue?.id).toBe('polilla');
+  });
+
   it('has no repeated venue until one has two nights', () => {
     const stats = profileStats([night('2026-12-01', ['23:00', 'polilla']), night('2026-12-02', ['23:00', 'sotano'])]);
     expect(stats.topVenue).toBeNull();
@@ -89,6 +96,16 @@ describe('profileStats', () => {
       night('2026-12-03', ['22:01', 'a']),
     ]);
     expect(stats.arrival).toBe('22:01');
+  });
+
+  it('reads each night on its own city clock, summer time included', () => {
+    const stats = profileStats([
+      // 21:30Z is 23:30 in Madrid in July (UTC+2)...
+      { nightOf: '2026-07-10', timeZone: 'Europe/Madrid', stops: [{ at: '2026-07-10T21:30:00Z', venue: { id: 'a', name: 'A' }, music: [] }] },
+      // ...and 02:30Z is 23:30 the evening before in Buenos Aires (UTC-3).
+      { nightOf: '2026-12-01', timeZone: 'America/Argentina/Buenos_Aires', stops: [{ at: '2026-12-02T02:30:00Z', venue: { id: 'b', name: 'B' }, music: [] }] },
+    ]);
+    expect(stats.arrival).toBe('23:30');
   });
 
   it('does not depend on the order of the stops', () => {
