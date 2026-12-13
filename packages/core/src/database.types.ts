@@ -189,6 +189,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"night_comments": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"night_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"night_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"night_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "night_comments_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "night_comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"night_companions": {
                   Row: {
                     "night_id": string,"user_id": string
@@ -232,6 +258,32 @@ isOneToOne: false
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"night_reactions": {
+                  Row: {
+                    "created_at": string,"night_id": string,"reaction": Database["public"]['Enums']["reaction"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"night_id": string,"reaction": Database["public"]['Enums']["reaction"],"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"night_id"?: string,"reaction"?: Database["public"]['Enums']["reaction"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "night_reactions_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "night_reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -550,7 +602,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ambience": "talk"|"dance"|"lose_yourself","crowd_age": "age_18_21"|"age_22_25"|"age_26_30"|"age_31_35"|"age_36_plus","door_ease": "walk_in"|"queue"|"guest_list","dress_code": "none"|"casual"|"smart","music_genre": "techno"|"house"|"electronic"|"indie"|"rock"|"pop"|"commercial"|"reggaeton"|"latin"|"hiphop"|"jazz"|"funk_soul"|"live"|"other","venue_kind": "bar"|"cocktail_bar"|"club"|"concert"|"rave"|"party"|"event","visibility": "public"|"followers"|"chosen"
+            "ambience": "talk"|"dance"|"lose_yourself","crowd_age": "age_18_21"|"age_22_25"|"age_26_30"|"age_31_35"|"age_36_plus","door_ease": "walk_in"|"queue"|"guest_list","dress_code": "none"|"casual"|"smart","music_genre": "techno"|"house"|"electronic"|"indie"|"rock"|"pop"|"commercial"|"reggaeton"|"latin"|"hiphop"|"jazz"|"funk_soul"|"live"|"other","reaction": "fuego"|"brindis"|"bailazo"|"envidia","venue_kind": "bar"|"cocktail_bar"|"club"|"concert"|"rave"|"party"|"event","visibility": "public"|"followers"|"chosen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -670,7 +722,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ambience": ["talk", "dance", "lose_yourself"],"crowd_age": ["age_18_21", "age_22_25", "age_26_30", "age_31_35", "age_36_plus"],"door_ease": ["walk_in", "queue", "guest_list"],"dress_code": ["none", "casual", "smart"],"music_genre": ["techno", "house", "electronic", "indie", "rock", "pop", "commercial", "reggaeton", "latin", "hiphop", "jazz", "funk_soul", "live", "other"],"venue_kind": ["bar", "cocktail_bar", "club", "concert", "rave", "party", "event"],"visibility": ["public", "followers", "chosen"]
+            "ambience": ["talk", "dance", "lose_yourself"],"crowd_age": ["age_18_21", "age_22_25", "age_26_30", "age_31_35", "age_36_plus"],"door_ease": ["walk_in", "queue", "guest_list"],"dress_code": ["none", "casual", "smart"],"music_genre": ["techno", "house", "electronic", "indie", "rock", "pop", "commercial", "reggaeton", "latin", "hiphop", "jazz", "funk_soul", "live", "other"],"reaction": ["fuego", "brindis", "bailazo", "envidia"],"venue_kind": ["bar", "cocktail_bar", "club", "concert", "rave", "party", "event"],"visibility": ["public", "followers", "chosen"]
           }
         }
 } as const
