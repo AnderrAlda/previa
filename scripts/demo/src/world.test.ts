@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, buildWorld, DEMO_EMAIL, localInstant, nightOf } from './world';
+import { readFileSync } from 'node:fs';
+import { addDays, buildWorld, DEMO_EMAIL, localInstant, nearestZone, nightOf, ZONES } from './world';
 
 const NOW = new Date('2026-12-13T21:30:00Z'); // 22:30 in Madrid, a Sunday
 const world = buildWorld(NOW);
@@ -104,5 +105,37 @@ describe('people out right now', () => {
       const last = w.checkins.filter((c) => c.user_id === p.user_id).at(-1)!;
       expect(nightOf(new Date(last.created_at))).toBe(nightOf(early));
     }
+  });
+});
+
+describe('a later day', () => {
+  it('rebuilds a valid world and keeps the nights it picks again unchanged', () => {
+    const later = buildWorld(new Date(NOW.getTime() + 86_400_000));
+    const keys = later.nights.map((n) => `${n.user_id}:${n.night_of}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    const stops = later.checkins.map((c) => `${c.night_id}:${c.position}`);
+    expect(new Set(stops).size).toBe(stops.length);
+    const nights = countBy(later.nights, (n) => n.user_id);
+    expect([...nights.values()].filter((n) => n >= 20).length).toBeGreaterThanOrEqual(4);
+
+    const past = (w: typeof world, id: string) => w.checkins.filter((c) => c.night_id === id);
+    const tonight = nightOf(NOW);
+    const shared = later.nights.filter((n) => n.night_of < tonight && world.nights.some((m) => m.id === n.id));
+    expect(shared.length).toBeGreaterThan(0);
+    for (const n of shared) expect(past(later, n.id)).toEqual(past(world, n.id));
+  });
+});
+
+describe('zones', () => {
+  it('match the seed, so venues and presence land where the database puts them', () => {
+    const seed = readFileSync(new URL('../../../supabase/seed.sql', import.meta.url), 'utf8');
+    for (const [name, [lat, lng]] of Object.entries(ZONES)) {
+      expect(seed).toMatch(new RegExp(`\\('Madrid', '${name}', ${lat.toFixed(4)}, ${lng.toFixed(4)}\\)`));
+    }
+  });
+
+  it('name the nearest centre within 3 km, like publish_presence', () => {
+    expect(nearestZone(40.4168, -3.7038)).toBe('Sol');
+    expect(nearestZone(40.5, -3.7)).toBeNull();
   });
 });

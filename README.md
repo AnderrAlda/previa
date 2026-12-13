@@ -16,4 +16,4 @@ o, con la URL y la clave de servicio de la pila local a mano:
 SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=<clave local> pnpm demo:load
 ```
 
-Ejecutarlo otra vez deja los mismos conteos: las cuentas de demo y todo lo suyo pertenecen al script, que en cada ejecución las devuelve a su estado, así que lo que hagas con ellas en la app se pierde. Las noches van relativas a hoy. Solo carga en un Supabase local (`127.0.0.1` o `localhost`). El código está en `scripts/demo`.
+Ejecutarlo otra vez deja los mismos conteos: las cuentas de demo y todo lo suyo pertenecen al script, que en cada ejecución las devuelve a su estado, así que lo que hagas con ellas en la app se pierde. Las noches van relativas a hoy, y la gente que sale esta noche deja de verse a las 6 horas de la carga: vuelve a cargar antes de una sesión de capturas. Solo carga en un Supabase local (`127.0.0.1` o `localhost`). Los flujos e2e de `v1.sh` esperan solo la semilla: tras cargar la demo, haz `supabase db reset` antes de pasarlos. El código está en `scripts/demo`.

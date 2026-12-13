@@ -27,9 +27,10 @@ export type DemoVenue = Omit<Row<'venues'>, 'city_id'> & { id: string; zone: str
 export type DemoNight = Omit<Row<'nights'>, 'city_id'> & { id: string; user_id: string; night_of: string };
 export type DemoCheckin = Row<'checkins'> & { id: string; user_id: string; created_at: string };
 // Where a live person is: the zone is looked up by name, because zone ids come from the seed.
-export type DemoPresence = { user_id: string; cell: string; zone: string };
-// The stamp printed on each photo, like a disposable camera's date back.
-export type DemoPhoto = { path: string; seed: string; stamp: string; side: 'front' | 'back'; kind: VenueKind };
+export type DemoPresence = { user_id: string; cell: string; zone: string | null };
+// The stamp printed on each photo, like a disposable camera's date back. Live photos carry a
+// stamp that moves with each run, so the loader draws them again every time.
+export type DemoPhoto = { path: string; seed: string; stamp: string; side: 'front' | 'back'; kind: VenueKind; live: boolean };
 
 export type World = {
   users: DemoUser[];
@@ -100,6 +101,13 @@ export const ZONES: Readonly<Record<string, readonly [number, number]>> = {
   Ópera: [40.418, -3.7105], 'Conde Duque': [40.4275, -3.7105], Chamberí: [40.4345, -3.7035],
   Salamanca: [40.4285, -3.68], Argüelles: [40.4295, -3.7175],
 };
+
+// The zone `public.publish_presence` names: the nearest centre within 3 km.
+export function nearestZone(lat: number, lng: number): string | null {
+  const d2 = ([zlat, zlng]: readonly [number, number]) => (zlat - lat) ** 2 + ((zlng - lng) * Math.cos((lat * Math.PI) / 180)) ** 2;
+  const [name, centre] = Object.entries(ZONES).sort(([, a], [, b]) => d2(a) - d2(b))[0]!;
+  return d2(centre) < (3 / 111.32) ** 2 ? name : null;
+}
 
 type Vibe = {
   genres: MusicGenre[];
@@ -274,8 +282,12 @@ export function buildWorld(now: Date): World {
       return audience.some((a) => a.owner_id === owner.id && a.member_id === u.id);
     });
 
-  function addNight(u: DemoUser, night_of: string, stops: number, start: number, live: boolean) {
+  // Each night draws from its own seed, so a night keeps its route, times and photos when a
+  // later run, on another day, picks the same date again.
+  function addNight(u: DemoUser, night_of: string, live: boolean) {
     const id = uuidV5(`night:${u.username}:${night_of}`);
+    const r = rng(id);
+    const stops = live ? r.int(1, 2) : r.weightedPick([1, 2, 3, 4], [15, 35, 35, 15]);
     nights.push({
       id, user_id: u.id, night_of,
       review: !live && r.next() < 0.4 ? r.pick(NIGHT_REVIEWS) : '',
@@ -285,7 +297,7 @@ export function buildWorld(now: Date): World {
     const zone = r.pick(Object.keys(ZONES));
     // One stage per stop, never going backwards, mostly in the same part of town.
     const stages = Array.from({ length: stops }, (_, i) => Math.min(2, Math.round((i * 2) / Math.max(1, stops - 1))));
-    let minutes = start;
+    let minutes = r.int(21 * 60 + 15, 23 * 60 + 30);
     const used = new Set<string>();
     stages.forEach((stage, i) => {
       const fits = pool.filter((v) => STAGE[v.kind] === stage && !used.has(v.id));
@@ -293,15 +305,16 @@ export function buildWorld(now: Date): World {
       const v = r.pick(near.length > 0 && r.next() < 0.6 ? near : fits);
       used.add(v.id);
       // Live stops happened in the last hours, but never before tonight began.
+      const recent = now.getTime() - (stops - 1 - i) * 50 * 60_000 - r.int(5, 30) * 60_000;
       const at = live
-        ? new Date(Math.max(now.getTime() - (stops - 1 - i) * 50 * 60_000 - r.int(5, 30) * 60_000, localInstant(night_of, 8 * 60 + i).getTime()))
+        ? new Date(Math.min(now.getTime() - (stops - i) * 60_000, Math.max(recent, localInstant(night_of, 8 * 60).getTime())))
         : localInstant(night_of, minutes);
       const checkinId = uuidV5(`checkin:${id}:${i + 1}`);
       const paths = checkinPhotoPaths(UserId.parse(u.id), CheckinId.parse(checkinId));
       checkins.push({ id: checkinId, night_id: id, user_id: u.id, venue_id: v.id, position: i + 1, photo_front: paths.front, photo_back: paths.back, created_at: at.toISOString() });
       const stamp = stampOf(at);
-      photos.push({ path: paths.back, seed: `${checkinId}:back`, stamp, side: 'back', kind: v.kind });
-      photos.push({ path: paths.front, seed: `${checkinId}:front`, stamp, side: 'front', kind: v.kind });
+      photos.push({ path: paths.back, seed: `${checkinId}:back`, stamp, side: 'back', kind: v.kind, live });
+      photos.push({ path: paths.front, seed: `${checkinId}:front`, stamp, side: 'front', kind: v.kind, live });
       if (r.next() < 0.75) ratings.push(rate(r, checkinId, VIBES[v.kind]));
       minutes += r.int(60, 130);
     });
@@ -314,16 +327,16 @@ export function buildWorld(now: Date): World {
     const casual = !local && r.next() < 0.35;
     const [count, span] = local ? [r.int(20, 24), 75] : casual ? [r.int(2, 4), 30] : [r.int(5, 10), 45];
     const days = r.weightedSample(Array.from({ length: span }, (_, i) => addDays(tonight, -(i + 1))), weight, count);
-    for (const day of days.sort().reverse()) addNight(u, day, r.weightedPick([1, 2, 3, 4], [15, 35, 35, 15]), r.int(21 * 60 + 15, 23 * 60 + 30), false);
+    for (const day of days.sort().reverse()) addNight(u, day, false);
   }
 
   const presence: DemoPresence[] = [];
   for (const username of LIVE) {
     const u = user(username);
-    addNight(u, tonight, r.int(1, 2), 0, true);
+    addNight(u, tonight, true);
     const last = checkins[checkins.length - 1]!;
     const v = venues.find((x) => x.id === last.venue_id)!;
-    presence.push({ user_id: u.id, cell: geohash6(v.lat, v.lng), zone: v.zone });
+    presence.push({ user_id: u.id, cell: geohash6(v.lat, v.lng), zone: nearestZone(v.lat, v.lng) });
   }
 
   // `demo` has saved a few routes of the people it follows.

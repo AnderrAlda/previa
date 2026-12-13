@@ -13,7 +13,7 @@ function env(name: string): string {
 async function main() {
   const url = env('SUPABASE_URL');
   // Invented people and a reset on every run: never point this at production.
-  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url) && process.env.DEMO_ALLOW_REMOTE !== '1') {
+  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) {
     throw new Error(`refusing to load demo data into ${url}: local Supabase only`);
   }
   const client = createClient<Database>(url, env('SUPABASE_SERVICE_ROLE_KEY'), {

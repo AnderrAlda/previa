@@ -4,7 +4,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CHECKIN_PHOTOS_BUCKET, type Database } from '@previa/core';
 import { renderPhoto } from './photo';
-import { TIME_ZONE, type World } from './world';
+import { TIME_ZONE, ZONES, type World } from './world';
 
 export type Client = SupabaseClient<Database>;
 type Failure = { message: string } | null;
@@ -28,11 +28,10 @@ export async function apply(world: World, client: Client, log: (line: string) =>
 
   const city = ok('cities', await client.from('cities').upsert({ name: 'Madrid', time_zone: TIME_ZONE }, { onConflict: 'name' }).select('id').single());
   const zones = ok('zones', await client.from('zones').select('id, name').eq('city_id', city.id));
-  const zoneId = (name: string) => {
-    const zone = zones.find((z) => z.name === name);
-    if (!zone) throw new Error(`zones: no zone "${name}" in Madrid; load the seed first`);
-    return zone.id;
-  };
+  // Checked before any write: the world places venues and people by these names.
+  const missingZones = Object.keys(ZONES).filter((name) => !zones.some((z) => z.name === name));
+  if (missingZones.length > 0) throw new Error(`zones: ${missingZones.join(', ')} missing in Madrid; load the seed first`);
+  const zoneId = (name: string | null) => (name === null ? null : zones.find((z) => z.name === name)!.id);
 
   for (const { id, email } of world.users) {
     const found = await client.auth.admin.getUserById(id);
@@ -99,7 +98,8 @@ async function prune(client: Client, table: Prunable, key: string, scope: string
 }
 
 // Uploads the photos that are missing and removes the ones no check-in points at any more.
-// A photo never changes once drawn (its seed is the check-in id), so existing files are kept.
+// A past night's photo never changes once drawn (its seed is the check-in id), so existing files
+// are kept; tonight's are drawn again, because their time stamp follows the clock.
 async function syncPhotos(client: Client, world: World, log: (line: string) => void) {
   const bucket = client.storage.from(CHECKIN_PHOTOS_BUCKET);
   const wanted = new Set(world.photos.map((p) => p.path));
@@ -114,7 +114,7 @@ async function syncPhotos(client: Client, world: World, log: (line: string) => v
   const stale = [...existing].filter((p) => !wanted.has(p));
   for (const part of chunks(stale, 100)) ok('storage remove', await bucket.remove(part));
 
-  const missing = world.photos.filter((p) => !existing.has(p.path));
+  const missing = world.photos.filter((p) => p.live || !existing.has(p.path));
   let done = 0;
   const worker = async () => {
     for (let p = missing.shift(); p; p = missing.shift()) {
