@@ -22,7 +22,7 @@ export function Segmented<T extends string>({
           <Pressable
             key={o.value}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => onChange(o.value)}
             style={[styles.segment, selected && styles.selected]}
           >

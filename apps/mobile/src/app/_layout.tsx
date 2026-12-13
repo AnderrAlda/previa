@@ -73,7 +73,8 @@ export default function RootLayout() {
         <Stack.Protected guard={auth.status === 'signedOut'}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
-        <Stack.Protected guard={showCatalog}>
+        {/* Signed in only: with no session the router would open it in place of sign-in. */}
+        <Stack.Protected guard={showCatalog && auth.status === 'ready'}>
           <Stack.Screen name="catalog" />
         </Stack.Protected>
       </Stack>

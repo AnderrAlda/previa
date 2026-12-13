@@ -30,7 +30,7 @@ import {
   Toggle,
 } from '../ui';
 
-const photo = require('../../assets/icon.png');
+const photo = require('../../assets/catalog-photo.jpg');
 const people = [
   { id: 'a1', name: 'Lucía Vela' },
   { id: 'b2', name: 'Iker Ruiz' },

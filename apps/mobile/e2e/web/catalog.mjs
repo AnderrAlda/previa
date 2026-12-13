@@ -47,6 +47,7 @@ try {
 
   await visible(page.getByRole('button', { name: 'abrir hoja' })).click();
   await visible(page.getByRole('heading', { name: 'añadir a una lista' })).waitFor();
+  await page.waitForTimeout(600); // the slide-up animation
   await page.screenshot({ path: `${OUT}/catalog-sheet.png` });
   await visible(page.getByRole('button', { name: 'para el finde, 4 sitios' })).click();
   await page.getByRole('heading', { name: 'añadir a una lista' }).waitFor({ state: 'hidden' });
