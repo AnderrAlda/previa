@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFeed } from '../../data/feed';
 import { FeedCard } from '../../feed/FeedCard';
@@ -9,6 +10,7 @@ import { Button, Screen, screenPadding, Text } from '../../ui';
 
 export default function NocheScreen() {
   const feed = useFeed();
+  const queryClient = useQueryClient();
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
@@ -41,7 +43,7 @@ export default function NocheScreen() {
               />
             </View>
           ) : feed.isFetchingNextPage ? (
-            <FeedSkeleton />
+            <FeedSkeleton cards={1} />
           ) : undefined
         }
         onEndReached={() => {
@@ -51,7 +53,10 @@ export default function NocheScreen() {
         refreshControl={
           <RefreshControl
             refreshing={feed.isRefetching && !feed.isFetchingNextPage}
-            onRefresh={() => void feed.refetch()}
+            onRefresh={() => {
+              void queryClient.invalidateQueries({ queryKey: ['presence'] });
+              void feed.refetch();
+            }}
           />
         }
         contentContainerStyle={styles.list}

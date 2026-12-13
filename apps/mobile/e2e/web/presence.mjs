@@ -52,6 +52,7 @@ try {
 
   await signIn(page, APP_URL);
   await page.getByRole('link', { name: LINE, exact: true }).waitFor();
+  await page.getByText('por Malasaña', { exact: true }).waitFor();
   await shot('1-noctambula-por-malasana');
 
   sql(`update public.profiles set ghost_mode = true where id = '${NOCTAMBULA}'`);

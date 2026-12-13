@@ -66,14 +66,15 @@ export function FeedCard({ item }: { item: Item }) {
   );
 }
 
-// The night so far as dots on a line, this stop lit.
+// The night as dots on a line, this stop lit. Counted over the stops the viewer may see, so hidden ones leave no gap.
 function Route({ item }: { item: Item }) {
   const stops = item.route.length > 0 ? item.route : [{ id: item.id, position: item.position, venue: item.venue }];
+  const here = stops.findIndex((s) => s.id === item.id) + 1 || item.position;
   const names = stops.map((s) => s.venue.name).join(' → ');
   return (
     <View
       accessible
-      accessibilityLabel={`parada ${item.position} de ${stops.length}: ${names}`}
+      accessibilityLabel={`parada ${here} de ${stops.length}: ${names}`}
       style={styles.route}
     >
       <View style={styles.dots}>
@@ -85,7 +86,7 @@ function Route({ item }: { item: Item }) {
         ))}
       </View>
       <Text variant="small" tone="muted" numberOfLines={2}>
-        {`parada ${item.position} de ${stops.length} · `}
+        {`parada ${here} de ${stops.length} · `}
         {stops.map((s, i) => (
           <Text key={s.id} variant="small" tone={s.id === item.id ? 'text' : 'muted'}>
             {i > 0 ? ' → ' : ''}

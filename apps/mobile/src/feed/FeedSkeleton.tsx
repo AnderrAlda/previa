@@ -2,11 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import { space } from '../theme';
 import { screenPadding, Skeleton } from '../ui';
 
-// The shape of two cards while the first page loads.
-export function FeedSkeleton() {
+// The shape of cards while a page loads.
+export function FeedSkeleton({ cards = 2 }: { cards?: number }) {
   return (
     <View style={styles.list} accessible accessibilityLabel="cargando">
-      {[0, 1].map((i) => (
+      {Array.from({ length: cards }, (_, i) => (
         <View key={i} style={styles.card}>
           <View style={[styles.author, screenPadding]}>
             <Skeleton width={28} height={28} round />
