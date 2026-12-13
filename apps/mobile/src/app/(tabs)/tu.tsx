@@ -1,4 +1,4 @@
-import { badgeBoard, type Night, type Profile } from '@previa/core';
+import { badgeBoard, type Profile } from '@previa/core';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -29,14 +29,13 @@ function shareProfile(username: string) {
 
 export default function TuScreen() {
   const profile = useOwnProfile();
-  const diary = useDiary();
   const [tab, setTab] = useState<Tab>('noches');
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         {profile.data ? (
-          <Header profile={profile.data} diary={diary.data} />
+          <Header profile={profile.data} />
         ) : profile.isError ? (
           <>
             <Text variant="title">tú</Text>
@@ -67,8 +66,9 @@ export default function TuScreen() {
   );
 }
 
-function Header({ profile, diary }: { profile: Profile; diary: readonly Night[] | undefined }) {
+function Header({ profile }: { profile: Profile }) {
   const page = useUserPage(profile.username).data;
+  const diary = useDiary().data;
   const badges = diary ? badgeBoard(diary).earned.map((b) => b.title) : [];
   return (
     <ProfileHeader profile={profile} counts={page ?? undefined} badges={badges}>

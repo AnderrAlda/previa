@@ -5,7 +5,8 @@ import { useNightCovers } from '../data/nights';
 import { space } from '../theme';
 import { PhotoCard, Text } from '../ui';
 
-// Your nights as photos, two to a row, newest first: the last stop's photo, the date and the route.
+// Your nights as photos, two to a row, newest first: the last stop's photo, the date, the route, who
+// came along and the start of your review.
 export function NightGrid({ nights }: { nights: readonly Night[] }) {
   const covers = useNightCovers(nights).data;
   return (
@@ -28,6 +29,16 @@ export function NightGrid({ nights }: { nights: readonly Night[] }) {
             <Text variant="small" tone="muted" numberOfLines={2}>
               {routeLabel(night.stops) || 'sin paradas'}
             </Text>
+            {night.companions.length > 0 ? (
+              <Text variant="label" tone="muted" numberOfLines={1}>
+                con {night.companions.map((c) => `@${c.username}`).join(', ')}
+              </Text>
+            ) : null}
+            {night.review ? (
+              <Text variant="small" numberOfLines={2}>
+                {night.review}
+              </Text>
+            ) : null}
           </Pressable>
         );
       })}

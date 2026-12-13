@@ -26,9 +26,10 @@ export function ProfileHeader({
           <Text variant="title" accessibilityRole="header">
             {profile.displayName}
           </Text>
-          <Text tone="muted">
-            @{profile.username} · {profile.city.name.toLowerCase()}
-          </Text>
+          <View style={styles.handle}>
+            <Text tone="muted">@{profile.username}</Text>
+            <Text tone="muted">· {profile.city.name.toLowerCase()}</Text>
+          </View>
         </View>
       </View>
       <ProfileLocalStamp userId={profile.id} />
@@ -53,5 +54,6 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   names: { flex: 1, gap: space.xs },
+  handle: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });

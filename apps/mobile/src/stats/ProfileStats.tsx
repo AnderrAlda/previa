@@ -20,18 +20,18 @@ export function ProfileStats() {
   );
 }
 
-// Worked out from your own diary: nights, venues and when you usually turn up as big numbers; the
-// venue you repeat and the genre of your notes as lines, since they are words.
+// Worked out from your own diary: nights and venues as big numbers; the venue you repeat, the genre of
+// your notes and when you usually turn up as lines.
 export function Stats({ diary }: { diary: readonly StatsNight[] }) {
   const s = profileStats(diary);
   const tiles: [id: string, label: string, value: string][] = [
     ['nights', 'noches', String(s.nights)],
     ['venues', 'sitios distintos', String(s.venues)],
-    ['arrival', 'llegas de media a las', s.arrival ?? '—'],
   ];
   const rows: [id: string, label: string, value: string][] = [
     ['top-venue', 'el que más repites', s.topVenue ? `${s.topVenue.name} · ${s.topVenue.nights} noches` : 'ninguno todavía'],
     ['top-genre', 'lo que más escuchas', s.topGenre ? GENRE_LABEL[s.topGenre] : 'sin notas todavía'],
+    ['arrival', 'llegas de media a las', s.arrival ?? '—'],
   ];
   return (
     <View style={styles.section} testID="stats">
