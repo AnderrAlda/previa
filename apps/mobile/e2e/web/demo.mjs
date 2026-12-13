@@ -31,6 +31,14 @@ try {
   await page.mouse.wheel(0, -2000);
 
   await page.getByTestId('tab-buscar').click();
+  // #74: with no filter chosen, the best of the city with their photos stand in as suggestions.
+  await text('lo mejor de Madrid').waitFor();
+  await settle();
+  await page.mouse.move(195, 500);
+  await page.mouse.wheel(0, 700);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/2a-buscar-sugerencias.png` });
+  await page.mouse.wheel(0, -2000);
   await page.getByRole('checkbox', { name: 'techno', exact: true }).click();
   await text('Nave Hertz').waitFor();
   await settle();
@@ -39,6 +47,13 @@ try {
   await text('Nave Hertz').click();
   await settle();
   await shot('3-sitio');
+  // #74: below the vibe, the prices, the check-in button, who went and the lists.
+  for (const [dy, name] of [[550, '3b-sitio-vibe'], [700, '3c-sitio-gente']]) {
+    await page.mouse.move(195, 500);
+    await page.mouse.wheel(0, dy);
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/${name}.png` });
+  }
   await page.goBack();
 
   await page.getByTestId('tab-listas').click();

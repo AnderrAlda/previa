@@ -19,6 +19,9 @@ import { Avatar, Badge, Button, Heat, Icon, ListRow, LocalStamp, PhotoCard, Scre
 import { VenueMosaic } from '../../venue/VenueMosaic';
 import { VibeCard } from '../../venue/VibeCard';
 
+// Three rows of photos: enough to feel the place without burying the reviews below.
+const GALLERY = 9;
+
 export default function VenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const page = useVenuePage(id);
@@ -132,7 +135,7 @@ function Ficha({ page }: { page: VenueFicha }) {
         <Text tone="muted">aún sin fotos. la primera puede ser la tuya.</Text>
       ) : (
         <View style={styles.grid}>
-          {checkins.map((shot) => (
+          {checkins.slice(0, GALLERY).map((shot) => (
             <View key={shot.id} style={styles.cell}>
               <PhotoCard
                 source={{ uri: shot.urls.front }}
