@@ -31,7 +31,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 ## Features
 
 - [Sign-in](./sign-in.md) covers the email code, the wrong-code error, and sign-out.
-- [Onboarding](./onboarding.md) covers a new user's profile: username, name, home city, and the taken and filtered errors.
+- [Onboarding](./onboarding.md) covers the welcome cards and a new user's first run: city, username and name, suggested people, notifications, and the taken and filtered errors.
 - [Tabs](./tabs.md) covers the four tabs: noche, buscar, listas, tú.
 - [Check-in](./check-in.md) covers the camera, the double photo, and review.
 - [Follow](./follow.md) covers another user's profile at `u/<handle>`, follow and unfollow, and the venues that follow unlocks.

@@ -161,3 +161,22 @@ export function useFollow() {
     },
   });
 }
+
+const SuggestedFollow = z.object({
+  id: UserId,
+  username: z.string(),
+  display_name: z.string(),
+  is_local: z.boolean(),
+});
+export type SuggestedFollow = z.infer<typeof SuggestedFollow>;
+
+// Onboarding's "gente de tu ciudad": locals first, then the most followed. Fetched once, so a
+// follow made on that screen leaves the person on the list with their button flipped.
+export function useSuggestedFollows(cityId: string | null) {
+  return useQuery({
+    queryKey: ['suggested-follows', cityId],
+    queryFn: async () =>
+      decode(z.array(SuggestedFollow), await supabase.rpc('suggested_follows', { p_city_id: cityId! })),
+    enabled: cityId !== null,
+  });
+}

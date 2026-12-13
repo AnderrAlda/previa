@@ -1,4 +1,5 @@
-# A brand-new email signs up: code, onboarding, then the noche tab. On the way
+# A brand-new email signs up: code, onboarding (city, name, no follows, no
+# notifications), then the noche tab. On the way
 # the taken username of the seeded user and a filtered name are rejected.
 appId: ${APP_ID}
 ---
@@ -8,8 +9,13 @@ appId: ${APP_ID}
     env:
       EMAIL: ${output.email}
 - extendedWaitUntil:
-    visible: "una cosa más"
+    visible: "¿de dónde sales?"
     timeout: 20000
+- tapOn: "bilbao"
+- tapOn: "sigue"
+- extendedWaitUntil:
+    visible: "una cosa más"
+    timeout: 10000
 - tapOn:
     id: username
 - inputText: prueba
@@ -17,7 +23,6 @@ appId: ${APP_ID}
     id: display-name
 - inputText: Nueva
 - hideKeyboard
-- tapOn: "bilbao"
 - takeScreenshot: 1-onboarding
 - tapOn: "listo"
 - extendedWaitUntil:
@@ -45,6 +50,14 @@ appId: ${APP_ID}
 - hideKeyboard
 - tapOn: "listo"
 - extendedWaitUntil:
+    visible: "aún no hay nadie por aquí.*"
+    timeout: 10000
+- tapOn: "ahora no"
+- extendedWaitUntil:
+    visible: "¿te avisamos?"
+    timeout: 10000
+- tapOn: "ahora no"
+- extendedWaitUntil:
     visible:
       id: tab-index
     timeout: 20000
@@ -54,7 +67,7 @@ appId: ${APP_ID}
     id: tab-tu
 - tapOn: "cerrar sesión"
 - extendedWaitUntil:
-    visible: "mándame el código"
+    visible: "ya tengo cuenta"
     timeout: 10000
 # Back with the same email: the profile exists, so no onboarding this time.
 - runFlow:

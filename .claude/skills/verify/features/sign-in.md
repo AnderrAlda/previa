@@ -22,12 +22,12 @@ Preconditions:
 
 - `verify.sh doctor` exits 0.
 
-- **Send code.** Tap `tu@email.com`, type `prueba@previa.test`, and tap `mándame el código`. The screen reads `te ha llegado un código a prueba@previa.test.`
+- **Send code.** Tap `ya tengo cuenta` (skips the welcome cards), tap `tu@email.com`, type `prueba@previa.test`, and tap `mándame el código`. The screen reads `te ha llegado un código a prueba@previa.test.`
 - **Read code.** Run `- runScript: { file: scripts/otp.js, env: { EMAIL: prueba@previa.test } }`. Then `${output.otp}` holds the newest code from this stack's mailpit (`MAIL_URL`, passed by `verify.sh`).
 - **Verify.** Tap `código`, type `${output.otp}`, and tap `entrar`. `id: tab-index` becomes visible.
 - **Whole path.** `- runFlow: sign-in.yaml` does all three steps.
 - **On web.** `await signIn(page, process.env.APP_URL)` from `apps/mobile/e2e/web/sign-in.mjs` does the whole path in Playwright, reading the code from mailpit.
-- **Sign out.** Tap `id: tab-tu`, then tap `cerrar sesión`. `mándame el código` is visible again.
+- **Sign out.** Tap `id: tab-tu`, then tap `cerrar sesión`. `ya tengo cuenta` is visible again.
 
 ## Gotchas
 

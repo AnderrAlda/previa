@@ -11,6 +11,7 @@ export async function signIn(page, url, email = EMAIL) {
 
 export async function enterCode(page, url, email) {
   await page.goto(url);
+  await page.getByText('ya tengo cuenta', { exact: true }).click();
   await page.getByPlaceholder('tu@email.com').fill(email);
   await page.getByText('mándame el código', { exact: true }).click();
   // The app shows this only after Supabase accepted the request, so the mail is already in mailpit.
@@ -28,4 +29,20 @@ async function newestCode(email) {
   const code = mail.Text.match(/\b\d{6,10}\b/);
   if (!code) throw new Error(`no code in the mail to ${email}: ${mail.Text}`);
   return code[0];
+}
+
+// Onboarding after a first code, the short way: city, name, nobody followed, no notifications.
+// Lands on noche. sign-up.mjs and onboarding.mjs walk it step by step instead.
+export async function onboard(page, { username, name, city = 'madrid' }) {
+  await page.getByText('¿de dónde sales?').waitFor();
+  await page.getByText(city, { exact: true }).click();
+  await page.getByText('sigue', { exact: true }).click();
+  await page.getByTestId('username').fill(username);
+  await page.getByTestId('display-name').fill(name);
+  await page.getByText('listo', { exact: true }).click();
+  await page.getByText(`gente de ${city}`).waitFor();
+  await page.getByText('ahora no', { exact: true }).click();
+  await page.getByText('¿te avisamos?').waitFor();
+  await page.getByText('ahora no', { exact: true }).click();
+  await page.getByTestId('tab-index').waitFor();
 }

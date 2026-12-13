@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 import { color, radius, space, type } from '../theme';
@@ -9,12 +9,45 @@ const Email = z.email();
 // Supabase sends 6 digits by default; projects can raise it up to 10.
 const Code = z.string().regex(/^\d{6,10}$/);
 
-type Step = { kind: 'email' } | { kind: 'code'; email: string };
+type Step = { kind: 'welcome' } | { kind: 'email' } | { kind: 'code'; email: string };
+
+// Three cards before the email: what previa is, in its own voice. Skippable from the first one.
+const WELCOME = [
+  { big: 'tu noche, parada a parada.', small: 'cada sitio, un check-in con dos fotos: lo que ves y tu cara.' },
+  { big: 'sabe dónde está el ambiente.', small: 'música, gente y lo que cuesta, contado por quien estuvo. los locales pesan el doble.' },
+  { big: 'tú decides quién lo ve.', small: 'cada noche, para todos, para tus seguidores o solo para quien elijas.' },
+] as const;
+
+function Welcome({ onDone }: { onDone: () => void }) {
+  const [page, setPage] = useState(0);
+  const card = WELCOME[page]!;
+  const last = page === WELCOME.length - 1;
+  return (
+    <>
+      <Text variant="label" tone="muted">
+        previa
+      </Text>
+      <View style={styles.card}>
+        <Text variant="display" accessibilityRole="header">
+          {card.big}
+        </Text>
+        <Text tone="muted">{card.small}</Text>
+      </View>
+      <View style={styles.dots} accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
+        {WELCOME.map((_, i) => (
+          <View key={i} style={[styles.dot, i === page && styles.dotOn]} />
+        ))}
+      </View>
+      <Button label={last ? 'empezar' : 'siguiente'} onPress={() => (last ? onDone() : setPage(page + 1))} />
+      <Button variant="ghost" label="ya tengo cuenta" onPress={onDone} />
+    </>
+  );
+}
 
 // On a verified code supabase emits SIGNED_IN; the root layout's guard then
 // swaps this screen for onboarding or the tabs. Nothing here navigates.
 export default function SignInScreen() {
-  const [step, setStep] = useState<Step>({ kind: 'email' });
+  const [step, setStep] = useState<Step>({ kind: 'welcome' });
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,9 +87,11 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Screen edges={['top', 'bottom']}>
-        <Text variant="title">previa</Text>
-        {step.kind === 'email' ? (
+        {step.kind === 'welcome' ? (
+          <Welcome onDone={() => setStep({ kind: 'email' })} />
+        ) : step.kind === 'email' ? (
           <>
+            <Text variant="title">previa</Text>
             <Text tone="muted">dinos tu email y te mandamos un código. sin contraseñas.</Text>
             <TextInput
               style={styles.input}
@@ -77,6 +112,7 @@ export default function SignInScreen() {
           </>
         ) : (
           <>
+            <Text variant="title">previa</Text>
             <Text tone="muted">te ha llegado un código a {step.email}.</Text>
             <TextInput
               style={styles.input}
@@ -111,6 +147,10 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
+  card: { flex: 1, justifyContent: 'center', gap: space.md },
+  dots: { flexDirection: 'row', gap: space.sm, alignSelf: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.line },
+  dotOn: { backgroundColor: color.text },
   input: {
     ...type.body,
     color: color.text,

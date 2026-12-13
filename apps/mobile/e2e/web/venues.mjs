@@ -2,7 +2,7 @@
 // accents, the content filter on a new name, a secret venue created and shown with its lock, and a
 // second user who does not follow the creator never seeing it. Run through verify.sh.
 import { chromium } from 'playwright';
-import { enterCode, signIn } from './sign-in.mjs';
+import { enterCode, onboard, signIn } from './sign-in.mjs';
 
 const { APP_URL, OUT } = process.env;
 const stamp = Date.now().toString(36);
@@ -66,15 +66,10 @@ try {
   await close();
   await page.getByTestId('tab-tu').click();
   await page.getByText('cerrar sesión', { exact: true }).click();
-  await page.getByText('mándame el código', { exact: true }).waitFor();
+  await page.getByText('ya tengo cuenta', { exact: true }).waitFor();
 
   await enterCode(page, APP_URL, email);
-  await page.getByText('una cosa más').waitFor();
-  await page.getByTestId('username').fill(`nuevo_${stamp}`);
-  await page.getByTestId('display-name').fill('Nueva');
-  await page.getByText('madrid', { exact: true }).click();
-  await page.getByText('listo', { exact: true }).click();
-  await page.getByTestId('tab-index').waitFor();
+  await onboard(page, { username: `nuevo_${stamp}`, name: 'Nueva' });
   await openCheckIn();
   await page.getByText('La Polilla Insomne', { exact: true }).waitFor();
   await page.getByTestId('venue-search').fill('azotea');

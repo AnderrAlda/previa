@@ -1,5 +1,5 @@
 // Web twin of ../sign-up.yaml: a brand-new email signs up through onboarding, hits the taken
-// username and the name filter, lands on noche, then signs out and back in without onboarding.
+// username and the name filter, skips suggestions and notifications, lands on noche, then signs out and back in without onboarding.
 // Run through .claude/skills/verify/scripts/verify.sh, which sets APP_URL, MAIL_URL and OUT.
 import { chromium } from 'playwright';
 import { enterCode } from './sign-in.mjs';
@@ -14,10 +14,12 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, devi
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 try {
   await enterCode(page, APP_URL, email);
+  await page.getByText('¿de dónde sales?').waitFor();
+  await page.getByText('bilbao', { exact: true }).click();
+  await page.getByText('sigue', { exact: true }).click();
   await page.getByText('una cosa más').waitFor();
   await page.getByTestId('username').fill('prueba');
   await page.getByTestId('display-name').fill('Nueva');
-  await page.getByText('bilbao', { exact: true }).click();
   await shot('1-onboarding');
   await page.getByText('listo', { exact: true }).click();
   await page.getByText(/ese usuario ya lo tiene alguien/).waitFor();
@@ -31,13 +33,18 @@ try {
 
   await page.getByTestId('display-name').fill('Nueva');
   await page.getByText('listo', { exact: true }).click();
+  // Nobody in the seed lives in Bilbao: the suggestions say so and the button skips.
+  await page.getByText('aún no hay nadie por aquí. te toca abrir camino.').waitFor();
+  await page.getByText('ahora no', { exact: true }).click();
+  await page.getByText('¿te avisamos?').waitFor();
+  await page.getByText('ahora no', { exact: true }).click();
   await page.getByTestId('tab-index').waitFor();
   await page.getByText(/nadie ha salido/).waitFor();
   await shot('4-noche');
 
   await page.getByTestId('tab-tu').click();
   await page.getByText('cerrar sesión', { exact: true }).click();
-  await page.getByText('mándame el código', { exact: true }).waitFor();
+  await page.getByText('ya tengo cuenta', { exact: true }).waitFor();
   // Same email again: the profile exists, so it lands on the tabs. Mailpit now holds two mails for it.
   await enterCode(page, APP_URL, email);
   await page.getByTestId('tab-index').waitFor();
