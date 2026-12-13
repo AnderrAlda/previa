@@ -64,37 +64,55 @@ export function YearSummary({ stats }: { stats: YearStats }) {
 
   return (
     <View style={styles.wrap}>
-      {/* The card is what the image shows: keep it self-contained, nothing interactive inside. */}
-      <View
-        ref={card}
-        collapsable={false}
-        style={styles.card}
-        testID={`year-${slide.id}`}
-        accessible
-        accessibilityLabel={[`${stats.year}, ${i + 1} de ${slides.length}`, `${slide.label}: ${slide.value}`, slide.detail]
-          .filter(Boolean)
-          .join('. ')}
-      >
-        <View style={styles.head}>
-          <Text variant="stamp" tone="accent">
-            ● {stats.year}
-          </Text>
+      {/* Story progress: one bar per slide, lit up to the one on screen. The count is in the card. */}
+      <View style={styles.progress} aria-hidden>
+        {slides.map((s, n) => (
+          <View key={s.id} style={[styles.bar, n <= i && styles.barOn]} />
+        ))}
+      </View>
+      <View style={styles.stage}>
+        {/* The card is what the image shows: keep it self-contained, nothing interactive inside. */}
+        <View
+          ref={card}
+          collapsable={false}
+          style={styles.card}
+          testID={`year-${slide.id}`}
+          accessible
+          accessibilityLabel={[`${stats.year}, ${i + 1} de ${slides.length}`, `${slide.label}: ${slide.value}`, slide.detail]
+            .filter(Boolean)
+            .join('. ')}
+        >
+          <View style={styles.head}>
+            <Text variant="stamp" tone="accent">
+              ● {stats.year}
+            </Text>
+            <Text variant="stamp" tone="muted">
+              {i + 1}/{slides.length}
+            </Text>
+          </View>
+          <View style={styles.body}>
+            <Text variant="stamp" tone="muted">
+              {slide.label}
+            </Text>
+            <Text variant="title" accessibilityRole="none" style={styles.value}>
+              {slide.value}
+            </Text>
+            {slide.detail ? <Text tone="muted">{slide.detail}</Text> : null}
+          </View>
           <Text variant="stamp" tone="muted">
-            {i + 1}/{slides.length}
+            tu año de noche · previa
           </Text>
         </View>
-        <View style={styles.body}>
-          <Text variant="stamp" tone="muted">
-            {slide.label}
-          </Text>
-          <Text variant="title" accessibilityRole="none" style={styles.value}>
-            {slide.value}
-          </Text>
-          {slide.detail ? <Text tone="muted">{slide.detail}</Text> : null}
-        </View>
-        <Text variant="stamp" tone="muted">
-          tu año de noche · previa
-        </Text>
+        {/* Tap the left third to go back, the rest to go on, as in a story. The buttons below do the same
+            for a screen reader and the keyboard. */}
+        <Pressable aria-hidden tabIndex={-1} accessible={false} style={styles.tapBack} onPress={() => i > 0 && go(i - 1)} />
+        <Pressable
+          aria-hidden
+          tabIndex={-1}
+          accessible={false}
+          style={styles.tapNext}
+          onPress={() => i < slides.length - 1 && go(i + 1)}
+        />
       </View>
 
       {slide.nightId ? (
@@ -123,18 +141,22 @@ export function YearSummary({ stats }: { stats: YearStats }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.md },
+  wrap: { flex: 1, gap: space.md },
+  progress: { flexDirection: 'row', gap: space.xs },
+  bar: { flex: 1, height: 3, borderRadius: radius.full, backgroundColor: color.raised },
+  barOn: { backgroundColor: color.text },
+  stage: { flex: 1, minHeight: 360 },
   card: {
-    aspectRatio: 4 / 5,
+    flex: 1,
     justifyContent: 'space-between',
-    padding: space.lg,
-    backgroundColor: color.bg,
-    borderWidth: 1,
-    borderColor: color.line,
-    borderRadius: radius.sm,
+    padding: space.xl,
+    backgroundColor: color.surface,
+    borderRadius: radius.lg,
   },
   head: { flexDirection: 'row', justifyContent: 'space-between' },
-  body: { gap: space.sm },
-  value: { fontSize: 36, lineHeight: 40 },
+  body: { gap: space.md },
+  value: { fontSize: 48, lineHeight: 52 },
+  tapBack: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '33%' },
+  tapNext: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '67%' },
   nav: { flexDirection: 'row', gap: space.sm },
 });

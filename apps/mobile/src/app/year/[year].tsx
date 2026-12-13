@@ -13,10 +13,10 @@ export default function YearScreen() {
   const stats = year !== null && diary.data ? yearStats(diary.data, year) : null;
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <TopBar fallback="/tu" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="title">
+      <ScrollView contentContainerStyle={styles.story}>
+        <Text variant="stamp" tone="muted" accessibilityRole="header">
           tu año de noche{year !== null ? ` · ${year}` : ''}
         </Text>
         {year === null ? (
@@ -41,5 +41,7 @@ export default function YearScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: space.md, paddingBottom: space.xxl },
+  // Grows to fill the screen; scrolls when the screen is short or the text large.
+  story: { flexGrow: 1, gap: space.md, paddingBottom: space.md },
+  content: { gap: space.md },
 });

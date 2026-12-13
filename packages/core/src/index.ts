@@ -13,6 +13,7 @@ export * from './lists';
 export * from './ratings';
 export * from './venue-page';
 export * from './venue-showcase';
+export * from './profile-showcase';
 export * from './presence';
 export * from './nights';
 export * from './feed';

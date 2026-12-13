@@ -1,15 +1,27 @@
+import { badgeBoard, type Profile } from '@previa/core';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { nightDateLabel, routeLabel, type Night } from '@previa/core';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { ProfileBadges } from '../../badges/Badges';
+import { useUserPage } from '../../data/follows';
+import { useMyLists } from '../../data/lists';
 import { useDiary } from '../../data/nights';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
-import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
+import { ListGrid } from '../../lists/ListCard';
+import { NightGrid } from '../../profile/NightGrid';
+import { ProfileHeader } from '../../profile/ProfileHeader';
 import { ProfileStats } from '../../stats/ProfileStats';
-import { color, space } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { space } from '../../theme';
+import { Button, ListRow, Screen, Segmented, Text } from '../../ui';
+
+type Tab = 'noches' | 'listas' | 'sitios';
+const TABS = [
+  { value: 'noches', label: 'noches' },
+  { value: 'listas', label: 'listas' },
+  { value: 'sitios', label: 'sitios' },
+] as const;
 
 function shareProfile(username: string) {
   Share.share({ message: Linking.createURL(`/u/${username}`) }).catch((e) => console.warn('share failed', e));
@@ -17,18 +29,13 @@ function shareProfile(username: string) {
 
 export default function TuScreen() {
   const profile = useOwnProfile();
+  const [tab, setTab] = useState<Tab>('noches');
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         {profile.data ? (
-          <>
-            <Text variant="title">{profile.data.displayName}</Text>
-            <Text tone="muted">@{profile.data.username}</Text>
-            <Text tone="muted">{profile.data.city.name.toLowerCase()}</Text>
-            <ProfileLocalStamp userId={profile.data.id} />
-            <Button variant="ghost" label="compartir tu perfil" onPress={() => shareProfile(profile.data.username)} />
-          </>
+          <Header profile={profile.data} />
         ) : profile.isError ? (
           <>
             <Text variant="title">tú</Text>
@@ -41,19 +48,39 @@ export default function TuScreen() {
           </Text>
         )}
         <ProfileStats />
+        <Segmented label="tu perfil" options={TABS} value={tab} onChange={setTab} />
+        {tab === 'noches' ? (
+          <Diary />
+        ) : tab === 'listas' ? (
+          <MyLists />
+        ) : profile.data ? (
+          <MyVenues username={profile.data.username} />
+        ) : null}
         <ProfileBadges />
-        <Diary />
-        <Button variant="ghost" label="ajustes" onPress={() => router.push('/settings')} />
-        <Button variant="ghost" label="cerrar sesión" onPress={() => void signOut()} />
+        <View style={styles.actions}>
+          <Button variant="ghost" label="ajustes" onPress={() => router.push('/settings')} />
+          <Button variant="ghost" label="cerrar sesión" onPress={() => void signOut()} />
+        </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+function Header({ profile }: { profile: Profile }) {
+  const page = useUserPage(profile.username).data;
+  const diary = useDiary().data;
+  const badges = diary ? badgeBoard(diary).earned.map((b) => b.title) : [];
+  return (
+    <ProfileHeader profile={profile} counts={page ?? undefined} badges={badges}>
+      <Button variant="ghost" label="compartir tu perfil" onPress={() => shareProfile(profile.username)} />
+    </ProfileHeader>
   );
 }
 
 function Diary() {
   const diary = useDiary();
   return (
-    <View style={styles.diary}>
+    <View style={styles.section}>
       <Text variant="stamp" tone="muted" accessibilityRole="header">
         tus noches
       </Text>
@@ -61,7 +88,7 @@ function Diary() {
         diary.data.length === 0 ? (
           <Text tone="muted">todavía no has salido. tu primer check-in abre tu primera noche.</Text>
         ) : (
-          diary.data.map((night) => <DiaryEntry key={night.id} night={night} />)
+          <NightGrid nights={diary.data} />
         )
       ) : diary.isError ? (
         <>
@@ -75,34 +102,46 @@ function Diary() {
   );
 }
 
-function DiaryEntry({ night }: { night: Night }) {
-  const date = nightDateLabel(night.nightOf);
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`noche del ${date}`}
-      onPress={() => router.push(`/night/${night.id}`)}
-      style={styles.entry}
-    >
-      <Text>{date}</Text>
-      <Text tone="muted">{routeLabel(night.stops) || 'sin paradas'}</Text>
-      {night.companions.length > 0 ? (
-        <Text variant="label" tone="muted">
-          con {night.companions.map((c) => `@${c.username}`).join(', ')}
-        </Text>
-      ) : null}
-      {night.review ? <Text numberOfLines={2}>{night.review}</Text> : null}
-    </Pressable>
+function MyLists() {
+  const lists = useMyLists();
+  return lists.data ? (
+    lists.data.length === 0 ? (
+      <Text tone="muted">aún no tienes listas. las haces desde la pestaña listas.</Text>
+    ) : (
+      <ListGrid lists={lists.data} />
+    )
+  ) : lists.isError ? (
+    <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+  ) : (
+    <Text tone="muted">…</Text>
+  );
+}
+
+function MyVenues({ username }: { username: string }) {
+  const page = useUserPage(username);
+  return page.data ? (
+    page.data.venues.length === 0 ? (
+      <Text tone="muted">no has dado de alta ningún sitio.</Text>
+    ) : (
+      <View>
+        {page.data.venues.map((venue) => (
+          <ListRow
+            key={venue.id}
+            title={venue.name}
+            onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+          />
+        ))}
+      </View>
+    )
+  ) : page.isError ? (
+    <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
+  ) : (
+    <Text tone="muted">…</Text>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: space.md, paddingBottom: space.xxl },
-  diary: { gap: space.sm },
-  entry: {
-    gap: space.xs,
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: color.line,
-  },
+  content: { gap: space.lg, paddingBottom: space.xxl },
+  section: { gap: space.sm },
+  actions: { gap: space.xs },
 });

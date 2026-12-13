@@ -65,8 +65,24 @@ try {
   await text('@demo').waitFor();
   await settle();
   await shot('5-tu');
+  // The profile scrolls inside its own view: scroll with the wheel and shoot the viewport.
+  await page.mouse.move(195, 500);
+  await page.mouse.wheel(0, 1100);
+  await settle();
+  await page.screenshot({ path: `${OUT}/5a-tu-noches.png` });
+  await page.getByRole('tablist', { name: 'tu perfil' }).filter({ visible: true }).getByRole('tab', { name: 'listas' }).click();
+  await settle();
+  await page.screenshot({ path: `${OUT}/5b-tu-listas.png` });
+  await page.getByRole('button', { name: /^tu año de noche/ }).filter({ visible: true }).click();
+  await page.getByTestId('year-nights').filter({ visible: true }).waitFor();
+  await page.screenshot({ path: `${OUT}/5c-ano.png` });
 
-  await page.goto(`${APP_URL}/u/lucia.vela`);
+  // A cold /u/… link 404s on the local static server: move inside the app instead.
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/u/lucia.vela');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await text('@lucia.vela').waitFor();
   await settle();
   await shot('6-perfil');
 } catch (error) {
