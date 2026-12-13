@@ -54,8 +54,10 @@ try {
   await text('avísame').click();
 
   await page.getByTestId('tab-index').waitFor();
-  await page.getByRole('link', { name: /^perfil de / }).first().waitFor();
-  if (await page.getByText(/nadie ha salido/).count()) throw new Error('the feed is empty after onboarding');
+  // Night cards of the people just followed (the presence strip above may still say nobody is out).
+  const cards = page.getByRole('link', { name: /^perfil de / });
+  await cards.first().waitFor();
+  if ((await cards.count()) < 2) throw new Error('the feed is not full after onboarding');
   await shot('5-feed');
 } catch (error) {
   await page.screenshot({ path: `${OUT}/failure.png` });

@@ -49,7 +49,7 @@ try {
   await signIn(owner, APP_URL, 'noche@previa.test');
   await go(owner, '/settings');
   await owner.getByTestId('audience-link').click();
-  await text(owner, 'tu gente').waitFor();
+  await owner.getByRole('heading', { name: 'tu gente' }).waitFor();
   await owner.getByTestId(`audience-${username}`).waitFor();
   const saved = owner.waitForResponse((r) => r.url().includes('/audience_members') && r.request().method() === 'POST');
   await owner.getByTestId(`audience-${username}`).click();

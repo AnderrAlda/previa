@@ -27,10 +27,10 @@ from (values
 insert into public.follows (follower_id, followee_id) values
   ('a0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000004');
 
--- lola: 20 private nights in Nocturna, each with a check-in.
+-- lola: 20 nights only her chosen audience sees in Nocturna, each with a check-in.
 with n as (
   insert into public.nights (user_id, city_id, visibility, night_of)
-  select 'a0000000-0000-0000-0000-000000000002', (select id from public.cities where name = 'Nocturna'), 'private',
+  select 'a0000000-0000-0000-0000-000000000002', (select id from public.cities where name = 'Nocturna'), 'chosen',
     current_date - g
   from generate_series(1, 20) g
   returning id
