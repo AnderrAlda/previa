@@ -5,6 +5,7 @@
 #   verify.sh doctor              read-only health check of everything `up` started
 #   verify.sh flow [file] [ios|android|web]   Maestro flow on a device, or Playwright script on web
 #                                 (default: e2e/tabs.yaml on ios after `up`, e2e/web/tabs.mjs after `up web`)
+#   verify.sh demo                load the demo city (scripts/demo) into the running stack; sign in as demo@previa.test
 #   verify.sh down                stop the app server and Supabase; keeps .verify/runs
 #   verify.sh env                 print this worktree's SUPABASE_* exports, for eval in your shell
 set -euo pipefail
@@ -212,9 +213,13 @@ case ${1:-} in
   up) shift; up "$@" ;;
   doctor) doctor ;;
   flow) shift; flow "$@" ;;
+  demo)
+    eval "$(supabase status -o env | sed -n 's/^\(API_URL\|SERVICE_ROLE_KEY\)=/export \1=/p')"
+    [[ -n ${API_URL:-} ]] || die "no running stack: run up first"
+    (cd "$ROOT" && SUPABASE_URL=$API_URL SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY pnpm --silent demo:load) ;;
   down) down ;;
   env)
     [[ ! -f $STATE/api-port ]] || SUPABASE_API_PORT=$(<"$STATE/api-port")
     for v in ${!SUPABASE_*}; do printf 'export %s=%s\n' "$v" "${!v}"; done ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

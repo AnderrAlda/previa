@@ -79,6 +79,10 @@ Flows are Node scripts in `apps/mobile/e2e/web/` that use Playwright 1.65.2 (a d
 
 The web build is a stand-in for the device. It proves routing, data, copy and layout, and it does not prove native modules, gestures or safe areas. Say so in the PR when a change depends on them.
 
+## Demo data
+
+`verify.sh demo` loads the demo city (`scripts/demo`, see the README) into the running stack: run it after `up`, then sign in with `signIn(page, APP_URL, 'demo@previa.test')`. Loading again resets the demo accounts to the same rows. `e2e/web/demo.mjs` screenshots every tab, a search, a venue and a profile with it; it is not in `v1.sh`, whose flows expect only the seed.
+
 ## Evidence
 
 Each `flow` writes `.verify/runs/<timestamp>-<platform>/`: the flow's own screenshots, plus, on a device, `maestro/` with Maestro's step log and a screenshot on failure. `.verify/` is gitignored. Proof standards:
