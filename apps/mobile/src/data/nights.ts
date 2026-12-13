@@ -5,6 +5,7 @@ import {
   Night,
   NIGHT_SELECT,
   NightId,
+  nightCovers,
   toDataError,
   DataFailure,
   type UserId,
@@ -26,6 +27,17 @@ export function useDiary() {
         await supabase.from('nights').select(NIGHT_SELECT).eq('user_id', me).order('night_of', { ascending: false }),
       ),
     enabled: me !== null,
+  });
+}
+
+// The photo of each night in the profile grid, as a map from night to signed url.
+export function useNightCovers(nights: readonly Night[] | undefined) {
+  const covers = nightCovers(nights ?? []);
+  return useQuery({
+    queryKey: ['night-covers', covers.map((c) => c.nightId)],
+    queryFn: async () => new Map((await withPhotoUrls(covers)).map((c) => [c.nightId, c.urls.front])),
+    enabled: covers.length > 0,
+    staleTime: 60_000,
   });
 }
 
