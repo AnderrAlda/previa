@@ -78,7 +78,12 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
       .eq('venue_id', id)
       .order('created_at', { ascending: false })
       .limit(CHECKIN_LIMIT),
-    supabase.from('list_items').select(VENUE_LISTS_SELECT).eq('venue_id', id).limit(LIST_LIMIT),
+    supabase
+      .from('list_items')
+      .select(VENUE_LISTS_SELECT)
+      .eq('venue_id', id)
+      .order('created_at', { ascending: false })
+      .limit(LIST_LIMIT),
   ]);
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
@@ -89,7 +94,8 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
     venue: decode(Venue, venue),
     vibe: vibe.data === null && vibe.error === null ? null : decode(VenueVibe, vibe),
     checkins: shots,
-    lists: decode(z.array(VenueListRef), lists),
+    // The lists are an extra: if they fail to load, the venue page still shows without them.
+    lists: lists.error ? [] : decode(z.array(VenueListRef), lists),
   };
 }
 

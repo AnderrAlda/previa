@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: size.touch, marginLeft: -space.xs },
   // A small copy of the tab bar's record button.
   checkIn: {
-    width: 36,
-    height: 36,
+    width: size.touch,
+    height: size.touch,
     borderRadius: radius.full,
     borderWidth: 2,
     borderColor: color.text,
