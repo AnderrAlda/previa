@@ -42,14 +42,14 @@ function useSocialMutation<T>(id: NightId, run: (input: T) => Promise<void>) {
   });
 }
 
-// null takes your reaction back.
+// null takes your reaction back. Changing it moves you to the front of who reacted.
 export function useReact(id: NightId) {
   const me = useMyId();
   return useSocialMutation(id, (reaction: Reaction | null) =>
     check(
       reaction === null
         ? supabase.from('night_reactions').delete().eq('night_id', id).eq('user_id', me ?? '')
-        : supabase.from('night_reactions').upsert({ night_id: id, reaction }, { onConflict: 'night_id,user_id' }),
+        : supabase.from('night_reactions').upsert({ night_id: id, reaction, created_at: new Date().toISOString() }, { onConflict: 'night_id,user_id' }),
     ),
   );
 }

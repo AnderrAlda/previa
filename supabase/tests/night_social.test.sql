@@ -2,7 +2,7 @@
 -- the owner of the night can remove any comment on it; the filter applies.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(21);
 
 -- Cast: bob owns a followers-only night; alice follows bob; carol is a stranger; dan follows bob too.
 insert into auth.users (id, email) values
@@ -49,6 +49,10 @@ select throws_ok(
   $$insert into public.night_reactions (night_id, user_id, reaction)
     values ('b1000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000004', 'fuego')$$,
   '42501', null, 'nobody reacts in someone else''s name');
+select throws_ok(
+  $$insert into public.night_comments (night_id, user_id, body)
+    values ('b1000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000004', 'hola')$$,
+  '42501', null, 'nobody comments in someone else''s name');
 update public.night_comments set body = 'editado';
 select is((select body from public.night_comments), 'qué buena pinta esa ruta', 'comments are never edited');
 
@@ -76,10 +80,22 @@ select is((select count(*)::int from public.night_reactions), 1, 'the owner cann
 delete from public.night_comments;
 select is((select count(*)::int from public.night_comments), 0, 'the owner removes a comment on their night');
 
+-- A commenter removes their own comment, and takes their reaction back.
+select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
+select pg_temp.comment('otra más');
+delete from public.night_comments;
+select is((select count(*)::int from public.night_comments), 0, 'a commenter removes their own comment');
+delete from public.night_reactions;
+select is((select count(*)::int from public.night_reactions), 0, 'a reaction can be taken back');
+select pg_temp.react('bailazo');
+select pg_temp.comment('sigo aquí');
+
 -- Narrowing the night hides what was said on it.
+select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
 update public.nights set visibility = 'chosen' where id = 'b1000000-0000-0000-0000-000000000002';
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000001');
 select is((select count(*)::int from public.night_reactions), 0, 'when the night is narrowed, its reactions go with it');
+select is((select count(*)::int from public.night_comments), 0, 'and so do its comments');
 
 select * from finish();
 rollback;

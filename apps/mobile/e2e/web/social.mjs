@@ -1,6 +1,6 @@
 // Reactions and comments (#77): prueba opens rumbera's public night from the seed, reacts, has a
 // filtered comment refused and posts a clean one; rumbera opens her night, sees who reacted and
-// what was said (no counts), and removes the comment. Two browser contexts, one per user.
+// what was said (no counts), and removes the comment; prueba takes the reaction back. Two browser contexts, one per user.
 // Run through verify.sh with a fresh seed, which sets APP_URL, MAIL_URL and OUT.
 import { chromium } from 'playwright';
 import { signIn } from './sign-in.mjs';
@@ -60,6 +60,12 @@ try {
   if (!(await removed).ok()) throw new Error('removing the comment failed');
   await text(owner, 'sin comentarios').waitFor();
   await shot(owner, '3-la-autora-lo-borra');
+
+  // Tapping your reaction again takes it back.
+  const undone = posted(guest, 'night_reactions', 'DELETE');
+  await guest.getByRole('radio', { name: '🔥 fuego' }).click();
+  if (!(await undone).ok()) throw new Error('taking the reaction back failed');
+  await guest.getByRole('radio', { name: '🔥 fuego', checked: false }).waitFor();
 } catch (error) {
   await guest.screenshot({ path: `${OUT}/failure-guest.png` });
   await owner.screenshot({ path: `${OUT}/failure-owner.png` });
