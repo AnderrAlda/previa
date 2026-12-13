@@ -1,9 +1,9 @@
 import { yearStats } from '@previa/core';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDiary } from '../../data/nights';
 import { space } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { Button, Screen, Text, TopBar } from '../../ui';
 import { YearSummary } from '../../year/YearSummary';
 
 export default function YearScreen() {
@@ -14,13 +14,7 @@ export default function YearScreen() {
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/tu'))}
-        hitSlop={space.md}
-      >
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <TopBar fallback="/tu" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="title">
           tu año de noche{year !== null ? ` · ${year}` : ''}

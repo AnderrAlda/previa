@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AMBIENCES, CROWD_AGES, DOOR_EASES, DRESS_CODES, MUSIC_GENRES } from './enums';
-import { CheckinId, UserId } from './ids';
+import { CheckinId, ListId, UserId } from './ids';
 import { Username } from './profile';
 import type { Venue } from './venues';
 
@@ -80,3 +80,20 @@ export function formatEuros(cents: number): string {
   const rest = cents % 100;
   return rest === 0 ? `${euros} €` : `${euros},${String(rest).padStart(2, '0')} €`;
 }
+
+export type VenueVisitor = { userId: UserId; username: Username };
+
+// Who has been, once each, in the order of their latest check-in (check-ins arrive newest first).
+export function peopleWhoWent(checkins: readonly VenueCheckin[]): VenueVisitor[] {
+  const seen = new Map<UserId, VenueVisitor>();
+  for (const { userId, username } of checkins) if (!seen.has(userId)) seen.set(userId, { userId, username });
+  return [...seen.values()];
+}
+
+// The lists the viewer can see that include a venue. RLS on list_items hides the rest.
+export const VENUE_LISTS_SELECT = 'list:lists!inner(id, title, owner:profiles!lists_user_id_fkey(username))';
+
+export const VenueListRef = z
+  .object({ list: z.object({ id: ListId, title: z.string(), owner: z.object({ username: Username }) }) })
+  .transform(({ list }) => ({ id: list.id, title: list.title, owner: list.owner.username }));
+export type VenueListRef = z.infer<typeof VenueListRef>;

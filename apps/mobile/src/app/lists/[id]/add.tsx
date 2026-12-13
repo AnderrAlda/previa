@@ -10,7 +10,7 @@ import { useCityVenues } from '../../../data/venues';
 import { useHere } from '../../../lib/location';
 import { problemMessage } from '../../../lists/labels';
 import { color, space } from '../../../theme';
-import { Button, Screen, Text, TextField } from '../../../ui';
+import { BackButton, Button, Screen, Text, TextField } from '../../../ui';
 
 export default function AddToListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,9 +24,7 @@ export default function AddToListScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.md}>
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <BackButton fallback="/listas" />
       <Text variant="title">añadir sitio</Text>
       {!list.data || !venues.data ? (
         <Text tone="muted">{list.isError || venues.isError ? 'no hemos podido traer los sitios.' : '…'}</Text>

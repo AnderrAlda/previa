@@ -3,7 +3,9 @@ import {
   Venue,
   VenueCheckin,
   VenueId,
+  VenueListRef,
   VenueVibe,
+  VENUE_LISTS_SELECT,
   VENUE_CHECKIN_SELECT,
   VENUE_SELECT,
   VENUE_VIBE_SELECT,
@@ -60,13 +62,14 @@ export function useCreateVenue() {
 }
 
 const CHECKIN_LIMIT = 30;
+const LIST_LIMIT = 20;
 
 export type VenueShot = VenueCheckin & { urls: { front: string; back: string } };
-export type VenueFicha = Omit<VenuePage, 'checkins'> & { checkins: VenueShot[] };
+export type VenueFicha = Omit<VenuePage, 'checkins'> & { checkins: VenueShot[]; lists: VenueListRef[] };
 
 // RLS decides everything: a venue the viewer cannot see comes back null, and so do its check-ins and photos.
 async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
-  const [venue, vibe, checkins] = await Promise.all([
+  const [venue, vibe, checkins, lists] = await Promise.all([
     supabase.from('venues').select(VENUE_SELECT).eq('id', id).maybeSingle(),
     supabase.from('venue_vibe').select(VENUE_VIBE_SELECT).eq('venue_id', id).maybeSingle(),
     supabase
@@ -75,6 +78,12 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
       .eq('venue_id', id)
       .order('created_at', { ascending: false })
       .limit(CHECKIN_LIMIT),
+    supabase
+      .from('list_items')
+      .select(VENUE_LISTS_SELECT)
+      .eq('venue_id', id)
+      .order('created_at', { ascending: false })
+      .limit(LIST_LIMIT),
   ]);
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
@@ -85,6 +94,8 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
     venue: decode(Venue, venue),
     vibe: vibe.data === null && vibe.error === null ? null : decode(VenueVibe, vibe),
     checkins: shots,
+    // The lists are an extra: if they fail to load, the venue page still shows without them.
+    lists: lists.error ? [] : decode(z.array(VenueListRef), lists),
   };
 }
 

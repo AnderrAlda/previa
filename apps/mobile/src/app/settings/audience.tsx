@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useAudience } from '../../data/audience';
 import { space } from '../../theme';
-import { Button, Screen, Text, Toggle } from '../../ui';
+import { BackButton, Button, Screen, Text, Toggle } from '../../ui';
 
 // Your chosen audience: the only people who see what you mark "secreto".
 export default function AudienceScreen() {
@@ -10,13 +9,7 @@ export default function AudienceScreen() {
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
-        hitSlop={space.md}
-      >
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <BackButton fallback="/settings" />
       <Text variant="title">tu gente</Text>
       <Text tone="muted">lo que marcas como secreto solo lo ven ellos. ni tus seguidores se enteran.</Text>
       {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}

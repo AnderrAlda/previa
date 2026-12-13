@@ -5,20 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useGhostMode } from '../../data/presence';
 import { deleteAccount, useMyId } from '../../lib/auth';
 import { space } from '../../theme';
-import { Button, Screen, Text, Toggle } from '../../ui';
+import { BackButton, Button, Screen, Text, Toggle } from '../../ui';
 
 export default function SettingsScreen() {
   const { query, toggle } = useGhostMode();
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/tu'))}
-        hitSlop={space.md}
-      >
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <BackButton fallback="/tu" />
       <Text variant="title">ajustes</Text>
       <Toggle
         testID="ghost-switch"

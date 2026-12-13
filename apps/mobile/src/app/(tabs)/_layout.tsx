@@ -1,20 +1,16 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
-import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { color, radius, space } from '../../theme';
-import { Text } from '../../ui';
-
-type IconName = ComponentProps<typeof Feather>['name'];
+import { Icon, Text, type IconName } from '../../ui';
 
 // Route name -> label and icon. The order here is the order in the bar;
 // the check-in action is inserted after the first half.
 const TABS = [
-  { name: 'index', label: 'noche', icon: 'moon' },
+  { name: 'index', label: 'noche', icon: 'night' },
   { name: 'buscar', label: 'buscar', icon: 'search' },
-  { name: 'listas', label: 'listas', icon: 'list' },
-  { name: 'tu', label: 'tú', icon: 'user' },
+  { name: 'listas', label: 'listas', icon: 'lists' },
+  { name: 'tu', label: 'tú', icon: 'you' },
 ] as const satisfies readonly { name: string; label: string; icon: IconName }[];
 
 export default function TabsLayout() {
@@ -46,10 +42,11 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
         testID={`tab-${tab.name}`}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
+        aria-selected={focused}
         onPress={onPress}
         style={styles.tab}
       >
-        <Feather name={tab.icon} size={20} color={focused ? color.text : color.muted} />
+        <Icon name={tab.icon} tone={focused ? 'text' : 'muted'} />
         <Text variant="label" tone={focused ? 'text' : 'muted'}>
           {tab.label}
         </Text>

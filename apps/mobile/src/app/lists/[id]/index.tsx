@@ -15,7 +15,7 @@ import {
 } from '../../../data/lists';
 import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
 import { color, space } from '../../../theme';
-import { Button, Screen, Text, TextField } from '../../../ui';
+import { Button, Screen, Text, TextField, TopBar } from '../../../ui';
 
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,9 +23,7 @@ export default function ListScreen() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/listas'))} hitSlop={space.md}>
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <TopBar fallback="/listas" />
       {list.isError ? (
         <View style={styles.stack}>
           <Text tone="muted">no hemos podido traer esta lista.</Text>
@@ -56,7 +54,16 @@ function ListView({ list }: { list: List }) {
     <ScrollView contentContainerStyle={styles.stack}>
       <Text variant="title">{list.title}</Text>
       {list.description ? <Text>{list.description}</Text> : null}
-      {owner.data ? <Text tone="muted">de @{owner.data.username}</Text> : null}
+      {owner.data ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/u/[handle]', params: { handle: owner.data.username } })}
+          hitSlop={space.sm}
+          style={styles.owner}
+        >
+          <Text tone="muted">de @{owner.data.username}</Text>
+        </Pressable>
+      ) : null}
       {note ? (
         <Text variant="label" tone="muted">
           {note}
@@ -196,6 +203,7 @@ function NoteEditor({ listId, item }: { listId: List['id']; item: ListItem }) {
 }
 
 const styles = StyleSheet.create({
+  owner: { alignSelf: 'flex-start' },
   stack: { gap: space.md, paddingBottom: space.xxl },
   actions: { gap: space.sm },
   row: {
