@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius, space } from '../theme';
@@ -19,11 +19,14 @@ export function Toast({
   duration?: number;
 }) {
   const insets = useSafeAreaInsets();
+  // A ref, so an inline `onHide` does not restart the timer on every render.
+  const hide = useRef(onHide);
+  hide.current = onHide;
   useEffect(() => {
     if (!message || duration <= 0) return;
-    const t = setTimeout(onHide, duration);
+    const t = setTimeout(() => hide.current(), duration);
     return () => clearTimeout(t);
-  }, [message, duration, onHide]);
+  }, [message, duration]);
   if (!message) return null;
   return (
     <View
@@ -42,6 +45,8 @@ export function Toast({
 const styles = StyleSheet.create({
   toast: {
     position: 'absolute',
+    // Never blocks the buttons it floats over.
+    pointerEvents: 'none',
     left: space.lg,
     right: space.lg,
     flexDirection: 'row',

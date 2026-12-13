@@ -16,6 +16,8 @@ export const color = {
   accent: '#FF4D2E',
   // Hairlines between rows. Decorative, below 3:1 on purpose.
   line: '#1F1F1F',
+  // The flat dim behind a sheet.
+  scrim: 'rgba(0,0,0,0.6)',
   // Avatar backgrounds for initials, picked by a stable hash of the person's id. All carry white at AA.
   avatar: ['#8C2F1E', '#2C4C86', '#2B6A4C', '#6E3A86', '#7A5A12', '#4A4A4A'],
 } as const;

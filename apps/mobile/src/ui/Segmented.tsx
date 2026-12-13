@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', backgroundColor: color.surface, borderRadius: radius.md, padding: 2, gap: 2 },
   segment: {
     flex: 1,
-    minHeight: size.touch - 4,
+    minHeight: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md - 2,

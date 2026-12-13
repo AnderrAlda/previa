@@ -26,7 +26,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   // A flat dim, not a gradient or blur.
-  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim },
   sheet: {
     backgroundColor: color.raised,
     borderTopLeftRadius: radius.lg,

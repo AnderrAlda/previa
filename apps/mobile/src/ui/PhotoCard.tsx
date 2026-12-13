@@ -22,7 +22,7 @@ export function PhotoCard({
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : 'image'}
-      accessibilityLabel={label}
+      accessibilityLabel={stamp ? `${label}, ${stamp}` : label}
       style={({ pressed }) => [styles.frame, { aspectRatio: aspect }, pressed && styles.pressed]}
     >
       {source ? <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <View style={styles.empty} />}
