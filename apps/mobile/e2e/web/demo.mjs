@@ -1,0 +1,55 @@
+// Datos de demo: after `verify.sh demo`, demo@previa.test sees a full city. Screenshots of each tab,
+// a search by vibe, a venue page and a profile. Not in v1.sh: it needs the demo data loaded.
+// Run through .claude/skills/verify/scripts/verify.sh (sets APP_URL and OUT).
+import { chromium } from 'playwright';
+import { signIn } from './sign-in.mjs';
+
+const { APP_URL, OUT } = process.env;
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+// Tabs keep their screens mounted but inert; only text outside an inert subtree is on screen.
+const text = (value) =>
+  page.getByText(value, { exact: true }).and(page.locator(':not([inert] *)')).filter({ visible: true }).first();
+// Photos load through signed URLs; give them a moment once the requests settle.
+const settle = async () => {
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1500);
+};
+
+try {
+  await signIn(page, APP_URL, 'demo@previa.test');
+  await settle();
+  await shot('1-noche');
+
+  await page.getByTestId('tab-buscar').click();
+  await page.getByRole('checkbox', { name: 'techno', exact: true }).click();
+  await text('Nave Hertz').waitFor();
+  await settle();
+  await shot('2-buscar');
+
+  await text('Nave Hertz').click();
+  await settle();
+  await shot('3-sitio');
+  await page.goBack();
+
+  await page.getByTestId('tab-listas').click();
+  await text('Mis imprescindibles').waitFor();
+  await settle();
+  await shot('4-listas');
+
+  await page.getByTestId('tab-tu').click();
+  await text('@demo').waitFor();
+  await settle();
+  await shot('5-tu');
+
+  await page.goto(`${APP_URL}/u/lucia.vela`);
+  await settle();
+  await shot('6-perfil');
+} catch (error) {
+  await page.screenshot({ path: `${OUT}/failure.png` });
+  throw error;
+} finally {
+  await browser.close();
+}

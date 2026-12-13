@@ -23,8 +23,8 @@ export const DEMO_EMAIL = 'demo@previa.test';
 export const TIME_ZONE = 'Europe/Madrid';
 
 export type DemoUser = { id: string; email: string; username: string; display_name: string };
-export type DemoVenue = Row<'venues'> & { id: string; zone: string; lat: number; lng: number };
-export type DemoNight = Row<'nights'> & { id: string; user_id: string; night_of: string };
+export type DemoVenue = Omit<Row<'venues'>, 'city_id'> & { id: string; zone: string; lat: number; lng: number };
+export type DemoNight = Omit<Row<'nights'>, 'city_id'> & { id: string; user_id: string; night_of: string };
 export type DemoCheckin = Row<'checkins'> & { id: string; user_id: string; created_at: string };
 // Where a live person is: the zone is looked up by name, because zone ids come from the seed.
 export type DemoPresence = { user_id: string; cell: string; zone: string };
