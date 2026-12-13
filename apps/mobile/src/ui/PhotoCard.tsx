@@ -1,16 +1,17 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { color, radius, space } from '../theme';
 import { Text } from './Text';
 
 // A check-in photo with the film-roll date stamp in the corner, e.g. "'26 12 13  02:14".
 export function PhotoCard({
-  uri,
+  source,
   stamp,
   label,
   aspect = 3 / 4,
   onPress,
 }: {
-  uri: string | null;
+  // A remote photo is `{ uri }`; null shows the empty frame while it loads or when it is gone.
+  source: ImageSourcePropType | null;
   stamp?: string;
   label: string;
   aspect?: number;
@@ -24,7 +25,7 @@ export function PhotoCard({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.frame, { aspectRatio: aspect }, pressed && styles.pressed]}
     >
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <View style={styles.empty} />}
+      {source ? <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <View style={styles.empty} />}
       {stamp ? (
         <View style={styles.stamp}>
           <Text variant="stamp" tone="accent">
