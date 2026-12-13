@@ -81,11 +81,12 @@ try {
   await open(`/venue/${TERRAZA}`);
   await text('Terraza Luciérnaga').waitFor();
   await text('bar').waitFor();
-  await text('9 · 1 nota').waitFor();
-  await text('techno, house, indie').waitFor();
-  await text('para bailar').waitFor();
-  await text('copa 8,50 € · caña 3 €').waitFor();
-  await text('entrada gratis').waitFor();
+  // The vibe reads as tags, meters and price tiles; each block carries one spoken label.
+  await page.getByLabel('nota 9 de 10, 1 nota', { exact: true }).waitFor();
+  for (const tag of ['techno', 'house', 'indie', 'para bailar']) await text(tag).waitFor();
+  for (const price of ['copa 8,50 €', 'caña 3 €', 'entrada gratis']) {
+    await page.getByLabel(price, { exact: true }).waitFor();
+  }
   await text('vinilo bueno y buen rollo').waitFor();
   await text('9/10 · @prueba').waitFor();
   await page.waitForFunction(() => {

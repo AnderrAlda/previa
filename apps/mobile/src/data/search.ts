@@ -1,15 +1,53 @@
-import { decode, isEmptyVibeQuery, VibeHit, vibeSearchArgs, type CityId, type VibeQuery } from '@previa/core';
+import {
+  coversByVenue,
+  decode,
+  VenueCover,
+  VENUE_COVER_SELECT,
+  VibeHit,
+  vibeSearchArgs,
+  type CityId,
+  type VenueId,
+  type VibeQuery,
+} from '@previa/core';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
+import { withPhotoUrls } from './photos';
 
 // search_venues is security invoker: RLS decides which venues and ratings exist for the viewer.
+// An empty query is the best-rated venues of the city: the suggestions before you choose anything.
 export function useVibeSearch(cityId: CityId | undefined, query: VibeQuery) {
   const args = cityId === undefined ? null : vibeSearchArgs(cityId, query);
   return useQuery({
     queryKey: ['search', args],
     queryFn: async () => decode(z.array(VibeHit), await supabase.rpc('search_venues', args!)),
-    enabled: args !== null && !isEmptyVibeQuery(query),
+    enabled: args !== null,
+    staleTime: 60_000,
+  });
+}
+
+// Enough recent check-ins that most venues in a page of results have one.
+const COVER_ROWS = 200;
+
+// The newest photo of each venue, signed. A venue without a photo the viewer can see has none.
+export function useVenueCovers(venueIds: readonly VenueId[]) {
+  const ids = [...venueIds].sort();
+  return useQuery({
+    queryKey: ['covers', ids],
+    queryFn: async () => {
+      const rows = decode(
+        z.array(VenueCover),
+        await supabase
+          .from('checkins')
+          .select(VENUE_COVER_SELECT)
+          .in('venue_id', ids)
+          .order('created_at', { ascending: false })
+          .limit(COVER_ROWS),
+      );
+      const covers = await withPhotoUrls(coversByVenue(rows));
+      return new Map(covers.map((c) => [c.venueId, c.urls.front]));
+    },
+    enabled: ids.length > 0,
     staleTime: 60_000,
   });
 }

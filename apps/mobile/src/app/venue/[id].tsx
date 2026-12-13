@@ -1,24 +1,23 @@
-import { formatEuros, localsIn, peopleWhoWent, reviewsOf, VenueId, type Username, type VenueVibe } from '@previa/core';
-import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
-  AMBIENCE_LABEL,
-  CROWD_AGE_LABEL,
-  DOOR_EASE_LABEL,
-  DRESS_CODE_LABEL,
-  GENRE_LABEL,
-  hourLabel,
-  KIND_LABEL,
-} from '../../check-in/labels';
+  localsIn,
+  peopleWhoWent,
+  reviewsOf,
+  splitVisitors,
+  VenueId,
+  type Username,
+  type VenueVisitor,
+} from '@previa/core';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KIND_LABEL } from '../../check-in/labels';
 import { useVenueHeat } from '../../data/heat';
 import { useLocalBadges } from '../../data/locals';
-import { useVenuePage, type VenueFicha, type VenueShot } from '../../data/venues';
+import { useVenuePage, type VenueFicha } from '../../data/venues';
 import { AUDIENCE_NOTE } from '../../lists/labels';
-import { color, radius, space } from '../../theme';
-import { Avatar, Button, Heat, ListRow, LocalStamp, Screen, Text, TopBar } from '../../ui';
-
-const MAX_GENRES = 3;
+import { color, space } from '../../theme';
+import { Avatar, Badge, Button, Heat, Icon, ListRow, LocalStamp, PhotoCard, Screen, Text, TopBar } from '../../ui';
+import { VenueMosaic } from '../../venue/VenueMosaic';
+import { VibeCard } from '../../venue/VibeCard';
 
 export default function VenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,15 +57,15 @@ export default function VenueScreen() {
 function Locked() {
   return (
     <View style={styles.state}>
-      <Feather name="lock" size={24} color={color.muted} />
+      <Icon name="secret" size={24} tone="muted" />
       <Text tone="muted">este sitio es secreto o no existe.</Text>
     </View>
   );
 }
 
 function Ficha({ page }: { page: VenueFicha }) {
-  const { venue, vibe, checkins, lists } = page;
-  const people = peopleWhoWent(checkins);
+  const { venue, vibe, checkins, lists, following } = page;
+  const { followed, others } = splitVisitors(peopleWhoWent(checkins), following);
   const note = AUDIENCE_NOTE[venue.visibility];
   const reviews = reviewsOf(checkins);
   const locals = localsIn(useLocalBadges(reviews.map((r) => r.userId)).data ?? [], venue.cityId);
@@ -74,51 +73,39 @@ function Ficha({ page }: { page: VenueFicha }) {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Text variant="title">{venue.name}</Text>
-      <Text tone="muted">{KIND_LABEL[venue.kind]}</Text>
-      {heat ? <Heat people={heat(venue.id)} /> : null}
-      {venue.visibility !== 'public' ? (
-        <View style={styles.lock}>
-          <Feather name="lock" size={14} color={color.muted} />
-          <Text variant="label" tone="muted">
-            {note}
-          </Text>
-        </View>
-      ) : null}
+      <VenueMosaic shots={checkins} />
+      <View style={styles.head}>
+        <Text variant="title">{venue.name}</Text>
+        <Text tone="muted">{KIND_LABEL[venue.kind]}</Text>
+      </View>
+      <View style={styles.status}>
+        {heat ? <Heat people={heat(venue.id)} /> : null}
+        {note ? <Badge icon="secret" label={note} /> : null}
+      </View>
 
       {vibe === null ? (
         <Text tone="muted">aún sin notas</Text>
       ) : (
         <>
-          <Text>
-            {vibe.avgScore.toString().replace('.', ',')} · {vibe.ratingsCount}{' '}
-            {vibe.ratingsCount === 1 ? 'nota' : 'notas'}
-          </Text>
-          <VibeLines vibe={vibe} />
+          <Score score={vibe.avgScore} count={vibe.ratingsCount} />
+          <VibeCard vibe={vibe} />
         </>
       )}
 
-      {people.length > 0 ? (
+      <Button
+        label="hacer check-in aquí"
+        onPress={() =>
+          router.push({ pathname: '/check-in/camera', params: { venueId: venue.id, venueName: venue.name } })
+        }
+      />
+
+      {followed.length + others.length > 0 ? (
         <>
           <Text variant="stamp" tone="muted" accessibilityRole="header">
             quién ha ido
           </Text>
-          <ScrollView horizontal contentContainerStyle={styles.people}>
-            {people.map((p) => (
-              <Pressable
-                key={p.userId}
-                accessibilityRole="link"
-                accessibilityLabel={`@${p.username}`}
-                onPress={() => openProfile(p.username)}
-                style={styles.person}
-              >
-                <Avatar id={p.userId} name={p.username} />
-                <Text variant="small" tone="muted" numberOfLines={1}>
-                  @{p.username}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          {followed.length > 0 ? <People title="gente que sigues" people={followed} /> : null}
+          {others.length > 0 ? <People title={followed.length > 0 ? 'y más gente' : undefined} people={others} /> : null}
         </>
       ) : null}
 
@@ -142,9 +129,19 @@ function Ficha({ page }: { page: VenueFicha }) {
         fotos
       </Text>
       {checkins.length === 0 ? (
-        <Text tone="muted">aún sin fotos</Text>
+        <Text tone="muted">aún sin fotos. la primera puede ser la tuya.</Text>
       ) : (
-        checkins.map((shot) => <Shot key={shot.id} shot={shot} />)
+        <View style={styles.grid}>
+          {checkins.map((shot) => (
+            <View key={shot.id} style={styles.cell}>
+              <PhotoCard
+                source={{ uri: shot.urls.front }}
+                label={`foto de @${shot.username}`}
+                onPress={() => openProfile(shot.username)}
+              />
+            </View>
+          ))}
+        </View>
       )}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
@@ -171,48 +168,47 @@ function Ficha({ page }: { page: VenueFicha }) {
   );
 }
 
-function VibeLines({ vibe }: { vibe: VenueVibe }) {
-  const lines = [
-    vibe.genres
-      .slice(0, MAX_GENRES)
-      .map((g) => GENRE_LABEL[g])
-      .join(', '),
-    AMBIENCE_LABEL[vibe.ambience],
-    `gente de ${CROWD_AGE_LABEL[vibe.crowdAge]}`,
-    `vestimenta ${DRESS_CODE_LABEL[vibe.dressCode]}`,
-    `puerta: ${DOOR_EASE_LABEL[vibe.doorEase]}`,
-    `se llena a las ${hourLabel(vibe.fillsAtHour)}, se vacía a las ${hourLabel(vibe.emptiesAtHour)}`,
-    `copa ${formatEuros(vibe.medianDrinkCents)} · caña ${formatEuros(vibe.medianBeerCents)}`,
-    `entrada ${vibe.medianEntryCents === 0 ? 'gratis' : formatEuros(vibe.medianEntryCents)}`,
-  ];
+// The big average and how many notes it comes from, read as "nota 8,5 de 10, 12 notas".
+function Score({ score, count }: { score: number; count: number }) {
+  const value = score.toString().replace('.', ',');
+  const notes = count === 1 ? '1 nota' : `${count} notas`;
   return (
-    <View style={styles.vibe}>
-      {lines.map((line) => (
-        <Text key={line} tone="muted">
-          {line}
+    <View style={styles.score} accessible accessibilityLabel={`nota ${value} de 10, ${notes}`}>
+      <Text variant="display">{value}</Text>
+      <View>
+        <Text tone="muted">/10</Text>
+        <Text variant="label" tone="muted">
+          {notes}
         </Text>
-      ))}
+      </View>
     </View>
   );
 }
 
-function Shot({ shot }: { shot: VenueShot }) {
+function People({ title, people }: { title?: string | undefined; people: VenueVisitor[] }) {
   return (
-    <View style={styles.shot}>
-      <View style={styles.frame}>
-        <Image
-          source={{ uri: shot.urls.front }}
-          style={styles.front}
-          resizeMode="cover"
-          accessibilityLabel={`foto de @${shot.username}`}
-        />
-        <Image source={{ uri: shot.urls.back }} style={styles.back} resizeMode="cover" />
-      </View>
-      <Pressable accessibilityRole="link" onPress={() => openProfile(shot.username)} hitSlop={space.sm}>
+    <View style={styles.group}>
+      {title ? (
         <Text variant="label" tone="muted">
-          @{shot.username}
+          {title}
         </Text>
-      </Pressable>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
+        {people.map((p) => (
+          <Pressable
+            key={p.userId}
+            accessibilityRole="link"
+            accessibilityLabel={`@${p.username}`}
+            onPress={() => openProfile(p.username)}
+            style={styles.person}
+          >
+            <Avatar id={p.userId} name={p.username} />
+            <Text variant="small" tone="muted" numberOfLines={1}>
+              @{p.username}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -224,8 +220,9 @@ function openProfile(handle: Username) {
 const styles = StyleSheet.create({
   content: { gap: space.md, paddingBottom: space.xxl },
   state: { gap: space.md },
-  lock: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  vibe: { gap: space.xs },
+  head: { gap: space.xs },
+  status: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.md },
+  score: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   review: {
     gap: space.xs,
     paddingVertical: space.sm,
@@ -233,19 +230,9 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   byline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  shot: { gap: space.xs },
+  group: { gap: space.sm },
   people: { gap: space.md },
   person: { alignItems: 'center', gap: space.xs, maxWidth: 72 },
-  frame: { aspectRatio: 3 / 4, width: '100%', backgroundColor: color.line },
-  front: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  back: {
-    position: 'absolute',
-    top: space.sm,
-    right: space.sm,
-    width: '28%',
-    aspectRatio: 3 / 4,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: color.text,
-  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  cell: { width: '32%' },
 });
