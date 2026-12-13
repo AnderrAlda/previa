@@ -1,4 +1,4 @@
-import { filmStamp, type FeedItem } from '@previa/core';
+import { filmStamp, stopTimeLabel, type FeedItem } from '@previa/core';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, GENRE_LABEL } from '../check-in/labels';
@@ -7,7 +7,7 @@ import { Avatar, Badge, screenPadding, Text } from '../ui';
 
 type Item = FeedItem & { urls: { front: string; back: string } };
 
-// One check-in of someone you follow: who, the double photo with its film stamp, the route of the night and the vibe.
+// One check-in of someone you follow: who and when (film stamp), the double photo, the route of the night and the vibe.
 export function FeedCard({ item }: { item: Item }) {
   const stamp = filmStamp(item.at, item.night.timeZone);
   const name = item.author.displayName;
@@ -23,11 +23,13 @@ export function FeedCard({ item }: { item: Item }) {
         <Text numberOfLines={1} style={styles.name}>
           {name}
         </Text>
-        <Text variant="small" tone="muted">{`@${item.author.username}`}</Text>
+        <Text variant="stamp" tone="accent" style={styles.when}>
+          {stamp}
+        </Text>
       </Pressable>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`ver la noche de ${name}: ${item.venue.name}, ${stamp}, parada ${item.position}`}
+        accessibilityLabel={`ver la noche de ${name}: ${item.venue.name}, ${stopTimeLabel(item.at, item.night.timeZone)}, parada ${item.position}`}
         onPress={() => router.push(`/night/${item.night.id}`)}
         style={({ pressed }) => [styles.frame, pressed && styles.pressed]}
       >
@@ -38,11 +40,6 @@ export function FeedCard({ item }: { item: Item }) {
           accessibilityLabel={`foto de ${name} en ${item.venue.name}`}
         />
         <Image source={{ uri: item.urls.back }} style={styles.back} resizeMode="cover" />
-        <View style={styles.stamp}>
-          <Text variant="stamp" tone="accent">
-            {stamp}
-          </Text>
-        </View>
       </Pressable>
       <View style={[styles.below, screenPadding]}>
         <Pressable
@@ -104,6 +101,7 @@ const styles = StyleSheet.create({
   card: { gap: space.sm },
   author: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flexShrink: 1 },
+  when: { marginLeft: 'auto' },
   frame: {
     aspectRatio: 3 / 4,
     marginHorizontal: space.sm,
@@ -121,15 +119,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 2,
     borderColor: color.bg,
-  },
-  // A dark backing keeps the orange stamp at AA over any photo.
-  stamp: {
-    position: 'absolute',
-    right: space.md,
-    bottom: space.md,
-    paddingHorizontal: space.xs,
-    borderRadius: radius.sm,
-    backgroundColor: color.bg,
   },
   below: { gap: space.sm },
   venue: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
