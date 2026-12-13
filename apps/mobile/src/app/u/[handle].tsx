@@ -1,14 +1,13 @@
-import { Feather } from '@expo/vector-icons';
 import { lockedNote, type Locked } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
-import { color, space } from '../../theme';
+import { color, size, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
-import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
+import { ProfileHeader } from '../../profile/ProfileHeader';
 import { Reveal } from '../../secret/Reveal';
-import { Button, Screen, Text, TopBar } from '../../ui';
+import { Button, Icon, Screen, Text, TopBar, type IconName } from '../../ui';
 
 export default function UserScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -37,24 +36,29 @@ export default function UserScreen() {
 
 function Row({
   title,
+  icon,
   visibility,
   onPress,
 }: {
   title: string;
+  icon: IconName;
   visibility: keyof typeof AUDIENCE_NOTE;
-  onPress?: () => void;
+  onPress: () => void;
 }) {
   const note = AUDIENCE_NOTE[visibility];
-  const Wrapper = onPress ? Pressable : View;
   return (
-    <Wrapper style={styles.row} {...(onPress ? { accessibilityRole: 'button' as const, onPress } : {})}>
-      <Text>{title}</Text>
-      {note && (
-        <Text variant="label" tone="muted">
-          {note}
-        </Text>
-      )}
-    </Wrapper>
+    <Pressable style={styles.row} accessibilityRole="button" onPress={onPress}>
+      <Icon name={icon} tone="muted" />
+      <View style={styles.rowText}>
+        <Text>{title}</Text>
+        {note && (
+          <Text variant="label" tone="muted">
+            {note}
+          </Text>
+        )}
+      </View>
+      <Icon name="forward" tone="faint" />
+    </Pressable>
   );
 }
 
@@ -64,7 +68,7 @@ function LockedRow({ kind, locked }: { kind: 'venues' | 'lists'; locked: Locked 
   if (note === null) return null;
   return (
     <View testID={`locked-${kind}`} style={styles.locked}>
-      <Feather name="lock" size={16} color={color.muted} accessibilityLabel="candado" />
+      <Icon name="secret" size={16} tone="muted" label="candado" />
       <Text tone="muted" style={styles.lockedText}>
         {note}
       </Text>
@@ -85,70 +89,79 @@ function UserProfile({ page }: { page: UserPage }) {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Text variant="title">{profile.displayName}</Text>
-      <Text tone="muted">@{profile.username}</Text>
-      <Text tone="muted">{profile.city.name.toLowerCase()}</Text>
-      <ProfileLocalStamp userId={profile.id} />
-      <Text>
-        {followers} {followers === 1 ? 'seguidor' : 'seguidores'} · {following} siguiendo
-      </Text>
-      {isSelf ? (
-        <Text tone="muted">eres tú</Text>
-      ) : (
-        <View testID="follow-button">
-          <Button
-            variant={followedByMe ? 'ghost' : 'solid'}
-            label={followedByMe ? 'dejar de seguir' : 'seguir'}
-            disabled={follow.isPending}
-            onPress={() => follow.mutate({ userId: profile.id, follow: !followedByMe })}
-          />
-        </View>
-      )}
-      {follow.isError && <Text tone="muted">no ha salido. prueba otra vez.</Text>}
-
-      <Text variant="stamp" tone="muted" accessibilityRole="header">
-        sitios
-      </Text>
-      {venues.length === 0 && lockedNote('venues', locked.venues) === null ? (
-        <Text tone="muted">ninguno a la vista.</Text>
-      ) : (
-        venues.map((venue) => (
-          <Reveal key={venue.id} animate={fresh(venue.id)}>
-            <Row
-              title={venue.name}
-              visibility={venue.visibility}
-              onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+      <ProfileHeader profile={profile} counts={{ followers, following }}>
+        {isSelf ? (
+          <Text tone="muted">eres tú</Text>
+        ) : (
+          <View testID="follow-button">
+            <Button
+              variant={followedByMe ? 'ghost' : 'solid'}
+              label={followedByMe ? 'dejar de seguir' : 'seguir'}
+              disabled={follow.isPending}
+              onPress={() => follow.mutate({ userId: profile.id, follow: !followedByMe })}
             />
-          </Reveal>
-        ))
-      )}
-      <LockedRow kind="venues" locked={locked.venues} />
+          </View>
+        )}
+        {follow.isError && <Text tone="muted">no ha salido. prueba otra vez.</Text>}
+      </ProfileHeader>
 
-      <Text variant="stamp" tone="muted" accessibilityRole="header">
-        listas
-      </Text>
-      {lists.length === 0 && lockedNote('lists', locked.lists) === null ? (
-        <Text tone="muted">ninguna a la vista.</Text>
-      ) : (
-        lists.map((list) => (
-          <Reveal key={list.id} animate={fresh(list.id)}>
-            <Row
-              title={list.title}
-              visibility={list.visibility}
-              onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
-            />
-          </Reveal>
-        ))
-      )}
-      <LockedRow kind="lists" locked={locked.lists} />
+      <View style={styles.section}>
+        <Text variant="stamp" tone="muted" accessibilityRole="header">
+          sitios
+        </Text>
+        {venues.length === 0 && lockedNote('venues', locked.venues) === null ? (
+          <Text tone="muted">ninguno a la vista.</Text>
+        ) : (
+          venues.map((venue) => (
+            <Reveal key={venue.id} animate={fresh(venue.id)}>
+              <Row
+                title={venue.name}
+                icon="place"
+                visibility={venue.visibility}
+                onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+              />
+            </Reveal>
+          ))
+        )}
+        <LockedRow kind="venues" locked={locked.venues} />
+      </View>
+      <View style={styles.section}>
+        <Text variant="stamp" tone="muted" accessibilityRole="header">
+          listas
+        </Text>
+        {lists.length === 0 && lockedNote('lists', locked.lists) === null ? (
+          <Text tone="muted">ninguna a la vista.</Text>
+        ) : (
+          lists.map((list) => (
+            <Reveal key={list.id} animate={fresh(list.id)}>
+              <Row
+                title={list.title}
+                icon="lists"
+                visibility={list.visibility}
+                onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+              />
+            </Reveal>
+          ))
+        )}
+        <LockedRow kind="lists" locked={locked.lists} />
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: space.md, paddingBottom: space.xxl },
+  content: { gap: space.lg, paddingBottom: space.xxl },
   state: { gap: space.md },
-  row: { gap: space.xs },
+  section: { gap: space.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: size.touch + space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+  },
+  rowText: { flex: 1, gap: 2 },
   locked: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   lockedText: { flex: 1 },
 });
