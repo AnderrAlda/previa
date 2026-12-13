@@ -14,10 +14,12 @@ import {
   type Database,
   type NewVenue,
   type VenuePage,
+  UserId,
   type VenueProblem,
 } from '@previa/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { useMyId } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { withPhotoUrls } from './photos';
 
@@ -65,10 +67,17 @@ const CHECKIN_LIMIT = 30;
 const LIST_LIMIT = 20;
 
 export type VenueShot = VenueCheckin & { urls: { front: string; back: string } };
-export type VenueFicha = Omit<VenuePage, 'checkins'> & { checkins: VenueShot[]; lists: VenueListRef[] };
+export type VenueFicha = Omit<VenuePage, 'checkins'> & {
+  checkins: VenueShot[];
+  lists: VenueListRef[];
+  // Who among the people who went the viewer follows.
+  following: ReadonlySet<UserId>;
+};
+
+const FolloweeRow = z.object({ followee_id: UserId }).transform((r) => r.followee_id);
 
 // RLS decides everything: a venue the viewer cannot see comes back null, and so do its check-ins and photos.
-async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
+async function fetchVenuePage(id: VenueId, me: UserId): Promise<VenueFicha | null> {
   const [venue, vibe, checkins, lists] = await Promise.all([
     supabase.from('venues').select(VENUE_SELECT).eq('id', id).maybeSingle(),
     supabase.from('venue_vibe').select(VENUE_VIBE_SELECT).eq('venue_id', id).maybeSingle(),
@@ -88,7 +97,13 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
 
-  const shots = await withPhotoUrls(rows);
+  const visitors = [...new Set(rows.map((r) => r.userId))];
+  const [shots, follows] = await Promise.all([
+    withPhotoUrls(rows),
+    visitors.length === 0
+      ? null
+      : supabase.from('follows').select('followee_id').eq('follower_id', me).in('followee_id', visitors),
+  ]);
 
   return {
     venue: decode(Venue, venue),
@@ -96,13 +111,16 @@ async function fetchVenuePage(id: VenueId): Promise<VenueFicha | null> {
     checkins: shots,
     // The lists are an extra: if they fail to load, the venue page still shows without them.
     lists: lists.error ? [] : decode(z.array(VenueListRef), lists),
+    // So are the people you follow: without them, everyone who went shows as one group.
+    following: new Set(!follows || follows.error ? [] : decode(z.array(FolloweeRow), follows)),
   };
 }
 
 export function useVenuePage(id: string | undefined) {
+  const me = useMyId();
   return useQuery({
-    queryKey: ['venue', id],
-    queryFn: () => fetchVenuePage(VenueId.parse(id)),
-    enabled: VenueId.safeParse(id).success,
+    queryKey: ['venue', id, me],
+    queryFn: () => fetchVenuePage(VenueId.parse(id), me!),
+    enabled: VenueId.safeParse(id).success && me !== null,
   });
 }

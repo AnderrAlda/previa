@@ -7,18 +7,19 @@ import {
   type VibeHit,
   type VibeQuery,
 } from '@previa/core';
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
 import { useVenueHeat } from '../../data/heat';
-import { useVibeSearch } from '../../data/search';
-import { color, space } from '../../theme';
-import { Chip, Heat, Screen, Text } from '../../ui';
+import { useVenueCovers, useVibeSearch } from '../../data/search';
+import { color, radius, space } from '../../theme';
+import { Button, Chip, Heat, Icon, Screen, Skeleton, Text } from '../../ui';
 
 const DRINK_CEILINGS = [500, 800, 1200] as const;
+const SUGGESTIONS = 5;
+const HIT_HEIGHT = 96;
 
 const toggle = <T,>(list: readonly T[] | undefined, item: T): T[] =>
   list?.includes(item) ? list.filter((x) => x !== item) : [...(list ?? []), item];
@@ -27,7 +28,12 @@ export default function BuscarScreen() {
   const city = useOwnProfile().data?.city;
   const [query, setQuery] = useState<VibeQuery>({});
   const results = useVibeSearch(city?.id, query);
-  const heat = useVenueHeat(results.data?.map((hit) => hit.id) ?? []);
+  const empty = isEmptyVibeQuery(query);
+  // With nothing chosen, the best-rated venues of the city stand in as suggestions.
+  const hits = empty ? results.data?.slice(0, SUGGESTIONS) : results.data;
+  const ids = hits?.map((hit) => hit.id) ?? [];
+  const heat = useVenueHeat(ids);
+  const covers = useVenueCovers(ids);
   const set = (patch: Partial<VibeQuery>) => setQuery((q) => ({ ...q, ...patch }));
 
   return (
@@ -85,22 +91,38 @@ export default function BuscarScreen() {
           ))}
         </Group>
 
-        <View style={styles.results} accessibilityLiveRegion="polite">
-          {isEmptyVibeQuery(query) ? (
+        <View style={styles.results}>
+          {/* Only the count is announced; the cards themselves are read when reached. */}
+          {results.isError ? (
+            <View style={styles.count}>
+              <Text tone="muted" accessibilityLiveRegion="polite">
+                no hemos podido buscar.
+              </Text>
+              <Button variant="ghost" label="reintentar" onPress={() => void results.refetch()} />
+            </View>
+          ) : empty ? (
             <Text tone="muted">elige algo y te decimos dónde.</Text>
-          ) : results.isError ? (
-            <Text tone="muted">no hemos podido buscar. prueba otra vez.</Text>
-          ) : !results.data ? (
-            <Text tone="muted">…</Text>
-          ) : results.data.length === 0 ? (
-            <Text tone="muted">nada encaja. quita algún filtro.</Text>
+          ) : (
+            <View style={styles.count}>
+              <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+                {!hits ? '…' : hits.length === 1 ? '1 sitio' : `${hits.length} sitios`}
+              </Text>
+              <Button variant="ghost" label="quitar filtros" onPress={() => setQuery({})} />
+            </View>
+          )}
+          {results.isError ? null : !hits ? (
+            <Skeleton height={HIT_HEIGHT} />
+          ) : hits.length === 0 ? (
+            empty ? null : <Text tone="muted">nada encaja. quita algún filtro.</Text>
           ) : (
             <>
-              <Text variant="label" tone="muted">
-                {results.data.length === 1 ? '1 sitio' : `${results.data.length} sitios`}
-              </Text>
-              {results.data.map((hit) => (
-                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} />
+              {empty && city ? (
+                <Text variant="stamp" tone="muted" accessibilityRole="header">
+                  {`lo mejor de ${city.name}`}
+                </Text>
+              ) : null}
+              {hits.map((hit) => (
+                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} cover={covers.data?.get(hit.id)} />
               ))}
             </>
           )}
@@ -123,7 +145,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Hit({ hit, people }: { hit: VibeHit; people: number | undefined }) {
+function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined; cover: string | undefined }) {
   const entry = hit.prices.entryCents === 0 ? 'entrada gratis' : `entrada ${formatEuros(hit.prices.entryCents)}`;
   const detail = [
     KIND_LABEL[hit.kind],
@@ -139,19 +161,28 @@ function Hit({ hit, people }: { hit: VibeHit; people: number | undefined }) {
       accessibilityRole="button"
       testID={`hit-${hit.id}`}
       onPress={() => router.push({ pathname: '/venue/[id]', params: { id: hit.id } })}
-      style={styles.row}
+      style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
     >
-      <View style={styles.rowText}>
-        <Text>{hit.name}</Text>
-        <Text variant="label" tone="muted">
+      <View style={styles.thumb}>
+        {cover ? (
+          <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+        ) : null}
+      </View>
+      <View style={styles.hitText}>
+        <View style={styles.hitTop}>
+          <Text variant="headline" numberOfLines={1} style={styles.name}>
+            {hit.name}
+          </Text>
+          {hit.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
+        </View>
+        <Text variant="label" tone="muted" numberOfLines={2}>
           {detail}
         </Text>
+        <View style={styles.hitBottom}>
+          <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
+          {people === undefined ? null : <Heat people={people} />}
+        </View>
       </View>
-      {hit.visibility === 'public' ? null : (
-        <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" />
-      )}
-      {people === undefined ? null : <Heat people={people} compact />}
-      <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
     </Pressable>
   );
 }
@@ -161,14 +192,19 @@ const styles = StyleSheet.create({
   group: { gap: space.sm },
   chips: { gap: space.sm },
   results: { gap: space.sm },
-  row: {
-    minHeight: 56,
+  count: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hit: {
+    minHeight: HIT_HEIGHT,
     flexDirection: 'row',
-    alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: color.line,
+    padding: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
   },
-  rowText: { flex: 1, gap: space.xs },
+  pressed: { backgroundColor: color.raised },
+  thumb: { width: 60, aspectRatio: 3 / 4, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: color.raised },
+  hitText: { flex: 1, gap: space.xs, justifyContent: 'center' },
+  hitTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  name: { flexShrink: 1 },
+  hitBottom: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });
