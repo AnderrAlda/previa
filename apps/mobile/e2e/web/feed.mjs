@@ -56,7 +56,7 @@ try {
   await card.waitFor({ timeout: LIMIT_MS * 2 });
   const elapsed = Date.now() - landed;
   console.log(`check-in visible in prueba's feed ${elapsed} ms after it landed`);
-  await a.getByText('Noctámbula', { exact: true }).waitFor();
+  await a.getByText('Noctámbula', { exact: true }).first().waitFor();
   await shot(a, '2-feed-con-noctambula');
   if (elapsed > LIMIT_MS) throw new Error(`the check-in took ${elapsed} ms to show, over ${LIMIT_MS} ms`);
 

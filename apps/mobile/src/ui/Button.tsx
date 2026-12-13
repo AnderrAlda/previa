@@ -8,13 +8,16 @@ type Props = {
   onPress: () => void;
   variant?: 'solid' | 'ghost';
   disabled?: boolean;
+  // When several buttons share a label ("seguir"), say what each one acts on.
+  accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, variant = 'solid', disabled = false }: Props) {
+export function Button({ label, onPress, variant = 'solid', disabled = false, accessibilityLabel }: Props) {
   const solid = variant === 'solid';
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => {

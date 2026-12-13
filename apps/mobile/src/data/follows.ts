@@ -6,6 +6,7 @@ import {
   LockedCounts,
   PROFILE_SELECT,
   Profile,
+  suggestPeople,
   toDataError,
   Username,
   Venue,
@@ -73,6 +74,37 @@ export function useUserPage(handle: string) {
   });
 }
 
+const Suggestion = z
+  .object({ id: UserId, username: Username, display_name: z.string() })
+  .transform((p) => ({ id: p.id, username: p.username, displayName: p.display_name }));
+const FolloweeRow = z.object({ followee_id: UserId }).transform((r) => r.followee_id);
+const FollowerRow = z.object({ follower_id: UserId }).transform((r) => r.follower_id);
+
+// People to follow for an empty feed. Profiles are readable by any signed-in user.
+export function useSuggestedPeople() {
+  const me = useMyId();
+  return useQuery({
+    queryKey: ['suggestions', me],
+    queryFn: async () => {
+      const [people, following, followers] = await Promise.all([
+        supabase.from('profiles').select('id, username, display_name').order('created_at').limit(50),
+        supabase.from('follows').select('followee_id').eq('follower_id', me),
+        supabase.from('follows').select('follower_id').eq('followee_id', me),
+      ]);
+      return suggestPeople(
+        decode(z.array(Suggestion), people),
+        {
+          me: me!,
+          following: new Set(decode(z.array(FolloweeRow), following)),
+          followers: new Set(decode(z.array(FollowerRow), followers)),
+        },
+        5,
+      );
+    },
+    enabled: me !== null,
+  });
+}
+
 export function useFollow() {
   const queryClient = useQueryClient();
   const me = useMyId();
@@ -107,6 +139,8 @@ export function useFollow() {
         queryClient.invalidateQueries({ queryKey: ['venues'] }),
         queryClient.invalidateQueries({ queryKey: ['venue'] }),
         queryClient.invalidateQueries({ queryKey: ['list'] }),
+        queryClient.invalidateQueries({ queryKey: ['feed'] }),
+        queryClient.invalidateQueries({ queryKey: ['suggestions'] }),
       ]);
     },
   });
