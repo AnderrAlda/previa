@@ -51,13 +51,14 @@ try {
   console.log('presence row:', sql(`select cell, z.name from public.presence p left join public.zones z on z.id = p.zone_id where user_id = '${NOCTAMBULA}'`));
 
   await signIn(page, APP_URL);
-  await page.getByText(LINE, { exact: true }).waitFor();
+  await page.getByRole('link', { name: LINE, exact: true }).waitFor();
+  await page.getByText('por Malasaña', { exact: true }).waitFor();
   await shot('1-noctambula-por-malasana');
 
   sql(`update public.profiles set ghost_mode = true where id = '${NOCTAMBULA}'`);
   await page.reload();
   await page.getByText('nadie ha salido', { exact: false }).waitFor();
-  await page.getByText(LINE, { exact: true }).waitFor({ state: 'hidden' });
+  await page.getByRole('link', { name: LINE, exact: true }).waitFor({ state: 'hidden' });
   await shot('2-noctambula-fantasma');
 
   await page.getByTestId('tab-tu').click();

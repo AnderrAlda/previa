@@ -22,6 +22,13 @@ try {
   await signIn(page, APP_URL, 'demo@previa.test');
   await settle();
   await shot('1-noche');
+  // #73: a card shows its route and vibe; scroll past the presence strip to see one whole.
+  await page.getByLabel(/^parada \d+ de \d+: /).first().waitFor();
+  await page.mouse.move(195, 500);
+  await page.mouse.wheel(0, 260);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/1b-noche-tarjeta.png` });
+  await page.mouse.wheel(0, -2000);
 
   await page.getByTestId('tab-buscar').click();
   await page.getByRole('checkbox', { name: 'techno', exact: true }).click();
