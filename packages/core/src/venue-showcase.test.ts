@@ -23,6 +23,10 @@ describe('nightSpan', () => {
     expect(nightSpan(2, 11)).toEqual({ start: 8 / 14, end: 1 });
   });
 
+  it('puts a venue that runs in daytime hours at an edge, empty', () => {
+    expect(nightSpan(10, 12)).toEqual({ start: 1, end: 1 });
+  });
+
   it('never ends before it starts', () => {
     expect(nightSpan(3, 1)).toEqual({ start: 9 / 14, end: 9 / 14 });
   });

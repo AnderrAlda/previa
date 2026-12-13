@@ -91,32 +91,40 @@ export default function BuscarScreen() {
           ))}
         </Group>
 
-        <View style={styles.results} accessibilityLiveRegion="polite">
-          {empty ? (
+        <View style={styles.results}>
+          {/* Only the count is announced; the cards themselves are read when reached. */}
+          {results.isError ? (
+            <View style={styles.count}>
+              <Text tone="muted" accessibilityLiveRegion="polite">
+                no hemos podido buscar.
+              </Text>
+              <Button variant="ghost" label="reintentar" onPress={() => void results.refetch()} />
+            </View>
+          ) : empty ? (
             <Text tone="muted">elige algo y te decimos dónde.</Text>
           ) : (
             <View style={styles.count}>
-              <Text variant="label" tone="muted">
+              <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
                 {!hits ? '…' : hits.length === 1 ? '1 sitio' : `${hits.length} sitios`}
               </Text>
               <Button variant="ghost" label="quitar filtros" onPress={() => setQuery({})} />
             </View>
           )}
-          {empty && hits && hits.length > 0 && city ? (
-            <Text variant="stamp" tone="muted" accessibilityRole="header">
-              {`lo mejor de ${city.name}`}
-            </Text>
-          ) : null}
-          {results.isError ? (
-            <Text tone="muted">no hemos podido buscar. prueba otra vez.</Text>
-          ) : !hits ? (
+          {results.isError ? null : !hits ? (
             <Skeleton height={HIT_HEIGHT} />
           ) : hits.length === 0 ? (
             empty ? null : <Text tone="muted">nada encaja. quita algún filtro.</Text>
           ) : (
-            hits.map((hit) => (
-              <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} cover={covers.data?.get(hit.id)} />
-            ))
+            <>
+              {empty && city ? (
+                <Text variant="stamp" tone="muted" accessibilityRole="header">
+                  {`lo mejor de ${city.name}`}
+                </Text>
+              ) : null}
+              {hits.map((hit) => (
+                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} cover={covers.data?.get(hit.id)} />
+              ))}
+            </>
           )}
         </View>
       </ScrollView>
@@ -156,7 +164,9 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
       style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
     >
       <View style={styles.thumb}>
-        {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+        {cover ? (
+          <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+        ) : null}
       </View>
       <View style={styles.hitText}>
         <View style={styles.hitTop}>

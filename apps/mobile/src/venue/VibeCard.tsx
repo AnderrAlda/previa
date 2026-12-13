@@ -12,6 +12,7 @@ import { color, radius, space } from '../theme';
 import { Badge, Card, Text } from '../ui';
 
 const MAX_GENRES = 3;
+const MIN_SPAN = 0.03;
 
 // The venue's vibe at a glance: music and ambience as tags, who and how as meters, the hours as a
 // bar across the night and the prices as tiles. Each block reads as one sentence to a screen reader.
@@ -60,6 +61,9 @@ function Meter({ title, value, steps, at, fill = false }: { title: string; value
 
 function NightBar({ fills, empties }: { fills: number; empties: number }) {
   const { start, end } = nightSpan(fills, empties);
+  // At least a sliver, kept inside the track even when the span sits at the very end.
+  const width = Math.max(end - start, MIN_SPAN);
+  const left = Math.min(start, 1 - width);
   const said = `se llena a las ${hourLabel(fills)}, se vacía a las ${hourLabel(empties)}`;
   return (
     <View style={styles.meter} accessible accessibilityLabel={said}>
@@ -72,7 +76,7 @@ function NightBar({ fills, empties }: { fills: number; empties: number }) {
         </Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.span, { left: `${start * 100}%`, width: `${Math.max(end - start, 0.02) * 100}%` }]} />
+        <View style={[styles.span, { left: `${left * 100}%`, width: `${width * 100}%` }]} />
       </View>
       <View style={styles.axis}>
         {[NIGHT_AXIS.from, NIGHT_AXIS.to].map((h) => (

@@ -78,7 +78,7 @@ const FolloweeRow = z.object({ followee_id: UserId }).transform((r) => r.followe
 
 // RLS decides everything: a venue the viewer cannot see comes back null, and so do its check-ins and photos.
 async function fetchVenuePage(id: VenueId, me: UserId): Promise<VenueFicha | null> {
-  const [venue, vibe, checkins, lists, follows] = await Promise.all([
+  const [venue, vibe, checkins, lists] = await Promise.all([
     supabase.from('venues').select(VENUE_SELECT).eq('id', id).maybeSingle(),
     supabase.from('venue_vibe').select(VENUE_VIBE_SELECT).eq('venue_id', id).maybeSingle(),
     supabase
@@ -93,12 +93,17 @@ async function fetchVenuePage(id: VenueId, me: UserId): Promise<VenueFicha | nul
       .eq('venue_id', id)
       .order('created_at', { ascending: false })
       .limit(LIST_LIMIT),
-    supabase.from('follows').select('followee_id').eq('follower_id', me),
   ]);
   if (venue.data === null && venue.error === null) return null;
   const rows = decode(z.array(VenueCheckin), checkins);
 
-  const shots = await withPhotoUrls(rows);
+  const visitors = [...new Set(rows.map((r) => r.userId))];
+  const [shots, follows] = await Promise.all([
+    withPhotoUrls(rows),
+    visitors.length === 0
+      ? null
+      : supabase.from('follows').select('followee_id').eq('follower_id', me).in('followee_id', visitors),
+  ]);
 
   return {
     venue: decode(Venue, venue),
@@ -107,7 +112,7 @@ async function fetchVenuePage(id: VenueId, me: UserId): Promise<VenueFicha | nul
     // The lists are an extra: if they fail to load, the venue page still shows without them.
     lists: lists.error ? [] : decode(z.array(VenueListRef), lists),
     // So are the people you follow: without them, everyone who went shows as one group.
-    following: new Set(follows.error ? [] : decode(z.array(FolloweeRow), follows)),
+    following: new Set(!follows || follows.error ? [] : decode(z.array(FolloweeRow), follows)),
   };
 }
 

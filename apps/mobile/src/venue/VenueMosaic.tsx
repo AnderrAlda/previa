@@ -4,6 +4,7 @@ import { space } from '../theme';
 import { PhotoCard } from '../ui';
 
 // The three newest check-in photos: one big, two stacked beside it. One or two photos share the row.
+// Decoration for the eye: the gallery below lists the same photos for a screen reader.
 export function VenueMosaic({ shots }: { shots: readonly VenueShot[] }) {
   const [first, ...rest] = shots.slice(0, 3);
   if (!first) return null;
@@ -12,7 +13,7 @@ export function VenueMosaic({ shots }: { shots: readonly VenueShot[] }) {
   );
   if (rest.length < 2) {
     return (
-      <View style={styles.row}>
+      <View style={styles.row} aria-hidden>
         {[first, ...rest].map((shot) => (
           <View key={shot.id} style={styles.half}>
             {tile(shot, rest.length === 0 ? 4 / 3 : 3 / 4)}
@@ -22,7 +23,7 @@ export function VenueMosaic({ shots }: { shots: readonly VenueShot[] }) {
     );
   }
   return (
-    <View style={styles.row}>
+    <View style={styles.row} aria-hidden>
       <View style={styles.big}>{tile(first)}</View>
       <View style={styles.stack}>{rest.map((shot) => tile(shot))}</View>
     </View>

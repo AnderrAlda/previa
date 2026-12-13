@@ -9,7 +9,7 @@ import {
   type VenueId,
   type VibeQuery,
 } from '@previa/core';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 import { withPhotoUrls } from './photos';
@@ -49,5 +49,7 @@ export function useVenueCovers(venueIds: readonly VenueId[]) {
     },
     enabled: ids.length > 0,
     staleTime: 60_000,
+    // Changing a filter keeps the photos already shown instead of blanking every card.
+    placeholderData: keepPreviousData,
   });
 }
