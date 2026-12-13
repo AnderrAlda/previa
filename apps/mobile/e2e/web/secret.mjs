@@ -3,7 +3,7 @@
 // "tu gente" in ajustes and the chosen venue opens too. Two browser contexts, one per user.
 // Run through verify.sh, which sets APP_URL, MAIL_URL and OUT.
 import { chromium } from 'playwright';
-import { enterCode, signIn } from './sign-in.mjs';
+import { enterCode, onboard, signIn } from './sign-in.mjs';
 
 const { APP_URL, OUT } = process.env;
 const stamp = Date.now().toString(36);
@@ -23,11 +23,7 @@ const go = (p, path) =>
 const text = (p, t) => p.getByText(t, { exact: true });
 try {
   await enterCode(page, APP_URL, `nuevo-${stamp}@previa.test`);
-  await page.getByTestId('username').fill(username);
-  await page.getByTestId('display-name').fill('Nueva');
-  await text(page, 'madrid').click();
-  await text(page, 'listo').click();
-  await page.getByTestId('tab-index').waitFor();
+  await onboard(page, { username, name: 'Nueva' });
 
   await go(page, '/u/noctambula');
   await text(page, '@noctambula').waitFor();
@@ -53,7 +49,7 @@ try {
   await signIn(owner, APP_URL, 'noche@previa.test');
   await go(owner, '/settings');
   await owner.getByTestId('audience-link').click();
-  await text(owner, 'tu gente').waitFor();
+  await owner.getByRole('heading', { name: 'tu gente' }).waitFor();
   await owner.getByTestId(`audience-${username}`).waitFor();
   const saved = owner.waitForResponse((r) => r.url().includes('/audience_members') && r.request().method() === 'POST');
   await owner.getByTestId(`audience-${username}`).click();

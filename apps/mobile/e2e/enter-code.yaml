@@ -14,7 +14,7 @@ appId: ${APP_ID}
 # clearState wipes Expo Go too, so its developer-menu intro sheet comes back
 # over the app and hides it from Maestro until dismissed.
 - extendedWaitUntil:
-    visible: "Continue|mándame el código"
+    visible: "Continue|ya tengo cuenta"
     timeout: 180000
 - tapOn:
     text: "Continue"
@@ -24,8 +24,9 @@ appId: ${APP_ID}
     text: "Close"
     optional: true
 - extendedWaitUntil:
-    visible: "mándame el código"
+    visible: "ya tengo cuenta"
     timeout: 10000
+- tapOn: "ya tengo cuenta"
 - tapOn: "tu@email.com"
 - inputText: ${EMAIL}
 - tapOn: "mándame el código"

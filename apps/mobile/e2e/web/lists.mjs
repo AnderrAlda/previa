@@ -41,7 +41,7 @@ async function signOutAndIn(email) {
   await page.getByTestId('tab-tu').click();
   await text('cerrar sesión').click();
   // Signing out is async: navigating before it lands keeps the old session.
-  await text('mándame el código').waitFor();
+  await text('ya tengo cuenta').waitFor();
   await signIn(page, APP_URL, email);
 }
 

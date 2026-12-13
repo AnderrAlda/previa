@@ -3,7 +3,7 @@
 // username sign up again from scratch. Run through verify.sh, which sets APP_URL, MAIL_URL and OUT.
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { enterCode } from './sign-in.mjs';
+import { enterCode, onboard } from './sign-in.mjs';
 
 const { APP_URL, OUT, SUPABASE_PROJECT_ID = 'previa' } = process.env;
 const stamp = Date.now().toString(36);
@@ -34,12 +34,7 @@ const visible = (name) => page.getByRole('button', { name, exact: true }).filter
 
 async function signUp() {
   await enterCode(page, APP_URL, email);
-  await page.getByText('una cosa más').waitFor();
-  await page.getByTestId('username').fill(username);
-  await page.getByTestId('display-name').fill('Bórrame');
-  await page.getByText('madrid', { exact: true }).click();
-  await page.getByText('listo', { exact: true }).click();
-  await page.getByTestId('tab-index').waitFor();
+  await onboard(page, { username, name: 'Bórrame' });
 }
 
 try {
@@ -63,7 +58,7 @@ try {
   await page.getByText('no hay vuelta atrás', { exact: false }).waitFor();
   await shot('1-confirmar');
   await visible('sí, borrar mi cuenta').click();
-  await page.getByText('mándame el código', { exact: true }).waitFor({ timeout: 30_000 });
+  await page.getByText('ya tengo cuenta', { exact: true }).waitFor({ timeout: 30_000 });
   await shot('2-sesion-cerrada');
 
   const after = leftovers(id);

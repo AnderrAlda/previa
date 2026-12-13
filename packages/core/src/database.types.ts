@@ -538,6 +538,11 @@ isOneToOne: false
               "ambience": Database["public"]['Enums']["ambience"],"avg_score": number,"crowd_age": Database["public"]['Enums']["crowd_age"],"genres": (Database["public"]['Enums']["music_genre"])[],"id": string,"kind": Database["public"]['Enums']["venue_kind"],"median_drink_cents": number,"median_entry_cents": number,"name": string,"ratings_count": number,"visibility": Database["public"]['Enums']["visibility"]
             }[]
                            },
+"suggested_follows":
+{ Args: { "p_city_id": string }; Returns: {
+              "display_name": string,"id": string,"is_local": boolean,"username": string
+            }[]
+                           },
 "venue_heat":
 { Args: { "p_venue_ids": (string)[] }; Returns: {
               "people_3h": number,"venue_id": string

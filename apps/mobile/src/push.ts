@@ -20,7 +20,17 @@ if (Platform.OS !== 'web') {
 
 let registeredToken: string | null = null;
 
-export async function registerForPush(): Promise<void> {
+// Onboarding explains notifications and lets you say yes or not now. After that choice the root
+// layout must not ask that user again in the same session; anyone else signing in on this device
+// (an existing account on a new phone) still gets asked.
+let decidedBy: string | null = null;
+export const decidePushInOnboarding = (userId: string) => {
+  decidedBy = userId;
+};
+export const pushDecidedInOnboarding = (userId: string) => decidedBy === userId;
+
+// `ask: false` only registers when permission was already granted: onboarding asks, with its reason.
+export async function registerForPush({ ask }: { ask: boolean }): Promise<void> {
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
   if (!Device.isDevice) return;
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
@@ -35,7 +45,7 @@ export async function registerForPush(): Promise<void> {
   }
 
   let { status } = await Notifications.getPermissionsAsync();
-  if (status !== 'granted') ({ status } = await Notifications.requestPermissionsAsync());
+  if (status !== 'granted' && ask) ({ status } = await Notifications.requestPermissionsAsync());
   if (status !== 'granted') return;
 
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
