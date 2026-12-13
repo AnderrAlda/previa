@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFriends, useNight, useSaveNightReview, useToggleCompanion, type NightPage } from '../../data/nights';
 import { useSaveRoute, useSavedRoutes } from '../../data/routes';
 import { useMyId } from '../../lib/auth';
+import { NightSocial } from '../../night/Social';
 import { color, radius, space } from '../../theme';
 import { Button, Chip, Screen, Text, TextField, TopBar } from '../../ui';
 
@@ -98,6 +99,8 @@ function Entry({ night }: { night: NightPage }) {
       ) : (
         <Text tone={night.review ? 'text' : 'muted'}>{night.review || 'sin reseña'}</Text>
       )}
+
+      <NightSocial night={night.id} owner={night.owner} />
     </ScrollView>
   );
 }

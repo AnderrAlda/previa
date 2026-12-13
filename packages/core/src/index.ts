@@ -16,6 +16,7 @@ export * from './venue-showcase';
 export * from './profile-showcase';
 export * from './presence';
 export * from './nights';
+export * from './night-social';
 export * from './feed';
 export * from './secret';
 export * from './search';

@@ -25,3 +25,6 @@ export type DoorEase = (typeof DOOR_EASES)[number];
 
 export const AMBIENCES = ['talk', 'dance', 'lose_yourself'] as const;
 export type Ambience = (typeof AMBIENCES)[number];
+
+export const REACTIONS = ['fuego', 'brindis', 'bailazo', 'envidia'] as const;
+export type Reaction = (typeof REACTIONS)[number];

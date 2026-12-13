@@ -9,6 +9,8 @@ export function Chip({ label, chosen, onPress, multi = false, disabled = false }
     <Pressable
       accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: chosen, disabled }}
+      // react-native-web drops accessibilityState.checked: say it on the DOM too.
+      aria-checked={chosen}
       disabled={disabled}
       onPress={onPress}
       style={[styles.chip, chosen && styles.chosen]}
