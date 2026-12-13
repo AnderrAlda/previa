@@ -6,7 +6,7 @@ import { useFriends, useNight, useSaveNightReview, useToggleCompanion, type Nigh
 import { useSaveRoute, useSavedRoutes } from '../../data/routes';
 import { useMyId } from '../../lib/auth';
 import { color, radius, space } from '../../theme';
-import { Button, Chip, Screen, Text, TextField } from '../../ui';
+import { Button, Chip, Screen, Text, TextField, TopBar } from '../../ui';
 
 export default function NightScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,13 +14,7 @@ export default function NightScreen() {
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/tu'))}
-        hitSlop={space.md}
-      >
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <TopBar fallback="/tu" />
       {night.data ? (
         <Entry night={night.data} />
       ) : night.isError ? (
@@ -82,7 +76,18 @@ function Entry({ night }: { night: NightPage }) {
       ) : night.companions.length === 0 ? (
         <Text tone="muted">sin acompañantes apuntados</Text>
       ) : (
-        <Text>{night.companions.map((c) => `@${c.username}`).join(', ')}</Text>
+        <View style={styles.chips}>
+          {night.companions.map((c) => (
+            <Pressable
+              key={c.id}
+              accessibilityRole="link"
+              onPress={() => router.push({ pathname: '/u/[handle]', params: { handle: c.username } })}
+              hitSlop={space.sm}
+            >
+              <Text>@{c.username}</Text>
+            </Pressable>
+          ))}
+        </View>
       )}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">

@@ -8,7 +8,7 @@ import { color, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { ProfileLocalStamp } from '../../locals/ProfileLocalStamp';
 import { Reveal } from '../../secret/Reveal';
-import { Button, Screen, Text } from '../../ui';
+import { Button, Screen, Text, TopBar } from '../../ui';
 
 export default function UserScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -16,11 +16,7 @@ export default function UserScreen() {
 
   return (
     <Screen>
-      {router.canGoBack() && (
-        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.md}>
-          <Text tone="muted">atrás</Text>
-        </Pressable>
-      )}
+      <TopBar />
       {page.isError ? (
         <View style={styles.state}>
           <Text tone="muted">no hemos podido traer este perfil.</Text>

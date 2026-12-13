@@ -15,6 +15,9 @@ import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
 
+// The app's roots swap with a short fade: there is nothing to go back to.
+const rootSwap = { animation: 'fade', animationDuration: 150 } as const;
+
 // The design-system catalogue is for development; EXPO_PUBLIC_CATALOG=1 also opens it in an export, for screenshots.
 const showCatalog = __DEV__ || process.env.EXPO_PUBLIC_CATALOG === '1';
 
@@ -47,12 +50,13 @@ export default function RootLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: color.bg },
-          animation: 'fade',
-          animationDuration: 150,
+          // Detail screens push in natively and swipe back from anywhere on the screen.
+          animation: 'default',
+          fullScreenGestureEnabled: true,
         }}
       >
         <Stack.Protected guard={auth.status === 'ready'}>
-          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(tabs)" options={rootSwap} />
           <Stack.Screen name="u/[handle]" />
           <Stack.Screen name="lists" />
           <Stack.Screen name="venue/[id]" />
@@ -65,13 +69,13 @@ export default function RootLayout() {
           />
         </Stack.Protected>
         <Stack.Protected guard={auth.status === 'needsProfile'}>
-          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="onboarding" options={rootSwap} />
         </Stack.Protected>
         <Stack.Protected guard={auth.status === 'unreachable'}>
-          <Stack.Screen name="unreachable" />
+          <Stack.Screen name="unreachable" options={rootSwap} />
         </Stack.Protected>
         <Stack.Protected guard={auth.status === 'signedOut'}>
-          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="sign-in" options={rootSwap} />
         </Stack.Protected>
         {/* Signed in only: with no session the router would open it in place of sign-in. */}
         <Stack.Protected guard={showCatalog && auth.status === 'ready'}>

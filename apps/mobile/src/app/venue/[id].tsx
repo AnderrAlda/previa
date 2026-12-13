@@ -1,4 +1,4 @@
-import { formatEuros, localsIn, reviewsOf, VenueId, type VenueVibe } from '@previa/core';
+import { formatEuros, localsIn, peopleWhoWent, reviewsOf, VenueId, type Username, type VenueVibe } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -16,7 +16,7 @@ import { useLocalBadges } from '../../data/locals';
 import { useVenuePage, type VenueFicha, type VenueShot } from '../../data/venues';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { color, radius, space } from '../../theme';
-import { Button, Heat, LocalStamp, Screen, Text } from '../../ui';
+import { Avatar, Button, Heat, ListRow, LocalStamp, Screen, Text, TopBar } from '../../ui';
 
 const MAX_GENRES = 3;
 
@@ -27,13 +27,14 @@ export default function VenueScreen() {
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        hitSlop={space.md}
-      >
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      {/* On a venue, check-in goes straight to the camera for this place. */}
+      <TopBar
+        checkIn={
+          page.data
+            ? { pathname: '/check-in/camera', params: { venueId: page.data.venue.id, venueName: page.data.venue.name } }
+            : '/check-in'
+        }
+      />
       {!validId ? (
         <Locked />
       ) : page.data ? (
@@ -64,7 +65,8 @@ function Locked() {
 }
 
 function Ficha({ page }: { page: VenueFicha }) {
-  const { venue, vibe, checkins } = page;
+  const { venue, vibe, checkins, lists } = page;
+  const people = peopleWhoWent(checkins);
   const note = AUDIENCE_NOTE[venue.visibility];
   const reviews = reviewsOf(checkins);
   const locals = localsIn(useLocalBadges(reviews.map((r) => r.userId)).data ?? [], venue.cityId);
@@ -96,6 +98,46 @@ function Ficha({ page }: { page: VenueFicha }) {
         </>
       )}
 
+      {people.length > 0 ? (
+        <>
+          <Text variant="stamp" tone="muted" accessibilityRole="header">
+            quién ha ido
+          </Text>
+          <ScrollView horizontal contentContainerStyle={styles.people}>
+            {people.map((p) => (
+              <Pressable
+                key={p.userId}
+                accessibilityRole="link"
+                accessibilityLabel={`@${p.username}`}
+                onPress={() => openProfile(p.username)}
+                style={styles.person}
+              >
+                <Avatar id={p.userId} name={p.username} />
+                <Text variant="small" tone="muted" numberOfLines={1}>
+                  @{p.username}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+
+      {lists.length > 0 ? (
+        <>
+          <Text variant="stamp" tone="muted" accessibilityRole="header">
+            en listas
+          </Text>
+          {lists.map((list) => (
+            <ListRow
+              key={list.id}
+              title={list.title}
+              subtitle={`de @${list.owner}`}
+              onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+            />
+          ))}
+        </>
+      ) : null}
+
       <Text variant="stamp" tone="muted" accessibilityRole="header">
         fotos
       </Text>
@@ -115,9 +157,11 @@ function Ficha({ page }: { page: VenueFicha }) {
           <View key={r.id} style={styles.review}>
             <Text>{r.review}</Text>
             <View style={styles.byline}>
-              <Text variant="label" tone="muted">
-                {r.score}/10 · @{r.username}
-              </Text>
+              <Pressable accessibilityRole="link" onPress={() => openProfile(r.username)} hitSlop={space.sm}>
+                <Text variant="label" tone="muted">
+                  {r.score}/10 · @{r.username}
+                </Text>
+              </Pressable>
               {locals.has(r.userId) ? <LocalStamp label="local" /> : null}
             </View>
           </View>
@@ -164,11 +208,17 @@ function Shot({ shot }: { shot: VenueShot }) {
         />
         <Image source={{ uri: shot.urls.back }} style={styles.back} resizeMode="cover" />
       </View>
-      <Text variant="label" tone="muted">
-        @{shot.username}
-      </Text>
+      <Pressable accessibilityRole="link" onPress={() => openProfile(shot.username)} hitSlop={space.sm}>
+        <Text variant="label" tone="muted">
+          @{shot.username}
+        </Text>
+      </Pressable>
     </View>
   );
+}
+
+function openProfile(handle: Username) {
+  router.push({ pathname: '/u/[handle]', params: { handle } });
 }
 
 const styles = StyleSheet.create({
@@ -184,6 +234,8 @@ const styles = StyleSheet.create({
   },
   byline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   shot: { gap: space.xs },
+  people: { gap: space.md },
+  person: { alignItems: 'center', gap: space.xs, maxWidth: 72 },
   frame: { aspectRatio: 3 / 4, width: '100%', backgroundColor: color.line },
   front: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   back: {

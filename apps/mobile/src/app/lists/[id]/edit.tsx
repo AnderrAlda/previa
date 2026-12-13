@@ -1,9 +1,7 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { useIsOwner, useList } from '../../../data/lists';
 import { ListForm } from '../../../lists/ListForm';
-import { space } from '../../../theme';
-import { Screen, Text } from '../../../ui';
+import { BackButton, Screen, Text } from '../../../ui';
 
 export default function EditListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -12,9 +10,7 @@ export default function EditListScreen() {
   if (list.data && isOwner) return <ListForm list={list.data} />;
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.md}>
-        <Text tone="muted">atrás</Text>
-      </Pressable>
+      <BackButton fallback="/listas" />
       <Text tone="muted">{list.isPending ? '…' : 'esta lista no existe o no la puedes ver.'}</Text>
     </Screen>
   );

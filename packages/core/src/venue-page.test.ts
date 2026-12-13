@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEuros, reviewsOf, VenueCheckin, VenueVibe } from './venue-page';
+import { formatEuros, peopleWhoWent, reviewsOf, VenueCheckin, VenueListRef, VenueVibe } from './venue-page';
 
 const checkinRow = (n: number, rating: unknown) => ({
   id: `d0000000-0000-0000-0000-00000000000${n}`,
@@ -79,4 +79,33 @@ describe('formatEuros', () => {
     [1205, '12,05 €'],
     [5, '0,05 €'],
   ])('writes %i cents as %s', (cents, text) => expect(formatEuros(cents)).toBe(text));
+});
+
+describe('peopleWhoWent', () => {
+  const shot = (n: number, userId: string, username: string) =>
+    VenueCheckin.parse({ ...checkinRow(n, null), user_id: userId, night: { user: { username } } });
+
+  it('lists each person once, in the order of their latest check-in', () => {
+    const a = 'f0000000-0000-0000-0000-00000000000a';
+    const b = 'f0000000-0000-0000-0000-00000000000b';
+    // Check-ins come newest first.
+    const people = peopleWhoWent([shot(3, a, 'ana'), shot(2, b, 'bea'), shot(1, a, 'ana')]);
+    expect(people).toEqual([
+      { userId: a, username: 'ana' },
+      { userId: b, username: 'bea' },
+    ]);
+  });
+
+  it('is empty with no check-ins', () => {
+    expect(peopleWhoWent([])).toEqual([]);
+  });
+});
+
+describe('VenueListRef', () => {
+  it('reads a list_items row with its list and owner', () => {
+    const ref = VenueListRef.parse({
+      list: { id: 'c0000000-0000-0000-0000-0000000000c1', title: 'techno bilbao', owner: { username: 'ana' } },
+    });
+    expect(ref).toEqual({ id: 'c0000000-0000-0000-0000-0000000000c1', title: 'techno bilbao', owner: 'ana' });
+  });
 });
