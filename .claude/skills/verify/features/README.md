@@ -49,3 +49,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Stats](./stats.md) covers `tus números` in `tú`: nights, venues, repeated venue, genre and arrival from your diary.
 - [Year](./year.md) covers `tu año de noche`: the yearly summary in short screens and its image export.
 - [Delete account](./delete-account.md) covers `borrar cuenta` in `ajustes`: confirmation, photos and rows gone, sign-out, and signing up again.
+- [Catalog](./catalog.md) covers the design-system catalogue at `/catalog` (development only): every `src/ui` primitive, the sheet and the toast.

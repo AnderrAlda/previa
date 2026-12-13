@@ -15,6 +15,9 @@ import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
 
+// The design-system catalogue is for development; EXPO_PUBLIC_CATALOG=1 also opens it in an export, for screenshots.
+const showCatalog = __DEV__ || process.env.EXPO_PUBLIC_CATALOG === '1';
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     SpaceGrotesk_400Regular,
@@ -69,6 +72,10 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={auth.status === 'signedOut'}>
           <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        {/* Signed in only: with no session the router would open it in place of sign-in. */}
+        <Stack.Protected guard={showCatalog && auth.status === 'ready'}>
+          <Stack.Screen name="catalog" />
         </Stack.Protected>
       </Stack>
     </QueryClientProvider>

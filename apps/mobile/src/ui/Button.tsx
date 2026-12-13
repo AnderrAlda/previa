@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import { color, radius, space } from '../theme';
 import { Text } from './Text';
 
@@ -16,7 +17,11 @@ export function Button({ label, onPress, variant = 'solid', disabled = false }: 
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        // A light tap confirms the press on the phone; the web has no haptics.
+        if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.base,
         solid && styles.solid,
