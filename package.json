@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "content:load": "pnpm --filter @previa/import-content load"
+    "content:load": "pnpm --filter @previa/import-content load",
+    "demo:load": "pnpm --filter @previa/demo load"
   }
 }
