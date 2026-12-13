@@ -1,6 +1,6 @@
 import { yearStats } from '@previa/core';
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDiary } from '../../data/nights';
 import { space } from '../../theme';
 import { Button, Screen, Text, TopBar } from '../../ui';
@@ -15,7 +15,7 @@ export default function YearScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <TopBar fallback="/tu" />
-      <View style={styles.story}>
+      <ScrollView contentContainerStyle={styles.story}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
           tu año de noche{year !== null ? ` · ${year}` : ''}
         </Text>
@@ -35,12 +35,13 @@ export default function YearScreen() {
         ) : (
           <Text tone="muted">…</Text>
         )}
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  story: { flex: 1, gap: space.md, paddingBottom: space.md },
+  // Grows to fill the screen; scrolls when the screen is short or the text large.
+  story: { flexGrow: 1, gap: space.md, paddingBottom: space.md },
   content: { gap: space.md },
 });

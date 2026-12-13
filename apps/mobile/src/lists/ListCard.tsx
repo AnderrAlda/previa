@@ -8,7 +8,8 @@ import { AUDIENCE_NOTE } from './labels';
 
 // Lists two to a row, each under a cover made of its venues' newest photos.
 export function ListGrid({ lists }: { lists: readonly List[] }) {
-  const covers = useVenueCovers(lists.flatMap((l) => listCoverVenues(l.items))).data;
+  // Best effort: a venue without a recent photo leaves its list with fewer pictures, or the icon.
+  const covers = useVenueCovers([...new Set(lists.flatMap((l) => listCoverVenues(l.items)))]).data;
   return (
     <View style={styles.grid}>
       {lists.map((list) => (

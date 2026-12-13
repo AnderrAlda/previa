@@ -39,7 +39,8 @@ export function ProfileHeader({
         </Text>
       ) : null}
       {badges.length > 0 ? (
-        <View style={styles.badges} accessible accessibilityLabel={`insignias ganadas: ${badges.join(', ')}`}>
+        // The badge board further down reads them out; here they are only for the eye.
+        <View style={styles.badges} aria-hidden>
           {badges.map((title, i) => (
             <Badge key={title} label={title} icon="star" tone={i === 0 ? 'accent' : 'outline'} />
           ))}
