@@ -60,7 +60,14 @@ export default function OnboardingScreen() {
           {step === 'city' ? (
             <CityStep chosen={homeCityId} onChoose={setHomeCityId} onNext={() => setStep('you')} />
           ) : step === 'you' && homeCityId ? (
-            <YouStep homeCityId={homeCityId} onBack={() => setStep('city')} onSaved={() => setStep('people')} />
+            <YouStep
+              homeCityId={homeCityId}
+              onBack={() => setStep('city')}
+              onSaved={(savedCityId) => {
+                setHomeCityId(savedCityId);
+                setStep('people');
+              }}
+            />
           ) : step === 'people' && homeCityId ? (
             <PeopleStep cityId={homeCityId} cityName={cityName} onNext={() => setStep('push')} />
           ) : (
@@ -102,7 +109,15 @@ function CityStep({ chosen, onChoose, onNext }: { chosen: CityId | null; onChoos
   );
 }
 
-function YouStep({ homeCityId, onBack, onSaved }: { homeCityId: CityId; onBack: () => void; onSaved: () => void }) {
+function YouStep({
+  homeCityId,
+  onBack,
+  onSaved,
+}: {
+  homeCityId: CityId;
+  onBack: () => void;
+  onSaved: (savedCityId: CityId) => void;
+}) {
   const auth = useAuth();
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -123,7 +138,12 @@ function YouStep({ homeCityId, onBack, onSaved }: { homeCityId: CityId; onBack: 
     };
     const { error } = await supabase.from('profiles').insert(row);
     const problem = error ? profileInsertProblem(error) : null;
-    if (!problem || problem.kind === 'exists') return onSaved();
+    if (!problem) return onSaved(homeCityId);
+    if (problem.kind === 'exists') {
+      // An earlier try landed but its answer got lost: go on with the city it saved.
+      const saved = await supabase.from('profiles').select('home_city_id').eq('id', row.id).maybeSingle();
+      return onSaved(CityId.safeParse(saved.data?.home_city_id).data ?? homeCityId);
+    }
     setError(message(problem));
     setBusy(false);
   }
@@ -161,7 +181,11 @@ function YouStep({ homeCityId, onBack, onSaved }: { homeCityId: CityId; onBack: 
         maxLength={50}
       />
       <Button label="listo" onPress={() => void save()} disabled={busy} />
-      {error ? <Text tone="accent">{error}</Text> : null}
+      {error ? (
+        <Text tone="accent" accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
       <Button variant="ghost" label="cambiar de ciudad" onPress={onBack} disabled={busy} />
     </>
   );
@@ -173,13 +197,18 @@ function PeopleStep({ cityId, cityName, onNext }: { cityId: CityId; cityName: st
   const [following, setFollowing] = useState<ReadonlySet<UserId>>(new Set());
   const people = suggested.data ?? [];
 
+  const mark = (id: UserId, on: boolean) =>
+    setFollowing((now) => {
+      const next = new Set(now);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
   function toggle(id: UserId) {
     const on = !following.has(id);
-    const next = new Set(following);
-    if (on) next.add(id);
-    else next.delete(id);
-    setFollowing(next);
-    follow.mutate({ userId: id, follow: on }, { onError: () => setFollowing(following) });
+    mark(id, on);
+    follow.mutate({ userId: id, follow: on }, { onError: () => mark(id, !on) });
   }
 
   return (
@@ -225,9 +254,11 @@ function PeopleStep({ cityId, cityName, onNext }: { cityId: CityId; cityName: st
 
 function PushStep() {
   const [busy, setBusy] = useState(false);
+  const auth = useAuth();
   async function finish(ask: boolean) {
+    if (auth.status !== 'needsProfile') return;
     setBusy(true);
-    decidePushInOnboarding();
+    decidePushInOnboarding(auth.session.user.id);
     // The token is saved once the profile row exists, which it does by now.
     if (ask) await registerForPush({ ask: true }).catch((e) => console.warn('push registration failed', e));
     recheckProfile();

@@ -33,7 +33,7 @@ function Welcome({ onDone }: { onDone: () => void }) {
         </Text>
         <Text tone="muted">{card.small}</Text>
       </View>
-      <View style={styles.dots} accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
+      <View style={styles.dots} accessible accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
         {WELCOME.map((_, i) => (
           <View key={i} style={[styles.dot, i === page && styles.dotOn]} />
         ))}

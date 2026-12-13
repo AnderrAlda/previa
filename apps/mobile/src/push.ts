@@ -21,12 +21,13 @@ if (Platform.OS !== 'web') {
 let registeredToken: string | null = null;
 
 // Onboarding explains notifications and lets you say yes or not now. After that choice the root
-// layout must not ask again in the same session; returning users on a new device still get asked.
-let decidedInOnboarding = false;
-export const decidePushInOnboarding = () => {
-  decidedInOnboarding = true;
+// layout must not ask that user again in the same session; anyone else signing in on this device
+// (an existing account on a new phone) still gets asked.
+let decidedBy: string | null = null;
+export const decidePushInOnboarding = (userId: string) => {
+  decidedBy = userId;
 };
-export const pushDecidedInOnboarding = () => decidedInOnboarding;
+export const pushDecidedInOnboarding = (userId: string) => decidedBy === userId;
 
 // `ask: false` only registers when permission was already granted: onboarding asks, with its reason.
 export async function registerForPush({ ask }: { ask: boolean }): Promise<void> {

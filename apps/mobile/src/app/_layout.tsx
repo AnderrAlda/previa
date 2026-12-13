@@ -37,7 +37,7 @@ export default function RootLayout() {
 
   const userId = auth.status === 'ready' ? auth.session.user.id : null;
   useEffect(() => {
-    if (userId) registerForPush({ ask: !pushDecidedInOnboarding() }).catch((e) => console.warn('push registration failed', e));
+    if (userId) registerForPush({ ask: !pushDecidedInOnboarding(userId) }).catch((e) => console.warn('push registration failed', e));
   }, [userId]);
   useNotificationTaps(booted && auth.status === 'ready');
 
