@@ -70,8 +70,21 @@ parecer una cámara de fotos de madrugada, no un anuncio de discoteca.
 - Muy pocos colores: blanco y negro y un solo color de acento, que se usa poco.
 - Las fotos mandan: fotos reales con flash, movidas, con grano y sin filtros
   bonitos. Sin imágenes de stock ni fotos promocionales de los locales.
-- Interfaz mínima: mucho espacio negro, pocos botones, sin sombras, gradientes,
-  ni brillos. Que parezca hecha por gente, no por una marca.
+- Sobria pero no vacía: sin sombras, gradientes ni brillos, y que parezca
+  hecha por gente, no por una marca. Pero tiene que verse como una app
+  profesional y acabada, con la densidad de Letterboxd o de una buena app de
+  música: fotos grandes que llenan la pantalla, avatares, iconos claros,
+  tarjetas, números grandes en las estadísticas, jerarquía visual clara y
+  ninguna pantalla que sea solo texto gris sobre negro.
+- Nunca una pantalla vacía: cada estado vacío explica qué hacer y propone
+  algo (gente a la que seguir, sitios cerca, listas populares). Esqueletos de
+  carga en lugar de "…".
+- Navegación evidente: barra de pestañas con iconos, el check-in siempre a
+  un toque, y desde cualquier sitio, persona o lista se llega a lo
+  relacionado.
+- Se nota el cuidado: háptica en las acciones clave, transiciones cortas,
+  gestos nativos (deslizar para volver, tirar para refrescar) y textos
+  revisados.
 - Tipografía sobria y con carácter: una sola familia, textos cortos, sin
   mayúsculas gritonas.
 - Tono de los textos: cercano, seco y con un punto de humor, como un colega
@@ -121,5 +134,11 @@ parecer una cámara de fotos de madrugada, no un anuncio de discoteca.
   puntuar un sitio, crear una lista, seguir a alguien y encontrar un sitio
   secreto.
 - Funciona en iOS y Android, sin bugs críticos ni fallos en los flujos principales.
+- Parece una app profesional de tienda: cumple "Estilo y vibra", ninguna
+  pantalla se ve vacía ni de prototipo, y con los datos de demo cargados el
+  feed, los perfiles, las fichas y las estadísticas están llenos.
+- Tiene lo que se espera de una app social: reacciones y comentarios en las
+  noches, actividad (quién te sigue, quién reacciona), mapa de sitios y
+  compartir noches, listas y perfiles por enlace.
 - Las ciudades de arranque tienen contenido suficiente para que la app sea útil
   desde el primer día.

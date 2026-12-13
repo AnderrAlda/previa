@@ -233,3 +233,89 @@ e imprime el orden por oleadas.
 - Cambio: configuración de EAS Build y Submit, icono, splash, permisos de cámara, notificaciones y ubicación con textos en el tono de la app, y metadatos de tienda.
 - Se ve: un build interno instalable en iOS (TestFlight) y Android (pista interna).
 - Verificación: instalar los dos builds y pasar los flujos de P26 a mano. Publicar en las tiendas espera la aprobación del operador.
+
+## Fase 8 — Acabado profesional
+
+Revisión del operador en su iPhone (2026-12-13): la app es "demasiado simplista y
+vacía, no parece un proyecto profesional". Las funciones están, pero el diseño se
+quedó en prototipo, no hay contenido para verlo, faltan funciones sociales básicas
+y la navegación no guía. Esta fase lo arregla siguiendo "Estilo y vibra" de
+`vision.md`. Los PR de diseño usan la skill `frontend-ui-engineering` y adjuntan
+capturas antes/después a tamaño iPhone (web export) en la descripción del PR.
+
+### P29 · feat(demo): datos de demo ricos para local y pruebas
+- Depende de: P24
+- Toca: `supabase/seed.sql`, `scripts/`, `content/`
+- Cambio: un script idempotente que llena el Supabase local con una ciudad viva: 30+ usuarios inventados con avatar, 40+ sitios en Madrid, noches de las últimas semanas con rutas y fotos (generadas por script con grano y sello de hora, nada de stock ni de locales reales), fichas de vibe, listas públicas y secretas, seguidores cruzados, insignias de local y algo de presencia en directo. Un usuario de demo ya sigue a una docena de personas. Se carga con un solo comando documentado en el README (además de `supabase db reset`) y la skill de verificación lo usa.
+- Se ve: al entrar con el usuario de demo, el feed, los perfiles, las fichas, la búsqueda y las estadísticas están llenos.
+- Verificación: ejecutarlo dos veces deja los mismos conteos; capturas de las pestañas con datos.
+
+### P30 · feat(ui): sistema de diseño completo
+- Depende de: P29
+- Toca: `apps/mobile/src/theme.ts`, `apps/mobile/src/ui/`
+- Cambio: ampliar tokens (superficies elevadas, escala tipográfica con tamaños display, segundo gris, radios) y añadir componentes: Icon (un set de iconos de línea coherente), Avatar y pila de avatares, Card, PhotoCard con sello de carrete, StatTile con número grande, ListRow con acción, SectionHeader con "ver todo", EmptyState con acción, Skeleton, Sheet inferior, Segmented, Badge y Toast. Háptica en Button. Sin sombras, gradientes ni brillos.
+- Se ve: una pantalla de catálogo interna (solo en desarrollo) con todos los componentes en sus estados.
+- Verificación: tests de contraste AA de los tokens y capturas del catálogo.
+
+### P31 · feat(nav): navegación y barra de pestañas
+- Depende de: P30
+- Toca: `apps/mobile/src/app/(tabs)/_layout.tsx`, `apps/mobile/src/app/_layout.tsx`
+- Cambio: barra de pestañas con iconos y etiquetas, botón central de check-in siempre visible, cabeceras nativas con título grande, deslizar para volver, y enlaces cruzados (de una foto al sitio y a la persona, de un sitio a sus listas y a la gente que ha ido).
+- Se ve: desde cualquier pantalla se llega al check-in en un toque y nunca hay un callejón sin salida.
+- Verificación: recorrido en vivo por todas las pantallas sin usar el botón atrás del sistema.
+
+### P32 · feat(feed): rediseño de `noche`
+- Depende de: P31
+- Toca: `apps/mobile/src/app/(tabs)/index.tsx`, `apps/mobile/src/app/night/`
+- Cambio: cabecera con la gente que ha salido esta noche (avatares con presencia), tarjetas de noche con foto doble grande, ruta en miniatura, autor, hora tipo carrete y vibe resumida; estado vacío que propone gente a la que seguir; esqueletos al cargar.
+- Se ve: con los datos de demo, el feed parece una app publicada.
+- Verificación: capturas antes/después y prueba en vivo con el usuario de demo.
+
+### P33 · feat(venue): rediseño de la ficha del sitio y la búsqueda
+- Depende de: P31
+- Toca: `apps/mobile/src/app/venue/`, `apps/mobile/src/app/(tabs)/buscar.tsx`
+- Cambio: ficha con mosaico de fotos de check-ins, nota grande, ficha de vibe visual (barras y chips, no texto plano), termómetro, gente que sigues que ha ido, listas que lo incluyen y botón de check-in. Búsqueda con filtros de vibe en chips, resultados con foto y sugerencias cuando no has escrito nada.
+- Se ve: una ficha y una búsqueda que dan ganas de ir.
+- Verificación: capturas antes/después con datos de demo.
+
+### P34 · feat(profile): rediseño de perfil, listas y año
+- Depende de: P31
+- Toca: `apps/mobile/src/app/(tabs)/tu.tsx`, `apps/mobile/src/app/u/`, `apps/mobile/src/app/(tabs)/listas.tsx`, `apps/mobile/src/app/lists/`, `apps/mobile/src/app/year/`
+- Cambio: perfil con cabecera (avatar, nombre, ciudad, insignias, seguidores), estadísticas en StatTiles, rejilla de fotos de noches y pestañas noches/listas/sitios. Listas con portada de fotos. "Tu año de noche" como historia a pantalla completa.
+- Se ve: el perfil del usuario de demo se ve completo y con personalidad.
+- Verificación: capturas antes/después con datos de demo.
+
+### P35 · feat(onboarding): primera experiencia
+- Depende de: P31
+- Toca: `apps/mobile/src/app/onboarding.tsx`, `apps/mobile/src/app/sign-in.tsx`
+- Cambio: bienvenida en 3 pantallas con el tono de la app, elegir ciudad, foto y nombre, seguir a locales sugeridos de tu ciudad y pedir permisos (cámara, notificaciones, ubicación) con explicación justo cuando hacen falta.
+- Se ve: un usuario nuevo acaba el onboarding con un feed ya lleno.
+- Verificación: flujo en vivo desde cero con capturas de cada paso.
+
+### P36 · feat(social): reacciones y comentarios en las noches
+- Depende de: P32
+- Toca: `supabase/migrations/`, `apps/mobile/src/app/night/`, `apps/mobile/src/data/`
+- Cambio: reaccionar a una noche con un pequeño set de reacciones propias de la app (sin corazón ni contador público: ves quién, no cuántos) y comentar con el filtro de contenido. RLS: solo quien puede ver la noche puede reaccionar y comentar; el autor puede borrar comentarios.
+- Se ve: A reacciona y comenta la noche de B y B lo ve.
+- Verificación: pgTAP de las políticas y prueba en vivo con dos usuarios.
+
+### P37 · feat(activity): actividad y notificaciones
+- Depende de: P36
+- Toca: `supabase/migrations/`, `apps/mobile/src/app/`, `supabase/functions/push/`
+- Cambio: pantalla de actividad (nuevos seguidores, reacciones, comentarios, alguien copió tu ruta, desbloqueaste una insignia) con punto de no leídos, y push para lo importante respetando los ajustes.
+- Se ve: B recibe la actividad de A en segundos.
+- Verificación: pgTAP y prueba en vivo con dos usuarios.
+
+### P38 · feat(map): mapa de sitios
+- Depende de: P33
+- Toca: `apps/mobile/src/app/(tabs)/buscar.tsx`, `apps/mobile/src/data/`
+- Cambio: vista de mapa oscuro en buscar, con los sitios como puntos, el termómetro como intensidad y los secretos solo para quien puede verlos. Tocar un punto abre una tarjeta del sitio.
+- Se ve: alternar lista/mapa en buscar y abrir un sitio desde el mapa.
+- Verificación: prueba en vivo; un secreto no aparece para quien no sigue al autor.
+
+### P39 · feat(share): compartir noches, listas y perfiles
+- Depende de: P34
+- Toca: `apps/mobile/src/app/`, `apps/mobile/src/ui/`
+- Cambio: botón de compartir con la hoja nativa y una imagen generada (foto con sello de carrete y logo discreto) para historias, y enlace profundo que abre la app en la noche, la lista o el perfil. Las listas secretas comparten el gancho ("sigue a X para verla"), nunca el contenido.
+- Se ve: compartir una lista secreta muestra el candado y no los sitios.
+- Verificación: prueba en vivo del enlace y del contenido de la imagen.
