@@ -110,8 +110,25 @@ jobs:
         run: tail -50 .verify/supabase.log .verify/server.log
 
   # iOS runs on macOS, which has no Docker: the flows go against a hosted Supabase test project
-  # (docs/ci-ios.md). Without its secrets the job says so and passes.
+  # (docs/ci-ios.md). Without its secrets e2e-ios is skipped, without waiting for a macOS runner.
+  ios-secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          ALL: ${{ secrets.SUPABASE_TEST_URL && secrets.SUPABASE_TEST_ANON_KEY && secrets.SUPABASE_TEST_SERVICE_ROLE_KEY && secrets.SUPABASE_TEST_DB_URL && 'yes' }}
+        run: |
+          if [[ $ALL == yes ]]; then
+            echo ok=true >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::e2e-ios skipped: the SUPABASE_TEST_* secrets are not set (docs/ci-ios.md)"
+          fi
+
   e2e-ios:
+    needs: ios-secrets
+    if: needs.ios-secrets.outputs.ok == 'true'
     runs-on: macos-15
     timeout-minutes: 45
     env:
@@ -120,27 +137,15 @@ jobs:
       VERIFY_REMOTE_SERVICE_KEY: ${{ secrets.SUPABASE_TEST_SERVICE_ROLE_KEY }}
       VERIFY_REMOTE_DB_URL: ${{ secrets.SUPABASE_TEST_DB_URL }}
     steps:
-      - id: secrets
-        run: |
-          if [[ -n $VERIFY_REMOTE_URL && -n $VERIFY_REMOTE_ANON_KEY && -n $VERIFY_REMOTE_SERVICE_KEY && -n $VERIFY_REMOTE_DB_URL ]]; then
-            echo ok=true >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::e2e-ios skipped: the SUPABASE_TEST_* secrets are not set (docs/ci-ios.md)"
-          fi
-      - if: steps.secrets.outputs.ok
-        uses: actions/checkout@v7
-      - if: steps.secrets.outputs.ok
-        uses: pnpm/action-setup@v6
-      - if: steps.secrets.outputs.ok
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - if: steps.secrets.outputs.ok
-        run: pnpm install --frozen-lockfile
-      - if: steps.secrets.outputs.ok
-        run: apps/mobile/e2e/ios-ci.sh
-      - if: always() && steps.secrets.outputs.ok
+      - run: pnpm install --frozen-lockfile
+      - run: apps/mobile/e2e/ios-ci.sh
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-ios

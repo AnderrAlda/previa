@@ -3,7 +3,7 @@
 Los flujos v1 de Maestro corren en CI en Android (job `e2e-android`, con el Supabase local) y en iOS
 (job `e2e-ios`). Los runners de macOS no tienen Docker, así que iOS va contra un **proyecto
 Supabase alojado solo para CI**, separado del de producción. Mientras no existan sus secretos,
-`e2e-ios` deja un aviso («skipped: the SUPABASE_TEST_* secrets are not set») y pasa en verde.
+`e2e-ios` sale como omitido (*skipped*, no rojo) y el job `ios-secrets` deja el aviso «e2e-ios skipped: the SUPABASE_TEST_* secrets are not set».
 
 Antes de cada flujo el job vacía el proyecto y lo vuelve a sembrar:
 `supabase db reset --remote=<url> --sql-paths ci/hosted.sql --sql-paths seed.sql`
