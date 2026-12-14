@@ -64,7 +64,7 @@ jobs:
           name: e2e-web
           path: .verify/runs/
       - if: failure()
-        run: tail -50 .verify/supabase.log .verify/export.log .verify/server.log
+        run: tail -n 50 .verify/supabase.log .verify/export.log .verify/server.log
 
   # The same six v1 flows with Maestro in Expo Go on an Android emulator, against the local
   # Supabase with the seed (Metro and the API reversed onto the emulator's 127.0.0.1).
@@ -98,8 +98,8 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          # rate.yaml takes a real photo: the emulated back camera gives one.
-          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          # rate.yaml takes a real photo with both lenses (back, then front): emulate both.
+          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: apps/mobile/e2e/android-ci.sh
       - if: always()
         uses: actions/upload-artifact@v4
@@ -107,7 +107,7 @@ jobs:
           name: e2e-android
           path: .verify/runs/
       - if: failure()
-        run: tail -50 .verify/supabase.log .verify/server.log
+        run: tail -n 50 .verify/supabase.log .verify/server.log
 
   # iOS runs on macOS, which has no Docker: the flows go against a hosted Supabase test project
   # (docs/ci-ios.md). Without its secrets e2e-ios is skipped, without waiting for a macOS runner.
@@ -151,4 +151,4 @@ jobs:
           name: e2e-ios
           path: .verify/runs/
       - if: failure()
-        run: tail -50 .verify/server.log
+        run: tail -n 50 .verify/server.log

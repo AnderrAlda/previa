@@ -130,7 +130,7 @@ up() {
       log "supabase: $SUPABASE_API_PORT is taken, API on $(<"$STATE/api-port")"
     fi
     supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 ||
-      { tail -20 "$STATE/supabase.log"; die "supabase start (if another worktree holds slot $SLOT's ports, set VERIFY_SLOT)"; }
+      { tail -n 20 "$STATE/supabase.log"; die "supabase start (if another worktree holds slot $SLOT's ports, set VERIFY_SLOT)"; }
     api=$(api_url)
     anon=$(stack_key)
   fi
@@ -144,7 +144,7 @@ up() {
     # The export inlines .env, so it runs after .env is written.
     log "web: exporting to apps/mobile/dist (log: .verify/export.log)"
     (cd "$MOBILE" && pnpm exec expo export -p web --clear >"$STATE/export.log" 2>&1) ||
-      { tail -20 "$STATE/export.log"; die "expo export -p web"; }
+      { tail -n 20 "$STATE/export.log"; die "expo export -p web"; }
     serve="pnpm exec expo serve --port $APP_PORT"
   else
     boot_devices "$api"

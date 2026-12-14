@@ -24,7 +24,7 @@ reset() {
 failed=()
 for f in "${flows[@]}"; do
   echo "::group::$f"
-  reset >"$ROOT/.verify/reset.log" 2>&1 || { tail -20 "$ROOT/.verify/reset.log"; exit 1; }
+  reset >"$ROOT/.verify/reset.log" 2>&1 || { tail -n 20 "$ROOT/.verify/reset.log"; exit 1; }
   "$VERIFY" flow "$ROOT/apps/mobile/e2e/$f.yaml" "$platform" || failed+=("$f")
   echo "::endgroup::"
 done
