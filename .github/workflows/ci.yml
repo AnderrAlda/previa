@@ -99,7 +99,7 @@ jobs:
           target: google_apis
           disable-animations: true
           # rate.yaml takes a real photo: the emulated back camera gives one.
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: apps/mobile/e2e/android-ci.sh
       - if: always()
         uses: actions/upload-artifact@v4

@@ -20,9 +20,12 @@ reset() {
     pnpm dlx supabase@3.5.0 db reset
   fi
 }
+# Every flow runs even when one fails, so one CI run shows all failures.
+failed=()
 for f in "${flows[@]}"; do
   echo "::group::$f"
   reset >"$ROOT/.verify/reset.log" 2>&1 || { tail -20 "$ROOT/.verify/reset.log"; exit 1; }
-  "$VERIFY" flow "$ROOT/apps/mobile/e2e/$f.yaml" "$platform"
+  "$VERIFY" flow "$ROOT/apps/mobile/e2e/$f.yaml" "$platform" || failed+=("$f")
   echo "::endgroup::"
 done
+((${#failed[@]} == 0)) || { echo "::error::failed on $platform: ${failed[*]}"; exit 1; }

@@ -8,6 +8,8 @@
 #   verify.sh demo                load the demo city (scripts/demo) into the running stack; sign in as demo@previa.test
 #   verify.sh down                stop the app server and Supabase; keeps .verify/runs
 #   verify.sh env                 print this worktree's SUPABASE_* exports, for eval in your shell
+# up native boots what the machine has (iOS simulator with xcrun, a running Android emulator).
+# VERIFY_REMOTE_URL/_ANON_KEY/_SERVICE_KEY: use a hosted test project instead (docs/ci-ios.md).
 set -euo pipefail
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -237,5 +239,5 @@ case ${1:-} in
   env)
     [[ ! -f $STATE/api-port ]] || SUPABASE_API_PORT=$(<"$STATE/api-port")
     for v in ${!SUPABASE_*}; do printf 'export %s=%s\n' "$v" "${!v}"; done ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
