@@ -1,4 +1,4 @@
-import { parseItemNote, type List, type ListItem, type ListProblem } from '@previa/core';
+import { listShare, parseItemNote, type List, type ListItem, type ListProblem } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -14,6 +14,8 @@ import {
   useRemoveItem,
 } from '../../../data/lists';
 import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
+import { ListCard } from '../../../share/cards';
+import { ShareButton } from '../../../share/ShareButton';
 import { color, space } from '../../../theme';
 import { Button, Screen, Text, TextField, TopBar } from '../../../ui';
 
@@ -69,6 +71,7 @@ function ListView({ list }: { list: List }) {
           {note}
         </Text>
       ) : null}
+      {owner.data ? <ShareList list={list} owner={owner.data.username} /> : null}
       {isOwner ? (
         <View style={styles.actions}>
           <Button label="añadir sitio" onPress={() => router.push({ pathname: '/lists/[id]/add', params: { id: list.id } })} />
@@ -94,6 +97,11 @@ function ListView({ list }: { list: List }) {
       )}
     </ScrollView>
   );
+}
+
+function ShareList({ list, owner }: { list: List; owner: string }) {
+  const share = listShare(list, owner);
+  return <ShareButton label="compartir" name="previa-lista" message={share.message} path={share.path} card={<ListCard share={share} />} />;
 }
 
 type RowProps = {
