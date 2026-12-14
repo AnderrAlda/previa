@@ -26,25 +26,28 @@ export function VenueMap({
   people: (id: VenueId) => number;
 }) {
   const [chosenId, setChosenId] = useState<VenueId | null>(null);
+  const [width, setWidth] = useState(0);
   const at = mapFrame([...venues.map((v) => v.at), ...zones.map((z) => z.at)], ASPECT);
   const chosen = venues.find((v) => v.id === chosenId);
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.map} testID="venue-map">
+      <View style={styles.map} testID="venue-map" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {GRID.map((i) => (
           <View key={`h${i}`} style={[styles.lineH, { top: `${(i * 100) / 6}%` }]} />
         ))}
         {GRID.slice(0, 3).map((i) => (
           <View key={`v${i}`} style={[styles.lineV, { left: `${i * 25}%` }]} />
         ))}
-        {at
+        {at && width > 0
           ? zones.map((z) => {
               const p = at(z.at);
+              // A name near the edge slides in rather than getting cut.
+              const left = Math.min(Math.max(p.x * width - LABEL_WIDTH / 2, 0), width - LABEL_WIDTH);
               return (
                 <View
                   key={z.id}
-                  style={[styles.zone, { left: `${p.x * 100}%`, top: `${p.y * 100}%` }]}
+                  style={[styles.zone, { left, top: `${p.y * 100}%` }]}
                   pointerEvents="none"
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
@@ -57,9 +60,8 @@ export function VenueMap({
             })
           : null}
         {at
-          ? venues.map((v) => {
+          ? drawOrder(venues, people, chosenId).map(({ venue: v, heat }) => {
               const p = at(v.at);
-              const heat = heatLevel(people(v.id));
               const dot = 8 + heat.level * 3;
               const on = v.id === chosenId;
               return (
@@ -118,6 +120,14 @@ export function VenueMap({
   );
 }
 
+// Later dots sit on top where they overlap: the busiest last, and the chosen one above everything.
+function drawOrder(venues: readonly MapVenue[], people: (id: VenueId) => number, chosenId: VenueId | null) {
+  const rank = (v: MapVenue, level: number) => (v.id === chosenId ? Infinity : level);
+  return venues
+    .map((venue) => ({ venue, heat: heatLevel(people(venue.id)) }))
+    .sort((a, b) => rank(a.venue, a.heat.level) - rank(b.venue, b.heat.level));
+}
+
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   map: {
@@ -128,7 +138,7 @@ const styles = StyleSheet.create({
   },
   lineH: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: color.line },
   lineV: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: color.line },
-  zone: { position: 'absolute', width: LABEL_WIDTH, marginLeft: -LABEL_WIDTH / 2, marginTop: -8 },
+  zone: { position: 'absolute', width: LABEL_WIDTH, marginTop: -8 },
   zoneName: { textAlign: 'center', letterSpacing: 1 },
   pin: {
     position: 'absolute',

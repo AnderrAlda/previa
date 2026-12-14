@@ -65,11 +65,14 @@ try {
   await page.getByTestId('follow-button').click();
   await page.getByText('dejar de seguir', { exact: true }).waitFor();
   await page.goBack();
+  // The URL pushed by hand remounts the tabs on the way back, so buscar opens on the list again.
+  await visible(page.getByRole('tab', { name: 'mapa', exact: true })).click();
   await pin(RINCON).waitFor();
   await absent(TRASTERO);
   await pin(RINCON).click();
   await visible(page.getByRole('button', { name: 'abrir Rincón del Murciélago', exact: true })).waitFor();
   await visible(page.getByLabel('secreto')).first().waitFor();
+  await visible(page.getByRole('button', { name: 'abrir Rincón del Murciélago', exact: true })).scrollIntoViewIfNeeded();
   await shot('5-secreto');
 } catch (error) {
   await page.screenshot({ path: `${OUT}/failure.png` });
