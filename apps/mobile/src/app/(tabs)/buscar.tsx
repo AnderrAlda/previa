@@ -43,7 +43,7 @@ export default function BuscarScreen() {
   const hits = empty ? results.data?.slice(0, SUGGESTIONS) : results.data;
   const mapped = useMapVenues(city?.id, empty ? null : results.data, view === 'mapa');
   const zones = useCityZones(view === 'mapa' ? city?.id : undefined);
-  const ids = view === 'mapa' ? (mapped?.map((v) => v.id) ?? []) : (hits?.map((hit) => hit.id) ?? []);
+  const ids = view === 'mapa' ? (mapped.data?.map((v) => v.id) ?? []) : (hits?.map((hit) => hit.id) ?? []);
   const heat = useVenueHeat(ids);
   const covers = useVenueCovers(view === 'mapa' ? [] : ids);
   const set = (patch: Partial<VibeQuery>) => setQuery((q) => ({ ...q, ...patch }));
@@ -124,8 +124,15 @@ export default function BuscarScreen() {
             </View>
           )}
           {results.isError ? null : view === 'mapa' ? (
-            mapped ? (
-              <VenueMap venues={mapped} zones={zones.data ?? []} people={(id) => heat.data?.(id) ?? 0} />
+            mapped.isError ? (
+              <View style={styles.count}>
+                <Text tone="muted" accessibilityLiveRegion="polite">
+                  no hemos podido cargar el mapa.
+                </Text>
+                <Button variant="ghost" label="reintentar" onPress={() => void mapped.refetch()} />
+              </View>
+            ) : mapped.data ? (
+              <VenueMap venues={mapped.data} zones={zones.data ?? []} people={(id) => heat.data?.(id) ?? 0} />
             ) : (
               <Skeleton height={MAP_SKELETON} />
             )
@@ -157,11 +164,14 @@ function useMapVenues(
   cityId: CityId | undefined,
   hits: readonly VibeHit[] | null | undefined,
   enabled: boolean,
-): MapVenue[] | undefined {
-  const venues = useCityVenues(enabled ? cityId : undefined).data;
-  if (!venues || hits === undefined) return undefined;
-  const matching = hits === null ? null : new Set(hits.map((h) => h.id));
-  return venues.flatMap((v) => (v.at && (!matching || matching.has(v.id)) ? [{ ...v, at: v.at }] : []));
+) {
+  const venues = useCityVenues(enabled ? cityId : undefined);
+  const matching = hits ? new Set(hits.map((h) => h.id)) : null;
+  const data: MapVenue[] | undefined =
+    !venues.data || hits === undefined
+      ? undefined
+      : venues.data.flatMap((v) => (v.at && (!matching || matching.has(v.id)) ? [{ ...v, at: v.at }] : []));
+  return { data, isError: venues.isError, refetch: venues.refetch };
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
