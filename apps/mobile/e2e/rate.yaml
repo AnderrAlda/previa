@@ -18,6 +18,13 @@ appId: ${APP_ID}
     visible: "La Polilla Insomne"
     timeout: 10000
 - tapOn: "La Polilla Insomne"
+# The app's own camera prompt, then Expo Go's per-project one (Android).
+- tapOn:
+    text: "dar acceso"
+    optional: true
+- tapOn:
+    text: "ALLOW"
+    optional: true
 - extendedWaitUntil:
     visible: "disparar"
     timeout: 10000

@@ -16,6 +16,13 @@ appId: ${APP_ID}
     timeout: 10000
 - takeScreenshot: 0-sitio
 - tapOn: "La Polilla Insomne"
+# The app's own camera prompt, then Expo Go's per-project one (Android).
+- tapOn:
+    text: "dar acceso"
+    optional: true
+- tapOn:
+    text: "ALLOW"
+    optional: true
 - extendedWaitUntil:
     visible: "primero tú, luego lo que ves|sin foto"
     timeout: 10000
