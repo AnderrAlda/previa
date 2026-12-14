@@ -10,7 +10,7 @@ delete from storage.objects;
 
 -- No mail leaves the test project: its send-email hook (enabled in the dashboard, Postgres
 -- function public.ci_send_email) keeps the code here, and the Maestro flows read it with the
--- service key (apps/mobile/e2e/scripts/otp.js). RLS with no policy: only service_role reads it.
+-- service key (apps/mobile/e2e/scripts/otp.js). RLS: only the hook writes and only service_role reads.
 create table public.ci_otp (
   email text not null,
   token text not null,
@@ -20,6 +20,7 @@ alter table public.ci_otp enable row level security;
 revoke all on public.ci_otp from anon, authenticated;
 grant select on public.ci_otp to service_role;
 grant insert on public.ci_otp to supabase_auth_admin;
+create policy ci_otp_hook on public.ci_otp for insert to supabase_auth_admin with check (true);
 
 create function public.ci_send_email(event jsonb) returns jsonb
 language sql
