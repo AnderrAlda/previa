@@ -3,7 +3,7 @@
 -- (respecting the push setting) becomes a push.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(33);
 
 -- Cast: bob owns a public night; alice acts on it; carol is a stranger.
 insert into auth.users (id, email) values
@@ -60,14 +60,21 @@ select is((select actor_id::text from public.activity where kind = 'comment'), '
 select is((select count(*)::int from public.activity where actor_id = 'b0000000-0000-0000-0000-000000000002'), 0,
   'nothing from bob himself');
 select throws_ok($$update public.activity set read_at = now()$$, '42501', null, 'bob cannot update rows by hand');
-select lives_ok($$select public.read_activity()$$, 'bob marks his activity read');
-select is((select count(*)::int from public.activity where read_at is null), 0, 'nothing unread after reading');
 
-select pg_temp.as_user('c0000000-0000-0000-0000-000000000003');
-select lives_ok($$select public.read_activity()$$, 'carol reading her (empty) activity');
+-- Marking read takes ids, and only the caller's own rows change.
 select pg_temp.as_admin();
-select is((select count(*)::int from public.activity where read_at is null
-  and user_id = 'b0000000-0000-0000-0000-000000000002'), 0, 'carol reading does not touch bob''s rows');
+create temp table bob_ids as
+  select id, kind from public.activity where user_id = 'b0000000-0000-0000-0000-000000000002';
+grant select on bob_ids to authenticated;
+select pg_temp.as_user('c0000000-0000-0000-0000-000000000003');
+select lives_ok($$select public.read_activity(array(select id from bob_ids))$$, 'carol passing bob''s ids');
+select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
+select is((select count(*)::int from public.activity where read_at is null), 4, 'carol cannot mark bob''s rows read');
+select lives_ok($$select public.read_activity(array(select id from bob_ids where kind = 'follow'))$$,
+  'bob marks what he saw read');
+select is((select count(*)::int from public.activity where read_at is null), 3, 'only the rows he was shown');
+select public.read_activity(array(select id from bob_ids));
+select is((select count(*)::int from public.activity where read_at is null), 0, 'nothing unread after reading');
 
 -- Bob acting on his own night writes nothing.
 select pg_temp.as_user('b0000000-0000-0000-0000-000000000002');
@@ -103,6 +110,16 @@ select is(
   'a follow pushes "@alice te sigue."');
 select is((select public.activity_push_message(id) from public.activity where kind = 'reaction'), null,
   'reactions do not push');
+select is(
+  (select string_agg(kind::text, ',' order by kind) from public.activity_pushes
+   where user_id = 'b0000000-0000-0000-0000-000000000002'),
+  'follow,comment,route_save', 'inserting activity goes through the push path, reactions excepted');
+select is((select public.claim_activity_push(id) from public.activity where kind = 'follow'), null,
+  'following again within 10 minutes does not push again');
+update public.activity_pushes set sent_at = now() - interval '11 minutes'
+  where user_id = 'b0000000-0000-0000-0000-000000000002' and kind = 'follow';
+select is((select public.claim_activity_push(id)->>'body' from public.activity where kind = 'follow'), 'te sigue.',
+  'after 10 minutes it pushes again');
 insert into public.push_settings (user_id, activity) values ('b0000000-0000-0000-0000-000000000002', false);
 select is((select public.activity_push_message(id) from public.activity where kind = 'follow'), null,
   'no push when activity pushes are off');

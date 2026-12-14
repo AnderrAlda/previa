@@ -24,7 +24,7 @@ export function useUnreadActivity() {
   });
 }
 
-// Loads the latest activity, then marks it all read: the list keeps showing what was new.
+// Loads the latest activity, then marks what it loaded read: the list keeps showing what was new.
 export function useActivity() {
   const me = useMyId();
   const queryClient = useQueryClient();
@@ -35,9 +35,10 @@ export function useActivity() {
         Activity,
         await supabase.from('activity').select(ACTIVITY_SELECT).order('created_at', { ascending: false }).limit(ACTIVITY_PAGE),
       );
-      if (items.some((i) => i.unread)) {
-        const { error } = await supabase.rpc('read_activity');
-        if (!error) queryClient.setQueryData(['activity', 'unread', me], 0);
+      const unread = items.filter((i) => i.unread).map((i) => i.id);
+      if (unread.length > 0) {
+        const { error } = await supabase.rpc('read_activity', { p_ids: unread });
+        if (!error) void queryClient.invalidateQueries({ queryKey: ['activity', 'unread', me] });
       }
       return items;
     },

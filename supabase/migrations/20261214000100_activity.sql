@@ -37,8 +37,8 @@ revoke all on public.activity from anon, authenticated;
 grant select on public.activity to authenticated;
 create policy activity_read on public.activity for select to authenticated using (user_id = auth.uid());
 
--- Opening the activity screen marks everything read.
-create function public.read_activity()
+-- Opening the activity screen marks read what it showed, nothing older.
+create function public.read_activity(p_ids uuid[])
 returns void
 language plpgsql
 security definer
@@ -48,11 +48,12 @@ begin
   if auth.uid() is null then
     raise exception 'not authenticated' using errcode = '28000';
   end if;
-  update public.activity set read_at = now() where user_id = auth.uid() and read_at is null;
+  update public.activity set read_at = now()
+  where user_id = auth.uid() and id = any (p_ids) and read_at is null;
 end;
 $$;
-revoke execute on function public.read_activity() from public, anon;
-grant execute on function public.read_activity() to authenticated;
+revoke execute on function public.read_activity(uuid[]) from public, anon;
+grant execute on function public.read_activity(uuid[]) to authenticated;
 
 -- Push preferences, private to their owner. No row means the defaults.
 create table public.push_settings (
@@ -237,6 +238,42 @@ as $$
 $$;
 revoke execute on function public.activity_push_message(uuid) from public, anon, authenticated;
 
+-- At most one push per sender and kind every 10 minutes, so following and unfollowing in a
+-- loop, or a flood of comments, does not become a flood of pushes. The row stays in activity.
+create table public.activity_pushes (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  actor_id uuid references public.profiles (id) on delete cascade,
+  kind public.activity_kind not null,
+  sent_at timestamptz not null default now(),
+  constraint activity_pushes_once unique nulls not distinct (user_id, actor_id, kind)
+);
+alter table public.activity_pushes enable row level security;
+revoke all on public.activity_pushes from anon, authenticated;
+
+-- The message for a fresh activity row, or null when it should not push; records the push.
+create function public.claim_activity_push(p_id uuid)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+declare
+  message jsonb := public.activity_push_message(p_id);
+  claimed boolean;
+begin
+  if message is null then
+    return null;
+  end if;
+  insert into public.activity_pushes (user_id, actor_id, kind)
+  select a.user_id, a.actor_id, a.kind from public.activity a where a.id = p_id
+  on conflict on constraint activity_pushes_once do update
+    set sent_at = now()
+    where public.activity_pushes.sent_at < now() - interval '10 minutes'
+  returning true into claimed;
+  return case when claimed then message end;
+end;
+$$;
+revoke execute on function public.claim_activity_push(uuid) from public, anon, authenticated;
+
 -- Same Vault secrets as the night prompt; without them (local, CI) nothing is sent.
 -- pg_net queues the request and sends it after commit, so the writer never waits on Expo.
 create function public.push_activity()
@@ -248,7 +285,7 @@ as $$
 declare
   url text;
   key text;
-  message jsonb := public.activity_push_message(new.id);
+  message jsonb := public.claim_activity_push(new.id);
 begin
   if message is null then
     return null;

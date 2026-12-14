@@ -67,6 +67,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"activity_pushes": {
+                  Row: {
+                    "actor_id": string | null,"kind": Database["public"]['Enums']["activity_kind"],"sent_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"kind": Database["public"]['Enums']["activity_kind"],"sent_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"kind"?: Database["public"]['Enums']["activity_kind"],"sent_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_pushes_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_pushes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"allowed_phrases": {
                   Row: {
                     "created_at": string,"phrase": string
@@ -587,6 +613,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"claim_activity_push":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "claim_night_prompts":
 { Args: { "p_now"?: string }; Returns: {
               "city_id": string,"user_ids": (string)[]
@@ -650,7 +679,7 @@ isOneToOne: false
 { Args: { "input": string }; Returns: string
                            },
 "read_activity":
-{ Args: Record<PropertyKey, never>; Returns: undefined
+{ Args: { "p_ids": (string)[] }; Returns: undefined
                            },
 "register_push_token":
 { Args: { "p_platform": string,"p_token": string }; Returns: undefined
