@@ -28,6 +28,10 @@ Lo que marcas como secreto solo lo ve tu gente de confianza; el resto, según
 la visibilidad que elijas en cada noche y lista. Las reglas se aplican en la
 base de datos (Supabase, con seguridad por filas), no solo en la app.
 
+Cuando sigues a alguien, reaccionas o comentas una de sus noches, o te copias
+su ruta, esa persona lo ve en su actividad (y puede recibir un aviso, si no los
+ha apagado en ajustes). Si lo deshaces, desaparece de su actividad.
+
 ## Tus derechos
 Puedes pedir una copia o el borrado de tus datos abriendo una incidencia en
 https://github.com/AnderrAlda/previa/issues.
