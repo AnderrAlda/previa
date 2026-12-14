@@ -1,0 +1,43 @@
+import { z } from 'zod';
+import type { LatLng } from './venues';
+
+// A neighbourhood label on the map: the same zones presence uses.
+export const ZONE_SELECT = 'id, name, lat, lng';
+export const MapZone = z
+  .object({ id: z.guid(), name: z.string(), lat: z.number(), lng: z.number() })
+  .transform(({ lat, lng, ...zone }) => ({ ...zone, at: { lat, lng } satisfies LatLng }));
+export type MapZone = z.infer<typeof MapZone>;
+
+export type MapPosition = { x: number; y: number };
+
+// Frames a city's points in a box `aspect` (width / height) wide, with `margin` of the box kept clear
+// on every side. Positions are fractions of the box: x from the west edge, y from the north edge.
+// Both axes share one scale (a kilometre east is as long as a kilometre north), so the city keeps its
+// shape. Null when there is nothing to frame.
+export function mapFrame(
+  points: readonly LatLng[],
+  aspect: number,
+  margin = 0.08,
+): ((p: LatLng) => MapPosition) | null {
+  if (points.length === 0) return null;
+  const lats = points.map((p) => p.lat);
+  const lngs = points.map((p) => p.lng);
+  const north = Math.max(...lats);
+  const south = Math.min(...lats);
+  const west = Math.min(...lngs);
+  const east = Math.max(...lngs);
+  // Local flat projection: a degree of longitude shrinks with the cosine of the latitude.
+  const squeeze = Math.cos((((north + south) / 2) * Math.PI) / 180);
+  const spanX = (east - west) * squeeze;
+  const spanY = north - south;
+  const room = 1 - 2 * margin;
+  // Box units: the height is 1, the width is `aspect`. The tighter axis sets the scale.
+  const scale = Math.min(spanX > 0 ? (aspect * room) / spanX : Infinity, spanY > 0 ? room / spanY : Infinity);
+  const k = Number.isFinite(scale) ? scale : 0;
+  const midX = ((east + west) / 2) * squeeze;
+  const midY = (north + south) / 2;
+  return (p) => ({
+    x: 0.5 + ((p.lng * squeeze - midX) * k) / aspect,
+    y: 0.5 - (p.lat - midY) * k,
+  });
+}
