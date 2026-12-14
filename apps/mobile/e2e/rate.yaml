@@ -25,13 +25,21 @@ appId: ${APP_ID}
 - tapOn:
     text: "ALLOW"
     optional: true
-- extendedWaitUntil:
-    visible: "disparar"
-    timeout: 10000
-- tapOn: "disparar"
-- extendedWaitUntil:
-    visible: "vale"
-    timeout: 30000
+# The emulated lenses sometimes never answer; the app then gives up ("sin foto"): try again.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          text: "otra vez"
+          optional: true
+      - extendedWaitUntil:
+          visible: "disparar"
+          timeout: 10000
+      - tapOn: "disparar"
+      - extendedWaitUntil:
+          visible: "vale|sin foto"
+          timeout: 40000
+      - assertVisible: "vale"
 - tapOn: "vale"
 - extendedWaitUntil:
     visible: "parada 1 de la noche"

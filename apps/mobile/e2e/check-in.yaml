@@ -32,5 +32,6 @@ appId: ${APP_ID}
     optional: true
 - extendedWaitUntil:
     visible: "vale|sin foto"
-    timeout: 15000
+    # Up to the app's two capture timeouts (one per lens) on a slow emulator.
+    timeout: 40000
 - takeScreenshot: 2-result
