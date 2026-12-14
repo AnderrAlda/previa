@@ -7,6 +7,10 @@ appId: ${APP_ID}
 ---
 - runFlow: sign-in.yaml
 - tapOn: "check-in"
+# Expo Go asks again, per project, for the location granted at launch (Android).
+- tapOn:
+    text: "ALLOW"
+    optional: true
 - extendedWaitUntil:
     visible: "La Polilla Insomne"
     timeout: 10000
