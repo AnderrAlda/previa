@@ -18,10 +18,12 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
 }
 
 // The first photo of the night with the film-camera date burnt into the corner.
-export function NightCard({ photo, stamp, title }: { photo: string | null; stamp: string; title: string }) {
+type NightCardProps = { photo: string | null; stamp: string; title: string; onLoaded?: () => void };
+
+export function NightCard({ photo, stamp, title, onLoaded }: NightCardProps) {
   return (
     <Frame label={`${title}, ${stamp}`}>
-      {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" onLoad={onLoaded} onError={onLoaded} /> : null}
       <View style={styles.bottom}>
         <Text variant="stamp" tone="accent">
           {stamp}

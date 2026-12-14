@@ -16,6 +16,8 @@ type Props = {
   path: string;
   // The picture for stories; it is what the image export captures.
   card: ReactNode;
+  // False while the card still loads a photo, so the export never catches an empty frame.
+  ready?: boolean;
 };
 
 type Status = 'idle' | 'busy' | 'copied' | 'failed';
@@ -28,7 +30,7 @@ const STATUS_NOTE: Record<Status, string | null> = {
 };
 
 // A share button and its sheet: the card as an image, and a deep link into the app.
-export function ShareButton({ label, name, message, path, card }: Props) {
+export function ShareButton({ label, name, message, path, card, ready = true }: Props) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const shot = useRef<ComponentRef<typeof View>>(null);
@@ -39,6 +41,8 @@ export function ShareButton({ label, name, message, path, card }: Props) {
     try {
       setStatus(await action());
     } catch (e) {
+      // Closing the share sheet without picking an app is not a failure.
+      if (e instanceof Error && e.name === 'AbortError') return setStatus('idle');
       console.warn('share failed', e);
       setStatus('failed');
     }
@@ -52,7 +56,7 @@ export function ShareButton({ label, name, message, path, card }: Props) {
   return (
     <>
       <Button variant="ghost" label={label} onPress={() => setOpen(true)} />
-      <Sheet visible={open} onClose={close} title="compartir">
+      <Sheet visible={open} onClose={close} title="para tus historias">
         <View ref={shot} collapsable={false} style={styles.card} testID="share-card">
           {card}
         </View>
@@ -62,7 +66,7 @@ export function ShareButton({ label, name, message, path, card }: Props) {
         <View style={styles.actions}>
           <Button
             label="compartir imagen"
-            disabled={status === 'busy'}
+            disabled={status === 'busy' || !ready}
             onPress={() => void run(async () => (await shareImage(shot, name), 'idle'))}
           />
           <Button

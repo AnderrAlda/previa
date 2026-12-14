@@ -40,14 +40,15 @@ export default function NightScreen() {
 // Only the author shares a night: the photos are theirs to post.
 function ShareNight({ night }: { night: NightPage }) {
   const me = useOwnProfile().data;
+  const first = night.stops[0];
+  const [loaded, setLoaded] = useState(!first);
   if (!me) return null;
   const share = nightShare(night, me.username);
-  const first = night.stops[0];
   const title = nightDateLabel(night.nightOf);
   const card = (
-    <NightCard photo={first?.urls.front ?? null} stamp={first ? filmStamp(first.at, night.timeZone) : title} title={title} />
+    <NightCard photo={first?.urls.front ?? null} stamp={first ? filmStamp(first.at, night.timeZone) : title} title={title} onLoaded={() => setLoaded(true)} />
   );
-  return <ShareButton label="compartir" name={`previa-noche-${night.nightOf}`} message={share.message} path={share.path} card={card} />;
+  return <ShareButton label="compartir" name={`previa-noche-${night.nightOf}`} message={share.message} path={share.path} card={card} ready={loaded} />;
 }
 
 function Entry({ night }: { night: NightPage }) {

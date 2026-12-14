@@ -15,4 +15,5 @@
 ## Gotchas
 
 - Links are `Linking.createURL(path)`: `previa://…` on the phone, the page origin on the web. Local `expo serve` has no SPA fallback, so the test opens links by pushState, not cold.
+- The sheet is titled `para tus historias`. The image button waits for the night photo to load (`ready`). Under Expo Go links are `exp://…`; `previa://` only in a build.
 - The sheet backdrop (`cerrar`) is under the sheet in the middle: tap it near the top.
