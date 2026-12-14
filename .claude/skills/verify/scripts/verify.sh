@@ -211,11 +211,18 @@ flow() {
   mkdir -p "$out"
   log "flow $(basename "${file:=$MOBILE/e2e/tabs.yaml}") on $platform -> $out"
   # takeScreenshot names land under $out/<date>/<flow>/takeScreenshot/; copied up to $out.
+  local rc=0
   "$MAESTRO" --device "$device" test "$file" -e APP_ID="$app" -e APP_URL="exp://127.0.0.1:$APP_PORT" -e MAIL_URL="$MAIL" \
     -e OTP_URL="${VERIFY_REMOTE_URL:-}" -e OTP_KEY="${VERIFY_REMOTE_SERVICE_KEY:-}" \
-    --test-output-dir "$out" --debug-output "$out/maestro"
+    --test-output-dir "$out" --debug-output "$out/maestro" || rc=$?
+  # Maestro writes every -e value in plain text to its debug output (commands.json): no file
+  # holding the service key may stay in the evidence, which CI uploads as an artifact.
+  if [[ -n ${VERIFY_REMOTE_SERVICE_KEY:-} ]]; then
+    { grep -rlF --null -- "$VERIFY_REMOTE_SERVICE_KEY" "$out" || true; } | xargs -0r rm -f --
+  fi
   find "$out" -path '*/takeScreenshot/*.png' -exec cp {} "$out/" \;
   ls "$out"/*.png
+  return $rc
 }
 
 down() {

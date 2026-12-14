@@ -6,7 +6,7 @@ set -euo pipefail
 E2E=$(cd "$(dirname "$0")" && pwd)
 VERIFY=$E2E/../../../.claude/skills/verify/scripts/verify.sh
 export JAVA_HOME=${JAVA_HOME_17_arm64:-${JAVA_HOME_17_X64:-$JAVA_HOME}}
-curl -fsSL https://get.maestro.mobile.dev | bash
+# Maestro comes from its own workflow step, before the secrets are in the environment.
 export PATH=$HOME/.maestro/bin:$PATH
 
 udid=$(xcrun simctl list devices available -j | node -e '

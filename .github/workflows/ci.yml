@@ -133,11 +133,10 @@ jobs:
     if: needs.ios-secrets.outputs.ok == 'true'
     runs-on: macos-15
     timeout-minutes: 45
-    env:
-      VERIFY_REMOTE_URL: ${{ secrets.SUPABASE_TEST_URL }}
-      VERIFY_REMOTE_ANON_KEY: ${{ secrets.SUPABASE_TEST_ANON_KEY }}
-      VERIFY_REMOTE_SERVICE_KEY: ${{ secrets.SUPABASE_TEST_SERVICE_ROLE_KEY }}
-      VERIFY_REMOTE_DB_URL: ${{ secrets.SUPABASE_TEST_DB_URL }}
+    # One hosted test project for every branch: one run at a time resets it.
+    concurrency:
+      group: e2e-ios-hosted
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -146,11 +145,20 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install Maestro
+        run: curl -fsSL https://get.maestro.mobile.dev | bash
+      # The secrets reach only this step (not pnpm install nor the Maestro installer).
       - run: apps/mobile/e2e/ios-ci.sh
+        env:
+          VERIFY_REMOTE_URL: ${{ secrets.SUPABASE_TEST_URL }}
+          VERIFY_REMOTE_ANON_KEY: ${{ secrets.SUPABASE_TEST_ANON_KEY }}
+          VERIFY_REMOTE_SERVICE_KEY: ${{ secrets.SUPABASE_TEST_SERVICE_ROLE_KEY }}
+          VERIFY_REMOTE_DB_URL: ${{ secrets.SUPABASE_TEST_DB_URL }}
+      # Screenshots only: Maestro's debug output echoes its -e values (verify.sh also scrubs it).
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-ios
-          path: .verify/runs/
+          path: .verify/runs/**/*.png
       - if: failure()
         run: tail -n 50 .verify/server.log

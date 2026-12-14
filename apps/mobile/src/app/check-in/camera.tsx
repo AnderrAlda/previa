@@ -85,27 +85,37 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
     }
   }
 
+  // Bumped per capture and on timeout, so a shot that lands late is dropped.
+  const attempt = useRef(0);
+
   // A lens that never gets ready or a shot that never lands must not leave the screen
   // stuck mid-capture: after a while it fails and offers another go.
+  const phase = capture.phase;
   useEffect(() => {
-    if (capture.phase !== 'front' && capture.phase !== 'back') return;
-    const timer = setTimeout(() => setCapture({ phase: 'failed' }), SHOT_TIMEOUT_MS);
+    if (phase !== 'warming' && phase !== 'front' && phase !== 'back') return;
+    const timer = setTimeout(() => {
+      attempt.current += 1;
+      setCapture((c) => (c.phase === phase ? { phase: 'failed' } : c));
+    }, SHOT_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [capture.phase]);
+  }, [phase]);
 
   async function shootFront() {
+    const mine = ++attempt.current;
     setCapture({ phase: 'front' });
     const at = new Date();
     const front = await take();
-    // A shot that lands after the timeout is dropped.
-    setCapture((c) => (c.phase !== 'front' ? c : front ? { phase: 'back', front, at } : { phase: 'failed' }));
+    if (mine !== attempt.current) return;
+    setCapture(front ? { phase: 'back', front, at } : { phase: 'failed' });
   }
 
   async function onReady() {
     if (capture.phase === 'warming') setCapture({ phase: 'aiming' });
     if (capture.phase !== 'back') return;
+    const mine = attempt.current;
     const back = await take();
-    setCapture((c) => (c.phase !== 'back' ? c : back ? { ...c, phase: 'done', back } : { phase: 'failed' }));
+    if (mine !== attempt.current) return;
+    setCapture(back ? { ...capture, phase: 'done', back } : { phase: 'failed' });
   }
 
   if (capture.phase === 'done') {

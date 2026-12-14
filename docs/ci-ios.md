@@ -41,6 +41,13 @@ no guardes nada en él.**
 
 Ninguna de estas claves va al repo: solo viven en los secretos de Actions.
 
+Salvaguardas: antes del primer reset, `native.sh` comprueba que `SUPABASE_TEST_DB_URL` es del
+mismo proyecto que `SUPABASE_TEST_URL` y que ese proyecto no tiene usuarios fuera de
+`@previa.test`; si no, se niega a borrar nada. Los secretos solo llegan al paso que corre los
+flujos, el artefacto `e2e-ios` lleva solo capturas, y dos ejecuciones nunca resetean el
+proyecto a la vez (`concurrency: e2e-ios-hosted`). Si quieres además aprobar cada ejecución,
+mueve los secretos a un *environment* con revisores obligatorios.
+
 ## Cómo funciona
 
 - `apps/mobile/e2e/ios-ci.sh`: instala Maestro, arranca un simulador de iPhone con Expo Go (la
