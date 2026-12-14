@@ -5,8 +5,9 @@ set -euo pipefail
 E2E=$(cd "$(dirname "$0")" && pwd)
 VERIFY=$E2E/../../../.claude/skills/verify/scripts/verify.sh
 # Left running, Metro, Maestro or the emulator keep the runner's step open until the job times
-# out: stop all of them here, keeping the flows' exit code.
-trap '"$VERIFY" down; pkill -9 -f maestro; pkill -9 -f qemu-system; adb kill-server; true' EXIT
+# out: stop all of them here, keeping the flows' exit code (set +e: under errexit a pkill that
+# matches nothing would end the trap with status 1).
+trap 'rc=$?; set +e; "$VERIFY" down; pkill -9 -f maestro; pkill -9 -f qemu-system; adb kill-server; exit $rc' EXIT
 curl -fsSL -o /tmp/expo-go.apk "$("$E2E/scripts/expo-go-url.sh" androidClientUrl)"
 adb install -r /tmp/expo-go.apk
 "$VERIFY" up native
