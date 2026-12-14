@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapFrame, MapZone, ZONE_SELECT } from './map';
+import { closeBy, mapFrame, MapZone, ZONE_SELECT } from './map';
 
 const SOL = { lat: 40.4168, lng: -3.7038 };
 const MALASANA = { lat: 40.426, lng: -3.7045 };
@@ -54,5 +54,26 @@ describe('MapZone', () => {
     const row = { id: 'd0000000-0000-0000-0000-000000000001', name: 'Sol', lat: 40.4168, lng: -3.7038 };
     expect(MapZone.parse(row)).toEqual({ id: row.id, name: 'Sol', at: SOL });
     expect(ZONE_SELECT).toBe('id, name, lat, lng');
+  });
+});
+
+describe('closeBy', () => {
+  const dots = [
+    { id: 'a', x: 100, y: 100 },
+    { id: 'b', x: 130, y: 100 },
+    { id: 'c', x: 110, y: 105 },
+    { id: 'd', x: 200, y: 100 },
+  ];
+
+  it('is the tapped dot first, then the ones under the same finger, nearest first', () => {
+    expect(closeBy(dots, 0, 44).map((d) => d.id)).toEqual(['a', 'c', 'b']);
+  });
+
+  it('is only the tapped dot when nothing is near', () => {
+    expect(closeBy(dots, 3, 44).map((d) => d.id)).toEqual(['d']);
+  });
+
+  it('is nothing for an index out of range', () => {
+    expect(closeBy(dots, 9, 44)).toEqual([]);
   });
 });

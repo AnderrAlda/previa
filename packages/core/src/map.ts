@@ -41,3 +41,14 @@ export function mapFrame(
     y: 0.5 - (p.lat - midY) * k,
   });
 }
+
+// The items whose dots lie within `reach` (in the same units as the positions) of the item at `index`,
+// that one first and then the nearest: what a finger on that dot may have meant.
+export function closeBy<T extends { x: number; y: number }>(items: readonly T[], index: number, reach: number): T[] {
+  const me = items[index];
+  if (!me) return [];
+  const away = (t: T) => Math.hypot(t.x - me.x, t.y - me.y);
+  return items
+    .filter((t, i) => i === index || away(t) < reach)
+    .sort((a, b) => (a === me ? -1 : b === me ? 1 : away(a) - away(b)));
+}

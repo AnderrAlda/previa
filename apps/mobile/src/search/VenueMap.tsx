@@ -1,6 +1,6 @@
-import { heatLevel, mapFrame, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
+import { closeBy, heatLevel, mapFrame, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { KIND_LABEL } from '../check-in/labels';
 import { color, radius, size, space } from '../theme';
@@ -28,11 +28,28 @@ export function VenueMap({
   const [chosenId, setChosenId] = useState<VenueId | null>(null);
   const [width, setWidth] = useState(0);
   const at = mapFrame([...venues.map((v) => v.at), ...zones.map((z) => z.at)], ASPECT);
-  const chosen = venues.find((v) => v.id === chosenId);
+  const dots = drawOrder(venues, people, chosenId);
+  // Dots overlap in a busy street: the card lists every venue under the finger, the tapped one first.
+  const height = width / ASPECT;
+  const placed = at && width > 0 ? dots.map((d) => ({ ...d, x: at(d.venue.at).x * width, y: at(d.venue.at).y * height })) : [];
+  const chosen = closeBy(
+    placed,
+    placed.findIndex((d) => d.venue.id === chosenId),
+    size.touch,
+  ).map((d) => d.venue);
+  // A filter can take the chosen venue off the map: forget it, so it does not pop back later.
+  const gone = chosenId !== null && !venues.some((v) => v.id === chosenId);
+  useEffect(() => {
+    if (gone) setChosenId(null);
+  }, [gone]);
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.map} testID="venue-map" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View
+        style={styles.map}
+        testID="venue-map"
+        accessibilityLabel="mapa de sitios"
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {GRID.map((i) => (
           <View key={`h${i}`} style={[styles.lineH, { top: `${(i * 100) / 6}%` }]} />
         ))}
@@ -60,7 +77,7 @@ export function VenueMap({
             })
           : null}
         {at
-          ? drawOrder(venues, people, chosenId).map(({ venue: v, heat }) => {
+          ? dots.map(({ venue: v, heat }) => {
               const p = at(v.at);
               const dot = 8 + heat.level * 3;
               const on = v.id === chosenId;
@@ -94,29 +111,32 @@ export function VenueMap({
           </View>
         ) : null}
       </View>
-      {chosen ? (
-        <Card
-          label={`abrir ${chosen.name}`}
-          onPress={() => router.push({ pathname: '/venue/[id]', params: { id: chosen.id } })}
-        >
-          <View style={styles.cardTop}>
-            <Text variant="headline" numberOfLines={1} style={styles.name}>
-              {chosen.name}
-            </Text>
-            {chosen.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
-            <Icon name="forward" size={16} tone="muted" />
-          </View>
-          <Text variant="label" tone="muted">
-            {KIND_LABEL[chosen.kind]}
-          </Text>
-          <Heat people={people(chosen.id)} />
-        </Card>
+      {chosen.length > 0 ? (
+        chosen.map((v) => <VenueCard key={v.id} venue={v} people={people(v.id)} />)
       ) : (
         <Text variant="label" tone="muted">
           toca un punto para ver el sitio.
         </Text>
       )}
     </View>
+  );
+}
+
+function VenueCard({ venue, people }: { venue: MapVenue; people: number }) {
+  return (
+    <Card label={`abrir ${venue.name}`} onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}>
+      <View style={styles.cardTop}>
+        <Text variant="headline" numberOfLines={1} style={styles.name}>
+          {venue.name}
+        </Text>
+        {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
+        <Icon name="forward" size={16} tone="muted" />
+      </View>
+      <Text variant="label" tone="muted">
+        {KIND_LABEL[venue.kind]}
+      </Text>
+      <Heat people={people} />
+    </Card>
   );
 }
 

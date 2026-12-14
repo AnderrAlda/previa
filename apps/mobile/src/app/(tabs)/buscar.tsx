@@ -9,7 +9,7 @@ import {
   type VibeQuery,
 } from '@previa/core';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
@@ -123,8 +123,8 @@ export default function BuscarScreen() {
               <Button variant="ghost" label="quitar filtros" onPress={() => setQuery({})} />
             </View>
           )}
-          {results.isError ? null : view === 'mapa' ? (
-            mapped.isError ? (
+          {view === 'mapa' ? (
+            results.isError && !empty ? null : mapped.isError ? (
               <View style={styles.count}>
                 <Text tone="muted" accessibilityLiveRegion="polite">
                   no hemos podido cargar el mapa.
@@ -136,7 +136,7 @@ export default function BuscarScreen() {
             ) : (
               <Skeleton height={MAP_SKELETON} />
             )
-          ) : !hits ? (
+          ) : results.isError ? null : !hits ? (
             <Skeleton height={HIT_HEIGHT} />
           ) : hits.length === 0 ? (
             empty ? null : <Text tone="muted">nada encaja. quita algún filtro.</Text>
@@ -166,12 +166,15 @@ function useMapVenues(
   enabled: boolean,
 ) {
   const venues = useCityVenues(enabled ? cityId : undefined);
+  // While a new filter is asked, the map keeps the dots it has instead of blinking out.
+  const last = useRef<MapVenue[] | undefined>(undefined);
   const matching = hits ? new Set(hits.map((h) => h.id)) : null;
-  const data: MapVenue[] | undefined =
-    !venues.data || hits === undefined
-      ? undefined
-      : venues.data.flatMap((v) => (v.at && (!matching || matching.has(v.id)) ? [{ ...v, at: v.at }] : []));
-  return { data, isError: venues.isError, refetch: venues.refetch };
+  if (venues.data && hits !== undefined) {
+    last.current = venues.data.flatMap((v) =>
+      v.at && (!matching || matching.has(v.id)) ? [{ ...v, at: v.at }] : [],
+    );
+  }
+  return { data: venues.data ? last.current : undefined, isError: venues.isError, refetch: venues.refetch };
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
