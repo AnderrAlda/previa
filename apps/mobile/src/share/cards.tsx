@@ -4,7 +4,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { color, radius, space } from '../theme';
 import { Avatar, Icon, Text } from '../ui';
 
-// Story-shaped (9:16) pictures for the share sheet. Black, one accent, the name small in a corner.
+// Story-shaped (9:16) pictures for the share sheet. Black, one accent, the name small in the top corner and the stamp in the bottom one.
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {
   return (
@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
   body: { flex: 1, padding: space.md, gap: space.sm, justifyContent: 'center' },
   center: { alignItems: 'center' },
   bottom: { position: 'absolute', right: space.sm, bottom: space.sm },
-  logo: { position: 'absolute', left: space.sm, bottom: space.sm },
+  logo: { position: 'absolute', left: space.sm, top: space.sm },
 });

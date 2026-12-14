@@ -44,6 +44,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Diary](./diary.md) covers `tus noches` in `tú` and the night page `night/<id>`: route, reel with hours, company and review.
 - [Presence](./presence.md) covers `noche` with friends by neighbourhood, ghost mode in `ajustes`, and the 6-hour expiry.
 - [Social](./social.md) covers reactions and comments under a night at `night/<id>`: who reacted (never a count), the comment filter, removing comments.
+- [Share](./share.md) covers `compartir` on a night (author only), a list and a profile: the story card, its PNG and the deep link; a list that is not public shares only the padlock and the hook.
 - [Routes](./routes.md) covers `guardar ruta` on another user's night and `rutas guardadas` in `listas`, with stops at hidden venues left out.
 - [Locals](./locals.md) covers the local badge next to a review and on profiles.
 - [Badges](./badges.md) covers `insignias` in `tú`: earned and locked badges worked out from your diary.
