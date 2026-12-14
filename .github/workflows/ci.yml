@@ -97,11 +97,11 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          # A phone-sized screen (the default AVD is 320x640): the flows assume one.
-          profile: pixel_7
           disable-animations: true
           # rate.yaml takes a real photo with both lenses (back, then front): emulate both.
-          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          # -skin: a phone-shaped screen at the default AVD's low density (320x640 by default; a
+          # pixel_7 profile renders 1080x2400 in software and the launcher stops responding).
+          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated -skin 432x936
           script: apps/mobile/e2e/android-ci.sh
       - if: always()
         uses: actions/upload-artifact@v4
