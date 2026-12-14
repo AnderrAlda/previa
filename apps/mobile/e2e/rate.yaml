@@ -68,15 +68,23 @@ appId: ${APP_ID}
     element: "informal"
 - tapOn: "informal"
 - tapOn: "cola"
+# Both hour rows share labels and only part of the form is on screen: centre the second
+# heading and pick each hour by the heading above it.
+- scrollUntilVisible:
+    element: "se vacía a las"
+    centerElement: true
 - tapOn:
     text: "1h"
-    index: 0
+    below: "se llena a las"
 - tapOn:
     text: "5h"
-    index: 1
+    below: "se vacía a las"
 - scrollUntilVisible:
     element: "para bailar"
 - tapOn: "para bailar"
+- scrollUntilVisible:
+    element:
+      id: review
 - tapOn:
     id: review
 - inputText: vinilo bueno y buen rollo
