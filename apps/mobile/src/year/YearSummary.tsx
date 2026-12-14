@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GENRE_LABEL } from '../check-in/labels';
 import { color, radius, space } from '../theme';
 import { Button, Text } from '../ui';
-import { shareImage } from './shareImage';
+import { shareImage } from '../share/shareImage';
 
 type Slide = { id: string; label: string; value: string; detail?: string | undefined; nightId?: string | undefined };
 
@@ -54,7 +54,7 @@ export function YearSummary({ stats }: { stats: YearStats }) {
   async function onShare() {
     setShare('busy');
     try {
-      await shareImage(card, `previa-${stats.year}-${slide.id}`);
+      await shareImage(card, `previa-${stats.year}-${slide.id}`, 'tu año de noche');
       setShare('idle');
     } catch (e) {
       console.warn('share image failed', e);

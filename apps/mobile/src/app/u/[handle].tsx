@@ -7,6 +7,7 @@ import { color, size, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { ProfileHeader } from '../../profile/ProfileHeader';
 import { Reveal } from '../../secret/Reveal';
+import { ShareProfile } from '../../share/ShareProfile';
 import { Button, Icon, Screen, Text, TopBar, type IconName } from '../../ui';
 
 export default function UserScreen() {
@@ -103,6 +104,7 @@ function UserProfile({ page }: { page: UserPage }) {
           </View>
         )}
         {follow.isError && <Text tone="muted">no ha salido. prueba otra vez.</Text>}
+        <ShareProfile profile={profile} label="compartir perfil" />
       </ProfileHeader>
 
       <View style={styles.section}>

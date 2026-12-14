@@ -1,8 +1,7 @@
 import { badgeBoard, type Profile } from '@previa/core';
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { ProfileBadges } from '../../badges/Badges';
 import { useUserPage } from '../../data/follows';
 import { useMyLists } from '../../data/lists';
@@ -12,6 +11,7 @@ import { signOut } from '../../lib/auth';
 import { ListGrid } from '../../lists/ListCard';
 import { NightGrid } from '../../profile/NightGrid';
 import { ProfileHeader } from '../../profile/ProfileHeader';
+import { ShareProfile } from '../../share/ShareProfile';
 import { ProfileStats } from '../../stats/ProfileStats';
 import { space } from '../../theme';
 import { Button, ListRow, Screen, Segmented, Text } from '../../ui';
@@ -22,10 +22,6 @@ const TABS = [
   { value: 'listas', label: 'listas' },
   { value: 'sitios', label: 'sitios' },
 ] as const;
-
-function shareProfile(username: string) {
-  Share.share({ message: Linking.createURL(`/u/${username}`) }).catch((e) => console.warn('share failed', e));
-}
 
 export default function TuScreen() {
   const profile = useOwnProfile();
@@ -72,7 +68,7 @@ function Header({ profile }: { profile: Profile }) {
   const badges = diary ? badgeBoard(diary).earned.map((b) => b.title) : [];
   return (
     <ProfileHeader profile={profile} counts={page ?? undefined} badges={badges}>
-      <Button variant="ghost" label="compartir tu perfil" onPress={() => shareProfile(profile.username)} />
+      <ShareProfile profile={profile} label="compartir tu perfil" />
     </ProfileHeader>
   );
 }

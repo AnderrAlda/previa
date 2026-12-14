@@ -1,11 +1,14 @@
-import { DataFailure, NIGHT_REVIEW_MAX, nightDateLabel, NightId, routeLabel, stopTimeLabel } from '@previa/core';
+import { DataFailure, filmStamp, NIGHT_REVIEW_MAX, nightDateLabel, NightId, nightShare, routeLabel, stopTimeLabel } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFriends, useNight, useSaveNightReview, useToggleCompanion, type NightPage } from '../../data/nights';
 import { useSaveRoute, useSavedRoutes } from '../../data/routes';
+import { useOwnProfile } from '../../data/queries';
 import { useMyId } from '../../lib/auth';
 import { NightSocial } from '../../night/Social';
+import { NightCard } from '../../share/cards';
+import { ShareButton } from '../../share/ShareButton';
 import { color, radius, space } from '../../theme';
 import { Button, Chip, Screen, Text, TextField, TopBar } from '../../ui';
 
@@ -34,6 +37,20 @@ export default function NightScreen() {
   );
 }
 
+// Only the author shares a night: the photos are theirs to post.
+function ShareNight({ night }: { night: NightPage }) {
+  const me = useOwnProfile().data;
+  const first = night.stops[0];
+  const [loaded, setLoaded] = useState(!first);
+  if (!me) return null;
+  const share = nightShare(night, me.username);
+  const title = nightDateLabel(night.nightOf);
+  const card = (
+    <NightCard photo={first?.urls.front ?? null} stamp={first ? filmStamp(first.at, night.timeZone) : title} title={title} onLoaded={() => setLoaded(true)} />
+  );
+  return <ShareButton label="compartir" name={`previa-noche-${night.nightOf}`} message={share.message} path={share.path} card={card} ready={loaded} />;
+}
+
 function Entry({ night }: { night: NightPage }) {
   const mine = useMyId() === night.owner;
   const route = routeLabel(night.stops);
@@ -42,7 +59,7 @@ function Entry({ night }: { night: NightPage }) {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text variant="title">{nightDateLabel(night.nightOf)}</Text>
       {route ? <Text>{route}</Text> : null}
-      {mine ? null : <SaveRoute night={night} />}
+      {mine ? <ShareNight night={night} /> : <SaveRoute night={night} />}
 
       {/* Numbered by what the viewer sees, so a stop hidden from them leaves no gap. */}
       <ScrollView horizontal contentContainerStyle={styles.reel} accessibilityLabel="carrete de la noche">
