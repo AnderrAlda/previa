@@ -19,6 +19,7 @@ export * from './nights';
 export * from './night-social';
 export * from './feed';
 export * from './secret';
+export * from './share';
 export * from './search';
 export * from './routes';
 export * from './locals';
