@@ -8,6 +8,11 @@ appId: ${APP_ID}
     # Granted at launch: granting later restarts the app.
     permissions:
       camera: allow
+      location: allow
+# At La Polilla Insomne (seed), so check-in lists the seed's Madrid venues.
+- setLocation:
+    latitude: 40.4203
+    longitude: -3.7052
 # Opening the link while Expo Go's home screen is still launching times out.
 - stopApp
 - openLink: ${APP_URL}
