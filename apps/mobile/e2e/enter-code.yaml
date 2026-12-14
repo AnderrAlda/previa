@@ -13,14 +13,19 @@ appId: ${APP_ID}
 - setLocation:
     latitude: 40.4203
     longitude: -3.7052
-# Opening the link while Expo Go's home screen is still launching times out.
-- stopApp
-- openLink: ${APP_URL}
-# clearState wipes Expo Go too, so its developer-menu intro sheet comes back
-# over the app and hides it from Maestro until dismissed.
-- extendedWaitUntil:
-    visible: "Continue|ya tengo cuenta"
-    timeout: 180000
+# Opening the link while Expo Go's home screen is still launching times out. On a slow
+# emulator the old task's teardown can still kill the process the link starts, leaving the
+# launcher on screen: open it again.
+- retry:
+    maxRetries: 2
+    commands:
+      - stopApp
+      - openLink: ${APP_URL}
+      # clearState wipes Expo Go too, so its developer-menu intro sheet comes back
+      # over the app and hides it from Maestro until dismissed.
+      - extendedWaitUntil:
+          visible: "Continue|ya tengo cuenta"
+          timeout: 120000
 - tapOn:
     text: "Continue"
     optional: true
