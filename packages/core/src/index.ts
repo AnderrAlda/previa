@@ -23,6 +23,7 @@ export * from './search';
 export * from './routes';
 export * from './locals';
 export * from './heat';
+export * from './map';
 export * from './badges';
 export * from './stats';
 export * from './account';

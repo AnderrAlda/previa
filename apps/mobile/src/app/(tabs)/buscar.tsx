@@ -4,22 +4,31 @@ import {
   formatEuros,
   isEmptyVibeQuery,
   MUSIC_GENRES,
+  type CityId,
   type VibeHit,
   type VibeQuery,
 } from '@previa/core';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
 import { useVenueHeat } from '../../data/heat';
-import { useVenueCovers, useVibeSearch } from '../../data/search';
+import { useCityZones, useVenueCovers, useVibeSearch } from '../../data/search';
+import { useCityVenues } from '../../data/venues';
+import { VenueMap, type MapVenue } from '../../search/VenueMap';
 import { color, radius, space } from '../../theme';
-import { Button, Chip, Heat, Icon, Screen, Skeleton, Text } from '../../ui';
+import { Button, Chip, Heat, Icon, Screen, Segmented, Skeleton, Text } from '../../ui';
 
 const DRINK_CEILINGS = [500, 800, 1200] as const;
 const SUGGESTIONS = 5;
 const HIT_HEIGHT = 96;
+const MAP_SKELETON = 440;
+const VIEWS = [
+  { value: 'lista', label: 'lista' },
+  { value: 'mapa', label: 'mapa' },
+] as const;
+type ViewMode = (typeof VIEWS)[number]['value'];
 
 const toggle = <T,>(list: readonly T[] | undefined, item: T): T[] =>
   list?.includes(item) ? list.filter((x) => x !== item) : [...(list ?? []), item];
@@ -27,13 +36,16 @@ const toggle = <T,>(list: readonly T[] | undefined, item: T): T[] =>
 export default function BuscarScreen() {
   const city = useOwnProfile().data?.city;
   const [query, setQuery] = useState<VibeQuery>({});
+  const [view, setView] = useState<ViewMode>('lista');
   const results = useVibeSearch(city?.id, query);
   const empty = isEmptyVibeQuery(query);
   // With nothing chosen, the best-rated venues of the city stand in as suggestions.
   const hits = empty ? results.data?.slice(0, SUGGESTIONS) : results.data;
-  const ids = hits?.map((hit) => hit.id) ?? [];
+  const mapped = useMapVenues(city?.id, empty ? null : results.data, view === 'mapa');
+  const zones = useCityZones(view === 'mapa' ? city?.id : undefined);
+  const ids = view === 'mapa' ? (mapped.data?.map((v) => v.id) ?? []) : (hits?.map((hit) => hit.id) ?? []);
   const heat = useVenueHeat(ids);
-  const covers = useVenueCovers(ids);
+  const covers = useVenueCovers(view === 'mapa' ? [] : ids);
   const set = (patch: Partial<VibeQuery>) => setQuery((q) => ({ ...q, ...patch }));
 
   return (
@@ -41,6 +53,7 @@ export default function BuscarScreen() {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text variant="title">buscar</Text>
         <Text tone="muted">{city ? `qué te apetece esta noche en ${city.name}.` : '…'}</Text>
+        <Segmented label="ver como" options={VIEWS} value={view} onChange={setView} />
 
         <Group title="música">
           {MUSIC_GENRES.map((g) => (
@@ -101,7 +114,7 @@ export default function BuscarScreen() {
               <Button variant="ghost" label="reintentar" onPress={() => void results.refetch()} />
             </View>
           ) : empty ? (
-            <Text tone="muted">elige algo y te decimos dónde.</Text>
+            view === 'mapa' ? null : <Text tone="muted">elige algo y te decimos dónde.</Text>
           ) : (
             <View style={styles.count}>
               <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
@@ -110,7 +123,20 @@ export default function BuscarScreen() {
               <Button variant="ghost" label="quitar filtros" onPress={() => setQuery({})} />
             </View>
           )}
-          {results.isError ? null : !hits ? (
+          {view === 'mapa' ? (
+            results.isError && !empty ? null : mapped.isError ? (
+              <View style={styles.count}>
+                <Text tone="muted" accessibilityLiveRegion="polite">
+                  no hemos podido cargar el mapa.
+                </Text>
+                <Button variant="ghost" label="reintentar" onPress={() => void mapped.refetch()} />
+              </View>
+            ) : mapped.data ? (
+              <VenueMap venues={mapped.data} zones={zones.data ?? []} people={(id) => heat.data?.(id) ?? 0} />
+            ) : (
+              <Skeleton height={MAP_SKELETON} />
+            )
+          ) : results.isError ? null : !hits ? (
             <Skeleton height={HIT_HEIGHT} />
           ) : hits.length === 0 ? (
             empty ? null : <Text tone="muted">nada encaja. quita algún filtro.</Text>
@@ -130,6 +156,25 @@ export default function BuscarScreen() {
       </ScrollView>
     </Screen>
   );
+}
+
+// Every venue of the city the viewer can see (venues RLS hides the secrets of people they don't follow),
+// narrowed to the hits once a filter is on (null: no filter). A venue without coordinates has no place.
+function useMapVenues(
+  cityId: CityId | undefined,
+  hits: readonly VibeHit[] | null | undefined,
+  enabled: boolean,
+) {
+  const venues = useCityVenues(enabled ? cityId : undefined);
+  // While a new filter is asked, the map keeps the dots it has instead of blinking out.
+  const last = useRef<MapVenue[] | undefined>(undefined);
+  const matching = hits ? new Set(hits.map((h) => h.id)) : null;
+  if (venues.data && hits !== undefined) {
+    last.current = venues.data.flatMap((v) =>
+      v.at && (!matching || matching.has(v.id)) ? [{ ...v, at: v.at }] : [],
+    );
+  }
+  return { data: venues.data ? last.current : undefined, isError: venues.isError, refetch: venues.refetch };
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
