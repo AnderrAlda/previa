@@ -41,9 +41,15 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "¿qué tal estuvo\\?"
     timeout: 10000
+# The form is taller than the screen: `guardar` sits at the bottom, the score at the top.
+- scrollUntilVisible:
+    element: "guardar"
 - tapOn: "guardar"
 - assertVisible: "falta: nota, música, edad.*"
 - takeScreenshot: 2-faltan-campos
+- scrollUntilVisible:
+    element: "9"
+    direction: UP
 - tapOn: "9"
 - tapOn: "techno"
 - tapOn: "house"
@@ -75,6 +81,8 @@ appId: ${APP_ID}
     id: review
 - inputText: vinilo bueno y buen rollo
 - hideKeyboard
+- scrollUntilVisible:
+    element: "guardar"
 - tapOn: "guardar"
 - extendedWaitUntil:
     visible: "nota guardada"

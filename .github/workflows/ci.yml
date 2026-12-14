@@ -97,6 +97,8 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          # A phone-sized screen (the default AVD is 320x640): the flows assume one.
+          profile: pixel_7
           disable-animations: true
           # rate.yaml takes a real photo with both lenses (back, then front): emulate both.
           emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
