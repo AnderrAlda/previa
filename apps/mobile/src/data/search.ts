@@ -1,8 +1,10 @@
 import {
   coversByVenue,
   decode,
+  MapZone,
   VenueCover,
   VENUE_COVER_SELECT,
+  ZONE_SELECT,
   VibeHit,
   vibeSearchArgs,
   type CityId,
@@ -51,5 +53,15 @@ export function useVenueCovers(venueIds: readonly VenueId[]) {
     staleTime: 60_000,
     // Changing a filter keeps the photos already shown instead of blanking every card.
     placeholderData: keepPreviousData,
+  });
+}
+
+// The neighbourhoods of a city, to label the map. They never change while the app runs.
+export function useCityZones(cityId: CityId | undefined) {
+  return useQuery({
+    queryKey: ['zones', cityId],
+    queryFn: async () =>
+      decode(z.array(MapZone), await supabase.from('zones').select(ZONE_SELECT).eq('city_id', cityId!)),
+    enabled: cityId !== undefined,
   });
 }
