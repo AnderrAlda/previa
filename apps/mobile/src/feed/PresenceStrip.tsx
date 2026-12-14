@@ -1,9 +1,10 @@
 import { presenceLabel } from '@previa/core';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useUnreadActivity } from '../data/activity';
 import { useFriendsPresence, useGhostMode } from '../data/presence';
-import { space } from '../theme';
-import { Button, Avatar, screenPadding, Skeleton, Text } from '../ui';
+import { color, size, space } from '../theme';
+import { Button, Avatar, Icon, screenPadding, Skeleton, Text } from '../ui';
 
 // The top of the feed: the title, then who is out tonight and roughly where.
 export function PresenceStrip() {
@@ -13,7 +14,10 @@ export function PresenceStrip() {
   return (
     <View style={styles.box}>
       <View style={[styles.stack, screenPadding]}>
-        <Text variant="title">noche</Text>
+        <View style={styles.titleRow}>
+          <Text variant="title">noche</Text>
+          <ActivityBell />
+        </View>
         {ghost.data && <Text tone="muted">vas en modo fantasma. nadie sabe por dónde andas.</Text>}
       </View>
       {people.isError ? (
@@ -56,7 +60,35 @@ export function PresenceStrip() {
   );
 }
 
+// The way into activity, with a dot while something is unread.
+function ActivityBell() {
+  const unread = (useUnreadActivity().data ?? 0) > 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread ? 'actividad, hay cosas nuevas' : 'actividad'}
+      onPress={() => router.push('/activity')}
+      hitSlop={space.sm}
+      style={styles.bell}
+    >
+      <Icon name="bell" />
+      {unread && <View style={styles.dot} />}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bell: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  dot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: color.accent,
+  },
   box: { gap: space.md, paddingBottom: space.sm },
   stack: { gap: space.md },
   row: { flexDirection: 'row', gap: space.md },

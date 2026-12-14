@@ -28,3 +28,4 @@ export * from './map';
 export * from './badges';
 export * from './stats';
 export * from './account';
+export * from './activity';

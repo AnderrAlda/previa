@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useActivityPush } from '../../data/activity';
 import { useGhostMode } from '../../data/presence';
 import { deleteAccount, useMyId } from '../../lib/auth';
 import { space } from '../../theme';
@@ -24,6 +25,7 @@ export default function SettingsScreen() {
       <Text tone="muted">tus amigos dejan de ver por dónde andas, y lo último que publicaste se borra.</Text>
       {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}
       {query.isError && <Button variant="ghost" label="reintentar" onPress={() => void query.refetch()} />}
+      <ActivityPush />
       <Pressable
         testID="audience-link"
         accessibilityRole="button"
@@ -35,6 +37,23 @@ export default function SettingsScreen() {
       </Pressable>
       <DeleteAccount />
     </Screen>
+  );
+}
+
+function ActivityPush() {
+  const { query, toggle } = useActivityPush();
+  return (
+    <>
+      <Toggle
+        testID="activity-push-switch"
+        label="avisos de actividad"
+        on={query.data ?? true}
+        disabled={query.data === undefined}
+        onChange={(on) => toggle.mutate(on)}
+      />
+      <Text tone="muted">te avisamos cuando alguien te sigue, comenta tus noches o se copia tu ruta.</Text>
+      {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}
+    </>
   );
 }
 

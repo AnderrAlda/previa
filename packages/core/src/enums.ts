@@ -28,3 +28,6 @@ export type Ambience = (typeof AMBIENCES)[number];
 
 export const REACTIONS = ['fuego', 'brindis', 'bailazo', 'envidia'] as const;
 export type Reaction = (typeof REACTIONS)[number];
+
+export const ACTIVITY_KINDS = ['follow', 'reaction', 'comment', 'route_save', 'badge'] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];

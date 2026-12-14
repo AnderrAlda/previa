@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CityId, UserId } from './ids.ts';
 import type { PushRequest } from './push.ts';
 
-export const NotificationData = z.object({ url: z.enum(['/check-in']) });
+export const NotificationData = z.object({ url: z.enum(['/check-in', '/activity']) });
 export type NotificationData = z.infer<typeof NotificationData>;
 
 export const NIGHT_PROMPT = {
