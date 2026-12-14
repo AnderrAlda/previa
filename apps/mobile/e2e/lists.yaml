@@ -21,10 +21,13 @@ appId: ${APP_ID}
     visible: "aún no hay sitios. añade el primero."
     timeout: 10000
 - tapOn: "añadir sitio"
-# Expo Go asks again, per project, for the location granted at launch (Android).
-- tapOn:
-    text: "ALLOW"
-    optional: true
+# Expo Go asks again, per project, for the location granted at launch (Android): coarse, then fine.
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          text: "ALLOW"
+          optional: true
 - tapOn:
     id: venue-search
 # Part of the name, so the full-match tap hits the result row and not the search field.
