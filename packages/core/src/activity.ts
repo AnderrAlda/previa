@@ -24,7 +24,7 @@ const Row = z.object({
 type Row = z.infer<typeof Row>;
 
 function describe(r: Row): { text: string; href: string } | null {
-  const night = r.night_id && `/night/${r.night_id}`;
+  const night = r.night_id ? `/night/${r.night_id}` : null;
   switch (r.kind) {
     case 'follow':
       return r.actor && { text: 'te sigue.', href: `/u/${r.actor.username}` };
@@ -33,11 +33,11 @@ function describe(r: Row): { text: string; href: string } | null {
       return night && label ? { text: `reaccionó ${label.emoji} ${label.label} a tu noche.`, href: night } : null;
     }
     case 'comment':
-      return night && { text: r.comment ? `comentó tu noche: «${r.comment.body}»` : 'comentó tu noche.', href: night };
+      return night ? { text: r.comment ? `comentó tu noche: «${r.comment.body}»` : 'comentó tu noche.', href: night } : null;
     case 'route_save':
-      return night && { text: 'se ha copiado tu ruta.', href: night };
+      return night ? { text: 'se ha copiado tu ruta.', href: night } : null;
     case 'badge':
-      return r.city && { text: `insignia nueva: ya eres local de ${r.city.name}.`, href: '/tu' };
+      return r.city && { text: `ya eres local de ${r.city.name}.`, href: '/tu' };
   }
 }
 
@@ -48,7 +48,8 @@ export const Activity = z.array(
       ctx.addIssue({ code: 'custom', message: `activity ${r.id} does not fit its kind ${r.kind}` });
       return z.NEVER;
     }
-    return { id: r.id, kind: r.kind, at: r.created_at, unread: r.read_at === null, actor: r.actor, ...said };
+    const title = r.actor ? `@${r.actor.username}` : 'insignia nueva';
+    return { id: r.id, kind: r.kind, at: r.created_at, unread: r.read_at === null, actor: r.actor, title, ...said };
   }),
 );
 export type ActivityItem = z.infer<typeof Activity>[number];

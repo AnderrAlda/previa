@@ -63,6 +63,7 @@ export default function RootLayout() {
           <Stack.Screen name="night/[id]" />
           <Stack.Screen name="year/[year]" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="activity" />
           <Stack.Screen
             name="check-in"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}

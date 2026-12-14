@@ -26,18 +26,18 @@ describe('Activity', () => {
       row({ kind: 'route_save', night_id: night }),
       row({ kind: 'badge', actor: null, city: { name: 'Bilbao' }, read_at: '2026-12-13T02:00:00Z' }),
     ]);
-    expect(items.map((i) => [i.actor?.username ?? null, i.text, i.href, i.unread])).toEqual([
-      ['alice', 'te sigue.', '/u/alice', true],
-      ['alice', 'reaccionó 🔥 fuego a tu noche.', `/night/${night}`, true],
-      ['alice', 'comentó tu noche: «qué ruta»', `/night/${night}`, true],
-      ['alice', 'se ha copiado tu ruta.', `/night/${night}`, true],
-      [null, 'insignia nueva: ya eres local de Bilbao.', '/tu', false],
+    expect(items.map((i) => [i.title, i.text, i.href, i.unread])).toEqual([
+      ['@alice', 'te sigue.', '/u/alice', true],
+      ['@alice', 'reaccionó 🔥 fuego a tu noche.', `/night/${night}`, true],
+      ['@alice', 'comentó tu noche: «qué ruta»', `/night/${night}`, true],
+      ['@alice', 'se ha copiado tu ruta.', `/night/${night}`, true],
+      ['insignia nueva', 'ya eres local de Bilbao.', '/tu', false],
     ]);
   });
 
   it('keeps a comment it cannot read as a plain line', () => {
     const [item] = Activity.parse([row({ kind: 'comment', night_id: night })]);
-    expect(item.text).toBe('comentó tu noche.');
+    expect(item?.text).toBe('comentó tu noche.');
   });
 
   it('rejects rows that do not fit their kind', () => {
