@@ -4,11 +4,25 @@ appId: ${APP_ID}
 ---
 - runFlow: sign-in.yaml
 - tapOn: "check-in"
+# Expo Go asks again, per project, for the location granted at launch (Android): coarse, then fine.
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          text: "ALLOW"
+          optional: true
 - extendedWaitUntil:
     visible: "La Polilla Insomne"
     timeout: 10000
 - takeScreenshot: 0-sitio
 - tapOn: "La Polilla Insomne"
+# The app's own camera prompt, then Expo Go's per-project one (Android).
+- tapOn:
+    text: "dar acceso"
+    optional: true
+- tapOn:
+    text: "ALLOW"
+    optional: true
 - extendedWaitUntil:
     visible: "primero tú, luego lo que ves|sin foto"
     timeout: 10000
@@ -18,5 +32,6 @@ appId: ${APP_ID}
     optional: true
 - extendedWaitUntil:
     visible: "vale|sin foto"
-    timeout: 15000
+    # Up to the app's two capture timeouts (one per lens) on a slow emulator.
+    timeout: 40000
 - takeScreenshot: 2-result

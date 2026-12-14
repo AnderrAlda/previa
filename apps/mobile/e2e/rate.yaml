@@ -7,17 +7,39 @@ appId: ${APP_ID}
 ---
 - runFlow: sign-in.yaml
 - tapOn: "check-in"
+# Expo Go asks again, per project, for the location granted at launch (Android): coarse, then fine.
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          text: "ALLOW"
+          optional: true
 - extendedWaitUntil:
     visible: "La Polilla Insomne"
     timeout: 10000
 - tapOn: "La Polilla Insomne"
-- extendedWaitUntil:
-    visible: "disparar"
-    timeout: 10000
-- tapOn: "disparar"
-- extendedWaitUntil:
-    visible: "vale"
-    timeout: 30000
+# The app's own camera prompt, then Expo Go's per-project one (Android).
+- tapOn:
+    text: "dar acceso"
+    optional: true
+- tapOn:
+    text: "ALLOW"
+    optional: true
+# The emulated lenses sometimes never answer; the app then gives up ("sin foto"): try again.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          text: "otra vez"
+          optional: true
+      - extendedWaitUntil:
+          visible: "disparar"
+          timeout: 10000
+      - tapOn: "disparar"
+      - extendedWaitUntil:
+          visible: "vale|sin foto"
+          timeout: 40000
+      - assertVisible: "vale"
 - tapOn: "vale"
 - extendedWaitUntil:
     visible: "parada 1 de la noche"
@@ -27,9 +49,15 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "¿qué tal estuvo\\?"
     timeout: 10000
+# The form is taller than the screen: `guardar` sits at the bottom, the score at the top.
+- scrollUntilVisible:
+    element: "guardar"
 - tapOn: "guardar"
 - assertVisible: "falta: nota, música, edad.*"
 - takeScreenshot: 2-faltan-campos
+- scrollUntilVisible:
+    element: "9"
+    direction: UP
 - tapOn: "9"
 - tapOn: "techno"
 - tapOn: "house"
@@ -48,19 +76,29 @@ appId: ${APP_ID}
     element: "informal"
 - tapOn: "informal"
 - tapOn: "cola"
+# Both hour rows share labels and only part of the form is on screen: centre the second
+# heading and pick each hour by the heading above it.
+- scrollUntilVisible:
+    element: "se vacía a las"
+    centerElement: true
 - tapOn:
     text: "1h"
-    index: 0
+    below: "se llena a las"
 - tapOn:
     text: "5h"
-    index: 1
+    below: "se vacía a las"
 - scrollUntilVisible:
     element: "para bailar"
 - tapOn: "para bailar"
+- scrollUntilVisible:
+    element:
+      id: review
 - tapOn:
     id: review
 - inputText: vinilo bueno y buen rollo
 - hideKeyboard
+- scrollUntilVisible:
+    element: "guardar"
 - tapOn: "guardar"
 - extendedWaitUntil:
     visible: "nota guardada"

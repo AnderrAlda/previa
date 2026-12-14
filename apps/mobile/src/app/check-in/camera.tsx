@@ -2,7 +2,7 @@ import { CheckinId, UserId, VenueId } from '@previa/core';
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateStamp } from '../../check-in/DateStamp';
@@ -67,6 +67,9 @@ function Unreachable() {
   );
 }
 
+// Each lens normally answers in a second or two; past this the capture is given up.
+const SHOT_TIMEOUT_MS = 12_000;
+
 function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string }) {
   const camera = useRef<CameraView>(null);
   const [capture, setCapture] = useState<Capture>({ phase: 'warming' });
@@ -82,17 +85,36 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
     }
   }
 
+  // Bumped per capture and on timeout, so a shot that lands late is dropped.
+  const attempt = useRef(0);
+
+  // A lens that never gets ready or a shot that never lands must not leave the screen
+  // stuck mid-capture: after a while it fails and offers another go.
+  const phase = capture.phase;
+  useEffect(() => {
+    if (phase !== 'warming' && phase !== 'front' && phase !== 'back') return;
+    const timer = setTimeout(() => {
+      attempt.current += 1;
+      setCapture((c) => (c.phase === phase ? { phase: 'failed' } : c));
+    }, SHOT_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
   async function shootFront() {
+    const mine = ++attempt.current;
     setCapture({ phase: 'front' });
     const at = new Date();
     const front = await take();
+    if (mine !== attempt.current) return;
     setCapture(front ? { phase: 'back', front, at } : { phase: 'failed' });
   }
 
   async function onReady() {
     if (capture.phase === 'warming') setCapture({ phase: 'aiming' });
     if (capture.phase !== 'back') return;
+    const mine = attempt.current;
     const back = await take();
+    if (mine !== attempt.current) return;
     setCapture(back ? { ...capture, phase: 'done', back } : { phase: 'failed' });
   }
 

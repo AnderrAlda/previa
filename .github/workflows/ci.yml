@@ -64,4 +64,101 @@ jobs:
           name: e2e-web
           path: .verify/runs/
       - if: failure()
-        run: tail -50 .verify/supabase.log .verify/export.log .verify/server.log
+        run: tail -n 50 .verify/supabase.log .verify/export.log .verify/server.log
+
+  # The same six v1 flows with Maestro in Expo Go on an Android emulator, against the local
+  # Supabase with the seed (Metro and the API reversed onto the emulator's 127.0.0.1).
+  e2e-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - name: Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # rate.yaml takes a real photo with both lenses (back, then front): emulate both.
+          # -skin: a phone-shaped screen at the default AVD's low density (320x640 by default; a
+          # pixel_7 profile renders 1080x2400 in software and the launcher stops responding).
+          emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated -skin 432x936
+          script: apps/mobile/e2e/android-ci.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-android
+          path: .verify/runs/
+      - if: failure()
+        run: tail -n 50 .verify/supabase.log .verify/server.log
+
+  # iOS runs on macOS, which has no Docker: the flows go against a hosted Supabase test project
+  # (docs/ci-ios.md). Without its secrets e2e-ios is skipped, without waiting for a macOS runner.
+  ios-secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          ALL: ${{ secrets.SUPABASE_TEST_URL && secrets.SUPABASE_TEST_ANON_KEY && secrets.SUPABASE_TEST_SERVICE_ROLE_KEY && secrets.SUPABASE_TEST_DB_URL && 'yes' }}
+        run: |
+          if [[ $ALL == yes ]]; then
+            echo ok=true >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::e2e-ios skipped: the SUPABASE_TEST_* secrets are not set (docs/ci-ios.md)"
+          fi
+
+  e2e-ios:
+    needs: ios-secrets
+    if: needs.ios-secrets.outputs.ok == 'true'
+    runs-on: macos-15
+    timeout-minutes: 45
+    # One hosted test project for every branch: one run at a time resets it.
+    concurrency:
+      group: e2e-ios-hosted
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Maestro
+        run: curl -fsSL https://get.maestro.mobile.dev | bash
+      # The secrets reach only this step (not pnpm install nor the Maestro installer).
+      - run: apps/mobile/e2e/ios-ci.sh
+        env:
+          VERIFY_REMOTE_URL: ${{ secrets.SUPABASE_TEST_URL }}
+          VERIFY_REMOTE_ANON_KEY: ${{ secrets.SUPABASE_TEST_ANON_KEY }}
+          VERIFY_REMOTE_SERVICE_KEY: ${{ secrets.SUPABASE_TEST_SERVICE_ROLE_KEY }}
+          VERIFY_REMOTE_DB_URL: ${{ secrets.SUPABASE_TEST_DB_URL }}
+      # Screenshots only: Maestro's debug output echoes its -e values (verify.sh also scrubs it).
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-ios
+          path: .verify/runs/**/*.png
+      - if: failure()
+        run: tail -n 50 .verify/server.log

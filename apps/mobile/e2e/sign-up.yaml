@@ -65,6 +65,9 @@ appId: ${APP_ID}
 - takeScreenshot: 4-noche
 - tapOn:
     id: tab-tu
+# Below the badges: off screen on a phone.
+- scrollUntilVisible:
+    element: "cerrar sesión"
 - tapOn: "cerrar sesión"
 - extendedWaitUntil:
     visible: "ya tengo cuenta"

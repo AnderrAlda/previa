@@ -8,6 +8,8 @@
 #   verify.sh demo                load the demo city (scripts/demo) into the running stack; sign in as demo@previa.test
 #   verify.sh down                stop the app server and Supabase; keeps .verify/runs
 #   verify.sh env                 print this worktree's SUPABASE_* exports, for eval in your shell
+# up native boots what the machine has (iOS simulator with xcrun, a running Android emulator).
+# VERIFY_REMOTE_URL/_ANON_KEY/_SERVICE_KEY: use a hosted test project instead (docs/ci-ios.md).
 set -euo pipefail
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -70,30 +72,39 @@ server_ready() {
   fi
 }
 
+# Boots what this machine has: the iOS simulator on a Mac, an already running Android
+# emulator or device anywhere (CI starts one on Linux). Needs at least one.
 boot_devices() {
-  local api=$1 udid serial
-  udid=$(ios_udid)
-  if [[ -z $udid ]]; then
-    udid=$(xcrun simctl list devices available -j | node -e '
-      const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
-      process.stdout.write(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')
-    [[ -n $udid ]] || die "no iPhone simulator available"
-    xcrun simctl boot "$udid"
+  local api=$1 udid= serial=
+  if command -v xcrun >/dev/null; then
+    udid=$(ios_udid)
+    if [[ -z $udid ]]; then
+      udid=$(xcrun simctl list devices available -j | node -e '
+        const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
+        process.stdout.write(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')
+      [[ -n $udid ]] || die "no iPhone simulator available"
+      xcrun simctl boot "$udid"
+    fi
+    # Fixed status bar so screenshots from two runs compare byte for byte.
+    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+      --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+    xcrun simctl listapps "$udid" | grep -q host.exp.Exponent || die "Expo Go is not installed on simulator $udid"
+    log "ios: simulator $udid"
+  else
+    log "ios: no xcrun on this machine"
   fi
-  # Fixed status bar so screenshots from two runs compare byte for byte.
-  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
-    --cellularBars 4 --wifiBars 3 --dataNetwork wifi
-  xcrun simctl listapps "$udid" | grep -q host.exp.Exponent || die "Expo Go is not installed on simulator $udid"
-  log "ios: simulator $udid"
 
   serial=$(android_serial || true)
   if [[ -n $serial ]]; then
+    adb -s "$serial" shell pm list packages host.exp.exponent | grep -q . || die "Expo Go is not installed on $serial"
     adb -s "$serial" reverse tcp:$APP_PORT tcp:$APP_PORT >/dev/null
-    adb -s "$serial" reverse "tcp:${api##*:}" "tcp:${api##*:}" >/dev/null
+    # A hosted Supabase (VERIFY_REMOTE_URL) is reached over the network, not reversed.
+    [[ $api != http://127.0.0.1:* ]] || adb -s "$serial" reverse "tcp:${api##*:}" "tcp:${api##*:}" >/dev/null
     log "android: $serial (Metro and Supabase reversed onto the device's 127.0.0.1)"
   else
-    log "android: no device; flows run on ios only"
+    log "android: no device"
   fi
+  [[ -n $udid || -n $serial ]] || die "no ios simulator nor android device"
 }
 
 up() {
@@ -103,20 +114,26 @@ up() {
   stop_server
   lsof -nP -iTCP:$APP_PORT -sTCP:LISTEN >/dev/null && die "port $APP_PORT is held by a process this skill did not start"
 
-  log "supabase: cold start of project $PROJECT, ports $PORTS-$((PORTS + 9)) (volumes dropped, migrations + seed applied)"
-  supabase stop --no-backup >/dev/null 2>&1 || true
-  # On some Macs trustd holds 54321, so a held API port moves 10 up.
-  rm -f "$STATE/api-port"
-  if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:"$SUPABASE_API_PORT" -sTCP:LISTEN >/dev/null; then
-    echo "${VERIFY_API_PORT:-$((SUPABASE_API_PORT + 10))}" >"$STATE/api-port"
-    log "supabase: $SUPABASE_API_PORT is taken, API on $(<"$STATE/api-port")"
-  fi
-  supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 ||
-    { tail -20 "$STATE/supabase.log"; die "supabase start (if another worktree holds slot $SLOT's ports, set VERIFY_SLOT)"; }
-
   local anon api
-  api=$(api_url)
-  anon=$(stack_key)
+  if [[ -n ${VERIFY_REMOTE_URL:-} ]]; then
+    # A hosted test project (iOS in CI): its database is reset by the caller, not here.
+    api=$VERIFY_REMOTE_URL
+    anon=${VERIFY_REMOTE_ANON_KEY:?VERIFY_REMOTE_ANON_KEY is needed with VERIFY_REMOTE_URL}
+    log "supabase: hosted test project $api"
+  else
+    log "supabase: cold start of project $PROJECT, ports $PORTS-$((PORTS + 9)) (volumes dropped, migrations + seed applied)"
+    supabase stop --no-backup >/dev/null 2>&1 || true
+    # On some Macs trustd holds 54321, so a held API port moves 10 up.
+    rm -f "$STATE/api-port"
+    if [[ -n ${VERIFY_API_PORT:-} ]] || lsof -nP -iTCP:"$SUPABASE_API_PORT" -sTCP:LISTEN >/dev/null; then
+      echo "${VERIFY_API_PORT:-$((SUPABASE_API_PORT + 10))}" >"$STATE/api-port"
+      log "supabase: $SUPABASE_API_PORT is taken, API on $(<"$STATE/api-port")"
+    fi
+    supabase start -x "$EXCLUDE" >"$STATE/supabase.log" 2>&1 ||
+      { tail -n 20 "$STATE/supabase.log"; die "supabase start (if another worktree holds slot $SLOT's ports, set VERIFY_SLOT)"; }
+    api=$(api_url)
+    anon=$(stack_key)
+  fi
   [[ -n $anon ]] || die "no ANON_KEY in 'supabase status -o env'"
   printf 'EXPO_PUBLIC_SUPABASE_URL=%s\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$api" "$anon" >"$MOBILE/.env"
   log "wrote apps/mobile/.env"
@@ -127,7 +144,7 @@ up() {
     # The export inlines .env, so it runs after .env is written.
     log "web: exporting to apps/mobile/dist (log: .verify/export.log)"
     (cd "$MOBILE" && pnpm exec expo export -p web --clear >"$STATE/export.log" 2>&1) ||
-      { tail -20 "$STATE/export.log"; die "expo export -p web"; }
+      { tail -n 20 "$STATE/export.log"; die "expo export -p web"; }
     serve="pnpm exec expo serve --port $APP_PORT"
   else
     boot_devices "$api"
@@ -194,10 +211,18 @@ flow() {
   mkdir -p "$out"
   log "flow $(basename "${file:=$MOBILE/e2e/tabs.yaml}") on $platform -> $out"
   # takeScreenshot names land under $out/<date>/<flow>/takeScreenshot/; copied up to $out.
+  local rc=0
   "$MAESTRO" --device "$device" test "$file" -e APP_ID="$app" -e APP_URL="exp://127.0.0.1:$APP_PORT" -e MAIL_URL="$MAIL" \
-    --test-output-dir "$out" --debug-output "$out/maestro"
+    -e OTP_URL="${VERIFY_REMOTE_URL:-}" -e OTP_KEY="${VERIFY_REMOTE_SERVICE_KEY:-}" \
+    --test-output-dir "$out" --debug-output "$out/maestro" || rc=$?
+  # Maestro writes every -e value in plain text to its debug output (commands.json): no file
+  # holding the service key may stay in the evidence, which CI uploads as an artifact.
+  if [[ -n ${VERIFY_REMOTE_SERVICE_KEY:-} ]]; then
+    { grep -rlF --null -- "$VERIFY_REMOTE_SERVICE_KEY" "$out" || true; } | xargs -0r rm -f --
+  fi
   find "$out" -path '*/takeScreenshot/*.png' -exec cp {} "$out/" \;
   ls "$out"/*.png
+  return $rc
 }
 
 down() {
@@ -221,5 +246,5 @@ case ${1:-} in
   env)
     [[ ! -f $STATE/api-port ]] || SUPABASE_API_PORT=$(<"$STATE/api-port")
     for v in ${!SUPABASE_*}; do printf 'export %s=%s\n' "$v" "${!v}"; done ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
