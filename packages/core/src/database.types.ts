@@ -23,7 +23,51 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "allowed_phrases": {
+            "activity": {
+                  Row: {
+                    "actor_id": string | null,"city_id": string | null,"comment_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["activity_kind"],"night_id": string | null,"reaction": Database["public"]['Enums']["reaction"] | null,"read_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"city_id"?: string | null,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["activity_kind"],"night_id"?: string | null,"reaction"?: Database["public"]['Enums']["reaction"] | null,"read_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"city_id"?: string | null,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["activity_kind"],"night_id"?: string | null,"reaction"?: Database["public"]['Enums']["reaction"] | null,"read_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "night_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "nights"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"allowed_phrases": {
                   Row: {
                     "created_at": string,"phrase": string
                   }
@@ -365,6 +409,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_settings": {
+                  Row: {
+                    "activity": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity"?: boolean,"user_id"?: string
+                  }
+                  Update: {
+                    "activity"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_settings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"push_tokens": {
                   Row: {
                     "created_at": string,"platform": string,"token": string,"user_id": string
@@ -497,7 +561,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "are_friends":
+            "activity_push_message":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"are_friends":
 { Args: { "a": string,"b": string }; Returns: boolean
                            },
 "can_see":
@@ -582,6 +649,9 @@ isOneToOne: false
 "normalize_text":
 { Args: { "input": string }; Returns: string
                            },
+"read_activity":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "register_push_token":
 { Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            },
@@ -602,7 +672,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ambience": "talk"|"dance"|"lose_yourself","crowd_age": "age_18_21"|"age_22_25"|"age_26_30"|"age_31_35"|"age_36_plus","door_ease": "walk_in"|"queue"|"guest_list","dress_code": "none"|"casual"|"smart","music_genre": "techno"|"house"|"electronic"|"indie"|"rock"|"pop"|"commercial"|"reggaeton"|"latin"|"hiphop"|"jazz"|"funk_soul"|"live"|"other","reaction": "fuego"|"brindis"|"bailazo"|"envidia","venue_kind": "bar"|"cocktail_bar"|"club"|"concert"|"rave"|"party"|"event","visibility": "public"|"followers"|"chosen"
+            "activity_kind": "follow"|"reaction"|"comment"|"route_save"|"badge","ambience": "talk"|"dance"|"lose_yourself","crowd_age": "age_18_21"|"age_22_25"|"age_26_30"|"age_31_35"|"age_36_plus","door_ease": "walk_in"|"queue"|"guest_list","dress_code": "none"|"casual"|"smart","music_genre": "techno"|"house"|"electronic"|"indie"|"rock"|"pop"|"commercial"|"reggaeton"|"latin"|"hiphop"|"jazz"|"funk_soul"|"live"|"other","reaction": "fuego"|"brindis"|"bailazo"|"envidia","venue_kind": "bar"|"cocktail_bar"|"club"|"concert"|"rave"|"party"|"event","visibility": "public"|"followers"|"chosen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -722,7 +792,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ambience": ["talk", "dance", "lose_yourself"],"crowd_age": ["age_18_21", "age_22_25", "age_26_30", "age_31_35", "age_36_plus"],"door_ease": ["walk_in", "queue", "guest_list"],"dress_code": ["none", "casual", "smart"],"music_genre": ["techno", "house", "electronic", "indie", "rock", "pop", "commercial", "reggaeton", "latin", "hiphop", "jazz", "funk_soul", "live", "other"],"reaction": ["fuego", "brindis", "bailazo", "envidia"],"venue_kind": ["bar", "cocktail_bar", "club", "concert", "rave", "party", "event"],"visibility": ["public", "followers", "chosen"]
+            "activity_kind": ["follow", "reaction", "comment", "route_save", "badge"],"ambience": ["talk", "dance", "lose_yourself"],"crowd_age": ["age_18_21", "age_22_25", "age_26_30", "age_31_35", "age_36_plus"],"door_ease": ["walk_in", "queue", "guest_list"],"dress_code": ["none", "casual", "smart"],"music_genre": ["techno", "house", "electronic", "indie", "rock", "pop", "commercial", "reggaeton", "latin", "hiphop", "jazz", "funk_soul", "live", "other"],"reaction": ["fuego", "brindis", "bailazo", "envidia"],"venue_kind": ["bar", "cocktail_bar", "club", "concert", "rave", "party", "event"],"visibility": ["public", "followers", "chosen"]
           }
         }
 } as const

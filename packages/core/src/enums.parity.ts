@@ -3,6 +3,8 @@
 // against the generated Constants also catch a reorder.
 import type { Constants, Database } from './database.types';
 import type {
+  ACTIVITY_KINDS,
+  ActivityKind,
   AMBIENCES,
   Ambience,
   CROWD_AGES,
@@ -43,4 +45,6 @@ export type EnumParity = [
   Assert<Equals<typeof DRESS_CODES, DbEnumOrder['dress_code']>>,
   Assert<Equals<typeof DOOR_EASES, DbEnumOrder['door_ease']>>,
   Assert<Equals<typeof AMBIENCES, DbEnumOrder['ambience']>>,
+  Assert<Equals<ActivityKind, DbEnums['activity_kind']>>,
+  Assert<Equals<typeof ACTIVITY_KINDS, DbEnumOrder['activity_kind']>>,
 ];
