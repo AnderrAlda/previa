@@ -15,7 +15,7 @@ eval "$("$VERIFY" env)"
 cd "$ROOT"
 reset() {
   if [[ -n ${VERIFY_REMOTE_DB_URL:-} ]]; then
-    pnpm dlx supabase@3.5.0 db reset --remote="$VERIFY_REMOTE_DB_URL" --sql-paths ci/hosted.sql --sql-paths seed.sql
+    pnpm dlx supabase@3.5.0 --yes db reset --remote="$VERIFY_REMOTE_DB_URL" --sql-paths ci/hosted.sql --sql-paths seed.sql
   else
     pnpm dlx supabase@3.5.0 db reset
   fi
