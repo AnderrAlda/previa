@@ -2,7 +2,7 @@ import { listShare, parseItemNote, type List, type ListItem, type ListProblem } 
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { KIND_LABEL } from '../../../check-in/labels';
 import {
   ListFailure,
@@ -13,11 +13,12 @@ import {
   useMoveItem,
   useRemoveItem,
 } from '../../../data/lists';
+import { useVenueCovers } from '../../../data/search';
 import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
 import { ListCard } from '../../../share/cards';
 import { ShareButton } from '../../../share/ShareButton';
-import { color, space } from '../../../theme';
-import { Button, Screen, Text, TextField, TopBar } from '../../../ui';
+import { color, radius, space } from '../../../theme';
+import { Button, FilmSlot, Screen, Text, TextField, TopBar } from '../../../ui';
 
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -49,6 +50,10 @@ function ListView({ list }: { list: List }) {
   const owner = useListOwner(list.ownerId);
   const move = useMoveItem(list.id);
   const remove = useRemoveItem(list.id);
+  // Best effort: a venue without a photo the viewer can see gets an empty film frame.
+  const covers = useVenueCovers(list.items.map((item) => item.venue.id)).data;
+  // Reordering, removing and notes live behind "editar", so the list reads like a list and not a form.
+  const [editing, setEditing] = useState(false);
   const note = AUDIENCE_NOTE[list.visibility];
   const failed = move.isError || remove.isError;
 
@@ -71,11 +76,22 @@ function ListView({ list }: { list: List }) {
           {note}
         </Text>
       ) : null}
-      {owner.data ? <ShareList list={list} owner={owner.data.username} /> : null}
+      {owner.data && !editing ? <ShareList list={list} owner={owner.data.username} /> : null}
       {isOwner ? (
         <View style={styles.actions}>
           <Button label="añadir sitio" onPress={() => router.push({ pathname: '/lists/[id]/add', params: { id: list.id } })} />
-          <Button variant="ghost" label="editar" onPress={() => router.push({ pathname: '/lists/[id]/edit', params: { id: list.id } })} />
+          {editing ? (
+            <>
+              <Button
+                variant="ghost"
+                label="título, visibilidad o borrar"
+                onPress={() => router.push({ pathname: '/lists/[id]/edit', params: { id: list.id } })}
+              />
+              <Button variant="ghost" label="listo" onPress={() => setEditing(false)} />
+            </>
+          ) : (
+            <Button variant="ghost" label="editar" onPress={() => setEditing(true)} />
+          )}
         </View>
       ) : null}
       {failed ? <Text tone="accent">no ha salido. prueba otra vez.</Text> : null}
@@ -87,7 +103,8 @@ function ListView({ list }: { list: List }) {
             key={item.venue.id}
             listId={list.id}
             item={item}
-            owner={isOwner}
+            cover={covers?.get(item.venue.id)}
+            editing={isOwner && editing}
             first={i === 0}
             last={i === list.items.length - 1}
             onMove={(by) => move.mutate({ from: i, to: i + by })}
@@ -107,42 +124,53 @@ function ShareList({ list, owner }: { list: List; owner: string }) {
 type RowProps = {
   listId: List['id'];
   item: ListItem;
-  owner: boolean;
+  cover: string | undefined;
+  editing: boolean;
   first: boolean;
   last: boolean;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 };
 
-function ItemRow({ listId, item, owner, first, last, onMove, onRemove }: RowProps) {
+function ItemRow({ listId, item, cover, editing, first, last, onMove, onRemove }: RowProps) {
   const { venue } = item;
   return (
     <View style={styles.row}>
-      <View style={styles.rowText}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`ver ${venue.name}`}
-          onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
-          style={styles.rowText}
-        >
-          <Text>{venue.name}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`ver ${venue.name}`}
+        onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
+        style={({ pressed }) => [styles.venue, pressed && styles.pressed]}
+      >
+        {cover ? (
+          <Image source={{ uri: cover }} style={styles.thumb} resizeMode="cover" accessible={false} />
+        ) : (
+          <FilmSlot style={styles.thumb} />
+        )}
+        <View style={styles.rowText}>
+          <Text variant="headline" numberOfLines={2}>
+            {venue.name}
+          </Text>
           <Text variant="label" tone="muted">
             {KIND_LABEL[venue.kind]}
           </Text>
-        </Pressable>
-        {owner ? <NoteEditor listId={listId} item={item} /> : item.note ? <Text tone="muted">{item.note}</Text> : null}
-        {owner ? (
-          <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={`quitar ${venue.name}`}>
-            <Text variant="label" tone="muted">
-              quitar
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-      {owner ? (
-        <View style={styles.moves}>
-          <MoveButton icon="chevron-up" label={`subir ${venue.name}`} disabled={first} onPress={() => onMove(-1)} />
-          <MoveButton icon="chevron-down" label={`bajar ${venue.name}`} disabled={last} onPress={() => onMove(+1)} />
+          {!editing && item.note ? <Text tone="muted">{item.note}</Text> : null}
+        </View>
+      </Pressable>
+      {editing ? (
+        <View style={styles.edit}>
+          <View style={styles.editText}>
+            <NoteEditor listId={listId} item={item} />
+            <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={`quitar ${venue.name}`}>
+              <Text variant="label" tone="muted">
+                quitar
+              </Text>
+            </Pressable>
+          </View>
+          <View style={styles.moves}>
+            <MoveButton icon="chevron-up" label={`subir ${venue.name}`} disabled={first} onPress={() => onMove(-1)} />
+            <MoveButton icon="chevron-down" label={`bajar ${venue.name}`} disabled={last} onPress={() => onMove(+1)} />
+          </View>
         </View>
       ) : null}
     </View>
@@ -215,15 +243,17 @@ const styles = StyleSheet.create({
   stack: { gap: space.md, paddingBottom: space.xxl },
   actions: { gap: space.sm },
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: space.md,
+    gap: space.sm,
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: color.line,
   },
+  venue: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  thumb: { width: 64, aspectRatio: 3 / 4, borderRadius: radius.sm, backgroundColor: color.raised },
   rowText: { flex: 1, gap: space.xs },
+  pressed: { opacity: 0.8 },
+  edit: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  editText: { flex: 1, gap: space.sm },
   moves: { gap: space.xs },
   move: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.3 },

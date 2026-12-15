@@ -43,6 +43,7 @@ appId: ${APP_ID}
     timeout: 10000
 - takeScreenshot: 2-con-sitio
 - tapOn: "editar"
+- tapOn: "título, visibilidad o borrar"
 - scrollUntilVisible:
     element: "borrar lista"
 - tapOn: "borrar lista"

@@ -85,6 +85,16 @@ try {
   await text('@lucia.vela').waitFor();
   await settle();
   await shot('6-perfil');
+
+  // One of demo's own lists: photos in view, the controls only after "editar".
+  await page.getByTestId('tab-listas').click();
+  await page.locator('[data-testid^="list-"]:visible').first().click();
+  await page.getByRole('button', { name: 'editar', exact: true }).filter({ visible: true }).waitFor();
+  await settle();
+  await page.screenshot({ path: `${OUT}/7-lista.png` });
+  await page.getByRole('button', { name: 'editar', exact: true }).filter({ visible: true }).click();
+  await page.getByRole('button', { name: 'listo', exact: true }).filter({ visible: true }).waitFor();
+  await page.screenshot({ path: `${OUT}/7b-lista-edicion.png` });
 } catch (error) {
   await page.screenshot({ path: `${OUT}/failure.png` });
   throw error;
