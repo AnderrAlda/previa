@@ -52,3 +52,20 @@ export function closeBy<T extends { x: number; y: number }>(items: readonly T[],
     .filter((t, i) => i === index || away(t) < reach)
     .sort((a, b) => (a === me ? -1 : b === me ? 1 : away(a) - away(b)));
 }
+
+// Neighbourhood names that would print over each other. Each name is a box `height` tall and `width`
+// wide centred on (x, y); from the north down, a name that would touch one already placed moves down
+// just below it. Returns the new y of each name, in the order given.
+export function spreadLabels(labels: readonly { x: number; y: number; width: number }[], height: number): number[] {
+  const ys = labels.map((l) => l.y);
+  const placed: number[] = [];
+  const order = labels.map((_, i) => i).sort((a, b) => ys[a]! - ys[b]!);
+  for (const i of order) {
+    const me = labels[i]!;
+    const touching = (j: number) =>
+      Math.abs(labels[j]!.x - me.x) < (labels[j]!.width + me.width) / 2 && Math.abs(ys[j]! - ys[i]!) < height;
+    for (let j = placed.find(touching); j !== undefined; j = placed.find(touching)) ys[i] = ys[j]! + height;
+    placed.push(i);
+  }
+  return ys;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closeBy, mapFrame, MapZone, ZONE_SELECT } from './map';
+import { closeBy, mapFrame, MapZone, spreadLabels, ZONE_SELECT } from './map';
 
 const SOL = { lat: 40.4168, lng: -3.7038 };
 const MALASANA = { lat: 40.426, lng: -3.7045 };
@@ -75,5 +75,42 @@ describe('closeBy', () => {
 
   it('is nothing for an index out of range', () => {
     expect(closeBy(dots, 9, 44)).toEqual([]);
+  });
+});
+
+describe('spreadLabels', () => {
+  const H = 16;
+  it('leaves names that do not touch where they are', () => {
+    const labels = [
+      { x: 50, y: 40, width: 60 },
+      { x: 200, y: 44, width: 60 },
+      { x: 50, y: 100, width: 60 },
+    ];
+    expect(spreadLabels(labels, H)).toEqual([40, 44, 100]);
+  });
+
+  it('moves a name down until it clears the one above it', () => {
+    const labels = [
+      { x: 116, y: 200, width: 90 },
+      { x: 155, y: 210, width: 70 },
+    ];
+    expect(spreadLabels(labels, H)).toEqual([200, 216]);
+  });
+
+  it('keeps clearing down a stack of names and answers in the order it was asked', () => {
+    const labels = [
+      { x: 100, y: 210, width: 80 },
+      { x: 100, y: 200, width: 80 },
+      { x: 100, y: 205, width: 80 },
+    ];
+    expect(spreadLabels(labels, H)).toEqual([232, 200, 216]);
+  });
+
+  it('does not move a name that only shares a column with another far apart', () => {
+    const labels = [
+      { x: 0, y: 200, width: 60 },
+      { x: 60, y: 205, width: 60 },
+    ];
+    expect(spreadLabels(labels, H)).toEqual([200, 205]);
   });
 });
