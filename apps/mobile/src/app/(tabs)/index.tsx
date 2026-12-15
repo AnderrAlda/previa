@@ -19,7 +19,7 @@ export default function NocheScreen() {
         data={items}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <FeedCard item={item} />}
-        ListHeaderComponent={PresenceStrip}
+        ListHeaderComponent={<PresenceStrip feedHasNotes={items.length > 0} />}
         ListEmptyComponent={
           feed.isError ? (
             <View style={[styles.stack, screenPadding]}>

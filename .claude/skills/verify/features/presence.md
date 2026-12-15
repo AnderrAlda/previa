@@ -5,7 +5,7 @@ The `noche` tab lists friends who are out, by neighbourhood and never by point: 
 ## Sub-features
 
 - Each friend shows as `<display name> anda por <zone>`, or `por <city>` when the zone is null. Tapping the line opens their profile.
-- With nobody out, `noche` keeps `cuando tu gente salga, aparecerá aquí. de momento, nadie ha salido.`.
+- With nobody out, `noche` says `ahora mismo nadie comparte por dónde anda.` above a feed with notes, and nothing above an empty feed (#104; `demo.mjs` shot `1c`).
 - In ghost mode, `noche` also shows `vas en modo fantasma. nadie sabe por dónde andas.`.
 - `ajustes` (from `tú`) has one switch, `ghost-switch`, labelled `modo fantasma`.
 - A one-way follower, a stranger, a ghost and a presence older than 6 hours never show. Postgres decides all four through RLS on `presence`.
