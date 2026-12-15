@@ -8,7 +8,7 @@ import { useOwnProfile } from '../../data/queries';
 import { VenueFailure, useCreateVenue } from '../../data/venues';
 import { useHere } from '../../lib/location';
 import { color, radius, space, type } from '../../theme';
-import { Button, CloseButton, Chip, Screen, Text } from '../../ui';
+import { BackButton, Button, Chip, Screen, Text } from '../../ui';
 
 function message(problem: VenueProblem): string {
   switch (problem.kind) {
@@ -47,7 +47,7 @@ export default function NewVenueScreen() {
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <CloseButton />
+          <BackButton fallback="/check-in" />
           <Text variant="title">un sitio nuevo</Text>
           <TextInput
             style={styles.input}
