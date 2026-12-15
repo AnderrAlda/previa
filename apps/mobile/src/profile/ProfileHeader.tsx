@@ -53,8 +53,9 @@ export function ProfileHeader({
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  names: { flex: 1, gap: space.xs },
+  // With large text the names drop under the face rather than breaking a word letter by letter.
+  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md },
+  names: { flex: 1, minWidth: 120, gap: space.xs },
   handle: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });
