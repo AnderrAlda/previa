@@ -663,7 +663,7 @@ isOneToOne: false
                            },
 "locked_counts":
 { Args: { "p_owner": string }; Returns: {
-              "lists_chosen": number,"lists_followers": number,"venues_chosen": number,"venues_followers": number
+              "lists_chosen": number,"lists_followers": number,"nights_chosen": number,"nights_followers": number,"venues_chosen": number,"venues_followers": number
             }[]
                            },
 "next_checkin_position":

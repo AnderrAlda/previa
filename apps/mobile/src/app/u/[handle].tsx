@@ -1,13 +1,15 @@
-import { lockedNote, type Locked } from '@previa/core';
+import { badgeBoard, lockedNote, type Locked } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
 import { color, size, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
+import { NightGrid } from '../../profile/NightGrid';
 import { ProfileHeader } from '../../profile/ProfileHeader';
 import { Reveal } from '../../secret/Reveal';
 import { ShareProfile } from '../../share/ShareProfile';
+import { Stats } from '../../stats/ProfileStats';
 import { Button, Icon, Screen, Text, TopBar, type IconName } from '../../ui';
 
 export default function UserScreen() {
@@ -64,7 +66,7 @@ function Row({
 }
 
 // The padlock for what you cannot see yet: a count, never a name.
-function LockedRow({ kind, locked }: { kind: 'venues' | 'lists'; locked: Locked }) {
+function LockedRow({ kind, locked }: { kind: 'venues' | 'lists' | 'nights'; locked: Locked }) {
   const note = lockedNote(kind, locked);
   if (note === null) return null;
   return (
@@ -78,7 +80,9 @@ function LockedRow({ kind, locked }: { kind: 'venues' | 'lists'; locked: Locked 
 }
 
 function UserProfile({ page }: { page: UserPage }) {
-  const { profile, venues, lists, locked, followers, following, followedByMe, isSelf } = page;
+  const { profile, venues, lists, nights, locked, followers, following, followedByMe, isSelf } = page;
+  // Numbers and badges come from the nights you can see, never from the ones you cannot.
+  const badges = badgeBoard(nights).earned.map((b) => b.title);
   const follow = useFollow();
   // Rows that were not on screen last render are the ones a follow just unlocked.
   const ids = [...venues, ...lists].map((row) => row.id);
@@ -90,7 +94,7 @@ function UserProfile({ page }: { page: UserPage }) {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <ProfileHeader profile={profile} counts={{ followers, following }}>
+      <ProfileHeader profile={profile} counts={{ followers, following }} badges={badges}>
         {isSelf ? (
           <Text tone="muted">eres tú</Text>
         ) : (
@@ -107,6 +111,18 @@ function UserProfile({ page }: { page: UserPage }) {
         <ShareProfile profile={profile} label="compartir perfil" />
       </ProfileHeader>
 
+      {nights.length > 0 && <Stats diary={nights} whose="sus" />}
+      <View style={styles.section}>
+        <Text variant="stamp" tone="muted" accessibilityRole="header">
+          noches
+        </Text>
+        {nights.length > 0 ? (
+          <NightGrid nights={nights} />
+        ) : (
+          lockedNote('nights', locked.nights) === null && <Text tone="muted">todavía no hay noches a la vista.</Text>
+        )}
+        <LockedRow kind="nights" locked={locked.nights} />
+      </View>
       <View style={styles.section}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
           sitios

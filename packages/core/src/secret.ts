@@ -8,11 +8,21 @@ const count = z.number().int().nonnegative();
 // following (`followers`) or being in their chosen audience (`chosen`). The rpc
 // `locked_counts` returns one row, or none when signed out.
 export const LockedCounts = z
-  .array(z.object({ venues_followers: count, venues_chosen: count, lists_followers: count, lists_chosen: count }))
+  .array(
+    z.object({
+      venues_followers: count,
+      venues_chosen: count,
+      lists_followers: count,
+      lists_chosen: count,
+      nights_followers: count,
+      nights_chosen: count,
+    }),
+  )
   .max(1)
   .transform(([row]) => ({
     venues: { followers: row?.venues_followers ?? 0, chosen: row?.venues_chosen ?? 0 },
     lists: { followers: row?.lists_followers ?? 0, chosen: row?.lists_chosen ?? 0 },
+    nights: { followers: row?.nights_followers ?? 0, chosen: row?.nights_chosen ?? 0 },
   }));
 export type LockedCounts = z.infer<typeof LockedCounts>;
 export type Locked = LockedCounts['venues'];
@@ -20,6 +30,7 @@ export type Locked = LockedCounts['venues'];
 const NOUN = {
   venues: { one: 'sitio', many: 'sitios', secret: ['secreto', 'secretos'], it: ['verlo', 'verlos'] },
   lists: { one: 'lista', many: 'listas', secret: ['secreta', 'secretas'], it: ['verla', 'verlas'] },
+  nights: { one: 'noche', many: 'noches', secret: ['secreta', 'secretas'], it: ['verla', 'verlas'] },
 } as const;
 
 export function lockedNote(kind: keyof typeof NOUN, { followers, chosen }: Locked): string | null {

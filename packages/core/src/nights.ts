@@ -102,6 +102,12 @@ export function routeLabel(stops: readonly NightStop[]): string {
   return stops.map((s) => s.venue.name).join(' → ');
 }
 
+// The nights of someone else's profile: one whose every stop is hidden from you (RLS, or a secret
+// venue) would be a date with nothing behind it, and the feed never shows it either.
+export function nightsWithStops<N extends { stops: readonly unknown[] }>(nights: readonly N[]): N[] {
+  return nights.filter((n) => n.stops.length > 0);
+}
+
 // Only a friend (you follow each other) can be named as company; the database enforces the same.
 export function friendsAmong<T extends { id: string }>(following: readonly T[], followers: ReadonlySet<string>): T[] {
   return following.filter((p) => followers.has(p.id));

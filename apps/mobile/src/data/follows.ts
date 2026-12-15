@@ -4,6 +4,9 @@ import {
   LIST_SUMMARY_SELECT,
   ListSummary,
   LockedCounts,
+  Night,
+  NIGHT_SELECT,
+  nightsWithStops,
   PROFILE_SELECT,
   Profile,
   suggestPeople,
@@ -22,6 +25,8 @@ export type UserPage = {
   profile: Profile;
   venues: Venue[];
   lists: ListSummary[];
+  // Their nights you can see, newest first: the same RLS as the feed and the night page.
+  nights: Night[];
   // What the viewer cannot see yet: shown as padlocks.
   locked: LockedCounts;
   followers: number;
@@ -33,7 +38,7 @@ export type UserPage = {
 const count = (res: { count: number | null; error: Parameters<typeof toDataError>[0] | null }) =>
   decode(z.number(), { data: res.count, error: res.error });
 
-// RLS decides which venues and lists the viewer gets; nothing here filters visibility.
+// RLS decides which venues, lists and nights the viewer gets; nothing here filters visibility.
 async function fetchUserPage(handle: string, me: UserId): Promise<UserPage | null> {
   const username = Username.safeParse(handle);
   if (!username.success) return null;
@@ -41,9 +46,10 @@ async function fetchUserPage(handle: string, me: UserId): Promise<UserPage | nul
   if (found.data === null && found.error === null) return null;
   const profile = decode(Profile, found);
 
-  const [venues, lists, locked, followers, following, mine] = await Promise.all([
+  const [venues, lists, nights, locked, followers, following, mine] = await Promise.all([
     supabase.from('venues').select(VENUE_SELECT).eq('created_by', profile.id).order('name'),
     supabase.from('lists').select(LIST_SUMMARY_SELECT).eq('user_id', profile.id).order('title'),
+    supabase.from('nights').select(NIGHT_SELECT).eq('user_id', profile.id).order('night_of', { ascending: false }),
     supabase.rpc('locked_counts', { p_owner: profile.id }),
     supabase.from('follows').select('*', { count: 'exact', head: true }).eq('followee_id', profile.id),
     supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', profile.id),
@@ -57,6 +63,7 @@ async function fetchUserPage(handle: string, me: UserId): Promise<UserPage | nul
     profile,
     venues: decode(z.array(Venue), venues),
     lists: decode(z.array(ListSummary), lists),
+    nights: nightsWithStops(decode(z.array(Night), nights)),
     locked: decode(LockedCounts, locked),
     followers: count(followers),
     following: count(following),
