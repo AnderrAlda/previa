@@ -8,7 +8,7 @@ import {
 } from '@previa/core';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { pickAvatar, saveAvatar } from '../data/avatars';
+import { pickAvatar, useAvatarEdit } from '../data/avatars';
 import { useFollow, useSuggestedFollows } from '../data/follows';
 import { useCities } from '../data/queries';
 import { recheckProfile, signOut, useAuth } from '../lib/auth';
@@ -123,6 +123,7 @@ function YouStep({
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
+  const avatar = useAvatarEdit(auth.status === 'needsProfile' ? UserId.parse(auth.session.user.id) : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -143,7 +144,7 @@ function YouStep({
     // The bucket takes the photo only once the profile exists. It is optional: if it does not
     // go up, onboarding carries on and it can be set again in ajustes.
     const upload = async () => {
-      if (photo) await saveAvatar(UserId.parse(row.id), photo).catch(() => {});
+      if (photo) await avatar.mutateAsync(photo).catch(() => {});
     };
     if (!problem) {
       await upload();
