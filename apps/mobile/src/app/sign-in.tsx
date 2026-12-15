@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 import { color, radius, space, type } from '../theme';
@@ -33,7 +33,7 @@ function Welcome({ onDone }: { onDone: () => void }) {
         </Text>
         <Text tone="muted">{card.small}</Text>
       </View>
-      <View style={styles.dots} accessible accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
+      <View style={styles.dots} accessible accessibilityRole="image" accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
         {WELCOME.map((_, i) => (
           <View key={i} style={[styles.dot, i === page && styles.dotOn]} />
         ))}
@@ -87,59 +87,62 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Screen edges={['top', 'bottom']}>
-        {step.kind === 'welcome' ? (
-          <Welcome onDone={() => setStep({ kind: 'email' })} />
-        ) : step.kind === 'email' ? (
-          <>
-            <Text variant="title">previa</Text>
-            <Text tone="muted">dinos tu email y te mandamos un código. sin contraseñas.</Text>
-            <TextInput
-              style={styles.input}
-              value={value}
-              onChangeText={setValue}
-              placeholder="tu@email.com"
-              placeholderTextColor={color.muted}
-              selectionColor={color.accent}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              keyboardAppearance="dark"
-              textContentType="emailAddress"
-              returnKeyType="send"
-              onSubmitEditing={sendCode}
-            />
-            <Button label="mándame el código" onPress={sendCode} disabled={busy} />
-          </>
-        ) : (
-          <>
-            <Text variant="title">previa</Text>
-            <Text tone="muted">te ha llegado un código a {step.email}.</Text>
-            <TextInput
-              style={styles.input}
-              value={value}
-              onChangeText={setValue}
-              placeholder="código"
-              placeholderTextColor={color.muted}
-              selectionColor={color.accent}
-              autoComplete="one-time-code"
-              keyboardType="number-pad"
-              keyboardAppearance="dark"
-              textContentType="oneTimeCode"
-              maxLength={10}
-            />
-            <Button label="entrar" onPress={() => verify(step.email)} disabled={busy} />
-            <Button
-              variant="ghost"
-              label="otro email"
-              onPress={() => {
-                setStep({ kind: 'email' });
-                setValue('');
-                setError(null);
-              }}
-            />
-          </>
-        )}
-        {error ? <Text tone="accent">{error}</Text> : null}
+        {/* Scrolls only when large text does not fit, instead of piling the text over the buttons. */}
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          {step.kind === 'welcome' ? (
+            <Welcome onDone={() => setStep({ kind: 'email' })} />
+          ) : step.kind === 'email' ? (
+            <>
+              <Text variant="title">previa</Text>
+              <Text tone="muted">dinos tu email y te mandamos un código. sin contraseñas.</Text>
+              <TextInput
+                style={styles.input}
+                value={value}
+                onChangeText={setValue}
+                placeholder="tu@email.com"
+                placeholderTextColor={color.muted}
+                selectionColor={color.accent}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                keyboardAppearance="dark"
+                textContentType="emailAddress"
+                returnKeyType="send"
+                onSubmitEditing={sendCode}
+              />
+              <Button label="mándame el código" onPress={sendCode} disabled={busy} />
+            </>
+          ) : (
+            <>
+              <Text variant="title">previa</Text>
+              <Text tone="muted">te ha llegado un código a {step.email}.</Text>
+              <TextInput
+                style={styles.input}
+                value={value}
+                onChangeText={setValue}
+                placeholder="código"
+                placeholderTextColor={color.muted}
+                selectionColor={color.accent}
+                autoComplete="one-time-code"
+                keyboardType="number-pad"
+                keyboardAppearance="dark"
+                textContentType="oneTimeCode"
+                maxLength={10}
+              />
+              <Button label="entrar" onPress={() => verify(step.email)} disabled={busy} />
+              <Button
+                variant="ghost"
+                label="otro email"
+                onPress={() => {
+                  setStep({ kind: 'email' });
+                  setValue('');
+                  setError(null);
+                }}
+              />
+            </>
+          )}
+          {error ? <Text tone="accent">{error}</Text> : null}
+        </ScrollView>
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -147,6 +150,7 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
+  scroll: { flexGrow: 1, gap: space.md },
   card: { flex: 1, justifyContent: 'center', gap: space.md },
   dots: { flexDirection: 'row', gap: space.sm, alignSelf: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.line },

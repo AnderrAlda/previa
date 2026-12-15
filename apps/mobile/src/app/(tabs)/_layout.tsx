@@ -47,7 +47,8 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
         style={styles.tab}
       >
         <Icon name={tab.icon} tone={focused ? 'text' : 'muted'} />
-        <Text variant="label" tone={focused ? 'text' : 'muted'}>
+        {/* Like the system tab bar, the labels grow only a little with large text and never overlap. */}
+        <Text variant="label" tone={focused ? 'text' : 'muted'} numberOfLines={1} maxFontSizeMultiplier={1.5}>
           {tab.label}
         </Text>
       </Pressable>
@@ -56,9 +57,15 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
-      {items.slice(0, 2)}
-      <CheckInButton />
-      {items.slice(2)}
+      {/* A tablist may only own tabs, so the check-in button sits over a gap in the middle instead of inside it. */}
+      <View style={styles.row}>
+        <View style={styles.row} accessibilityRole="tablist">
+          {items.slice(0, 2)}
+          <View style={styles.tab} />
+          {items.slice(2)}
+        </View>
+        <CheckInButton />
+      </View>
     </View>
   );
 }
@@ -71,7 +78,7 @@ function CheckInButton() {
       accessibilityRole="button"
       accessibilityLabel="check-in"
       onPress={() => router.push('/check-in')}
-      style={styles.tab}
+      style={[styles.tab, styles.middle]}
     >
       <View style={styles.ring}>
         <View style={styles.dot} />
@@ -82,12 +89,13 @@ function CheckInButton() {
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
     backgroundColor: color.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.line,
     paddingTop: space.sm,
   },
+  row: { flex: 1, flexDirection: 'row' },
+  middle: { position: 'absolute', top: 0, bottom: 0, left: '40%', width: '20%' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: 48 },
   ring: {
     width: 44,
