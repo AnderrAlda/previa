@@ -69,6 +69,8 @@ export function useCityZones(cityId: CityId | undefined) {
   });
 }
 
+const PICKS = 12;
+
 // The venues of a city, most visited first: what buscar proposes while the city has no ratings yet.
 export function useCityPicks(cityId: CityId | undefined) {
   return useQuery({
@@ -76,7 +78,7 @@ export function useCityPicks(cityId: CityId | undefined) {
     queryFn: async () =>
       rankCityPicks(
         decode(z.array(CityPick), await supabase.from('venues').select(CITY_PICK_SELECT).eq('city_id', cityId!)),
-      ),
+      ).slice(0, PICKS),
     enabled: cityId !== undefined,
     staleTime: 60_000,
   });

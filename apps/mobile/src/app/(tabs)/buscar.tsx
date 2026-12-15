@@ -157,10 +157,12 @@ export default function BuscarScreen() {
               </View>
             ) : !picks.data ? (
               <Skeleton height={HIT_HEIGHT} />
-            ) : picks.data.length === 0 || !city ? null : (
+            ) : picks.data.length === 0 ? (
+              <Text tone="muted">{`aún no hay sitios en ${city?.name}.`}</Text>
+            ) : (
               <>
                 <Text variant="stamp" tone="muted" accessibilityRole="header">
-                  {`sitios de ${city.name}`}
+                  {`sitios de ${city?.name}`}
                 </Text>
                 {picks.data.map((pick) => (
                   <PickCard key={pick.id} pick={pick} cover={covers.data?.get(pick.id)} />
@@ -241,7 +243,7 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
 }
 
 function PickCard({ pick, cover }: { pick: CityPick; cover: string | undefined }) {
-  const seen = pick.checkins === 0 ? 'aún sin notas' : pick.checkins === 1 ? '1 foto' : `${pick.checkins} fotos`;
+  const seen = pick.checkins === 0 ? 'aún sin notas' : pick.checkins === 1 ? '1 visita' : `${pick.checkins} visitas`;
   return <VenueCard venue={pick} cover={cover} detail={`${KIND_LABEL[pick.kind]} · ${seen}`} />;
 }
 
