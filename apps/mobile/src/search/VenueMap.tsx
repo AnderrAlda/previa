@@ -1,4 +1,4 @@
-import { closeBy, heatLevel, mapFrame, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
+import { closeBy, heatLevel, mapFrame, spreadLabels, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,6 +10,10 @@ import { Card, Heat, Icon, Text } from '../ui';
 const ASPECT = 3 / 4;
 const GRID = [1, 2, 3, 4, 5];
 const LABEL_WIDTH = 120;
+// A name's pill: the label line (16) with a little room above and below.
+const LABEL_HEIGHT = 20;
+// About how wide a name prints in the label type (12 px, letter-spaced), padding included.
+const labelWidth = (name: string) => Math.min(name.length * 8 + 2 * space.sm, LABEL_WIDTH);
 
 export type MapVenue = Pick<Venue, 'id' | 'name' | 'kind' | 'visibility'> & { at: LatLng };
 
@@ -37,6 +41,46 @@ export function VenueMap({
     placed.findIndex((d) => d.venue.id === chosenId),
     size.touch,
   ).map((d) => d.venue);
+  // A name near the edge slides in rather than getting cut; names close together stack instead of
+  // printing over each other.
+  const lefts = at ? zones.map((z) => Math.min(Math.max(at(z.at).x * width - LABEL_WIDTH / 2, 0), width - LABEL_WIDTH)) : [];
+  const tops = at
+    ? spreadLabels(
+        zones.map((z, i) => ({ x: lefts[i]! + LABEL_WIDTH / 2, y: at(z.at).y * height, width: labelWidth(z.name) })),
+        LABEL_HEIGHT,
+      )
+    : [];
+  // Dots come quiet first, then busy, then the chosen one: the names go between quiet and busy.
+  const split = dots.findIndex((d) => d.heat.level > 0 || d.venue.id === chosenId);
+  const quiet = split < 0 ? dots : dots.slice(0, split);
+  const loud = split < 0 ? [] : dots.slice(split);
+  const pin = ({ venue: v, heat }: (typeof dots)[number]) => {
+    const p = at!(v.at);
+    const dot = 8 + heat.level * 3;
+    const on = v.id === chosenId;
+    return (
+      <Pressable
+        key={v.id}
+        testID={`pin-${v.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${v.name}, ${heat.label}`}
+        onPress={() => setChosenId(on ? null : v.id)}
+        style={[styles.pin, { left: `${p.x * 100}%`, top: `${p.y * 100}%` }]}
+      >
+        {heat.level > 0 ? (
+          <View style={[styles.glow, { width: dot * 2.5, height: dot * 2.5, opacity: 0.15 + heat.level * 0.08 }]} />
+        ) : null}
+        <View
+          style={[
+            styles.dot,
+            { width: dot, height: dot },
+            heat.level > 0 ? styles.hot : styles.cold,
+            on && styles.chosen,
+          ]}
+        />
+      </Pressable>
+    );
+  };
   // A filter can take the chosen venue off the map: forget it, so it does not pop back later.
   const gone = chosenId !== null && !venues.some((v) => v.id === chosenId);
   useEffect(() => {
@@ -56,55 +100,24 @@ export function VenueMap({
         {GRID.slice(0, 3).map((i) => (
           <View key={`v${i}`} style={[styles.lineV, { left: `${i * 25}%` }]} />
         ))}
+        {at ? quiet.map(pin) : null}
+        {/* Names sit on a veil over the quiet dots, which fade under them; busy and chosen dots stay on top. */}
         {at && width > 0
-          ? zones.map((z) => {
-              const p = at(z.at);
-              // A name near the edge slides in rather than getting cut.
-              const left = Math.min(Math.max(p.x * width - LABEL_WIDTH / 2, 0), width - LABEL_WIDTH);
-              return (
-                <View
-                  key={z.id}
-                  style={[styles.zone, { left, top: `${p.y * 100}%` }]}
-                  pointerEvents="none"
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  <Text variant="label" tone="muted" numberOfLines={1} style={styles.zoneName}>
-                    {z.name}
-                  </Text>
-                </View>
-              );
-            })
+          ? zones.map((z, i) => (
+              <View
+                key={z.id}
+                style={[styles.zone, { left: lefts[i], top: tops[i]! - LABEL_HEIGHT / 2 }]}
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text variant="label" tone="muted" numberOfLines={1} style={styles.zoneName}>
+                  {z.name}
+                </Text>
+              </View>
+            ))
           : null}
-        {at
-          ? dots.map(({ venue: v, heat }) => {
-              const p = at(v.at);
-              const dot = 8 + heat.level * 3;
-              const on = v.id === chosenId;
-              return (
-                <Pressable
-                  key={v.id}
-                  testID={`pin-${v.id}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${v.name}, ${heat.label}`}
-                  onPress={() => setChosenId(on ? null : v.id)}
-                  style={[styles.pin, { left: `${p.x * 100}%`, top: `${p.y * 100}%` }]}
-                >
-                  {heat.level > 0 ? (
-                    <View style={[styles.glow, { width: dot * 2.5, height: dot * 2.5, opacity: 0.15 + heat.level * 0.08 }]} />
-                  ) : null}
-                  <View
-                    style={[
-                      styles.dot,
-                      { width: dot, height: dot },
-                      heat.level > 0 ? styles.hot : styles.cold,
-                      on && styles.chosen,
-                    ]}
-                  />
-                </Pressable>
-              );
-            })
-          : null}
+        {at ? loud.map(pin) : null}
         {venues.length === 0 ? (
           <View style={styles.empty}>
             <Text tone="muted">ningún sitio en el mapa.</Text>
@@ -158,8 +171,15 @@ const styles = StyleSheet.create({
   },
   lineH: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: color.line },
   lineV: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: color.line },
-  zone: { position: 'absolute', width: LABEL_WIDTH, marginTop: -8 },
-  zoneName: { textAlign: 'center', letterSpacing: 1 },
+  zone: { position: 'absolute', width: LABEL_WIDTH, height: LABEL_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  zoneName: {
+    letterSpacing: 1,
+    paddingHorizontal: space.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: color.veil,
+    overflow: 'hidden',
+  },
   pin: {
     position: 'absolute',
     width: size.touch,
