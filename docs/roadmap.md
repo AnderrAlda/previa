@@ -319,3 +319,36 @@ capturas antes/después a tamaño iPhone (web export) en la descripción del PR.
 - Cambio: botón de compartir con la hoja nativa y una imagen generada (foto con sello de carrete y logo discreto) para historias, y enlace profundo que abre la app en la noche, la lista o el perfil. Las listas secretas comparten el gancho ("sigue a X para verla"), nunca el contenido.
 - Se ve: compartir una lista secreta muestra el candado y no los sitios.
 - Verificación: prueba en vivo del enlace y del contenido de la imagen.
+
+## Fase 9 — Calidad sin cuentas
+
+Trabajo que no necesita cuentas ni secretos del operador, mientras #27, #37 y
+#94 esperan. Decidido por el operador el 2026-12-15.
+
+### P40 · chore(review): revisión de producto contra `vision.md`
+- Depende de: P39
+- Toca: `docs/revision-producto.md`
+- Cambio: recorrer todas las pantallas con los datos de demo, como usuario nuevo y como usuario de demo, comparando con "Estilo y vibra", "Qué NO puede parecer" y "Cómo sé que la app está terminada". Cada problema concreto (bug, pantalla pobre, texto flojo, flujo que no se entiende, callejón sin salida) se convierte en una issue con la etiqueta `pulido`, captura y criterio de "hecho". Las issues `pulido` se trabajan en los turnos siguientes, de más a menos visible.
+- Se ve: `docs/revision-producto.md` con la lista priorizada y las issues creadas.
+- Verificación: cada issue tiene captura y un criterio comprobable.
+
+### P41 · chore(a11y): auditoría de accesibilidad y arreglos
+- Depende de: P39
+- Toca: `apps/mobile/src/`
+- Cambio: auditoría WCAG 2.2 AA con la skill `accessibility-engineering`: etiquetas de lectores de pantalla, tamaños de toque, contraste, Dynamic Type y orden de foco en todas las pantallas. Se arregla lo encontrado.
+- Se ve: la app se puede usar entera con VoiceOver en la web export y con texto grande.
+- Verificación: axe sin violaciones serias en la web export y capturas con texto al 200 %.
+
+### P42 · perf: rendimiento de arranque, listas e imágenes
+- Depende de: P39
+- Toca: `apps/mobile/src/`
+- Cambio: medir y mejorar el arranque en frío, el desplazamiento del feed y de las rejillas de fotos (listas virtualizadas, imágenes con tamaño y caché, consultas sin N+1) con la skill `performance-optimization`.
+- Se ve: el feed con los datos de demo se desplaza sin tirones y abre rápido.
+- Verificación: medidas antes/después en el PR (tiempo de arranque de la web export, consultas por pantalla).
+
+### P43 · feat(i18n): la app en inglés para viajeros
+- Depende de: P39
+- Toca: `apps/mobile/src/`, `packages/`
+- Cambio: todos los textos pasan a un catálogo, con español por defecto e inglés según el idioma del teléfono, manteniendo el tono seco y con humor en los dos. Los textos de los usuarios no se traducen. El filtro de contenido cubre también el inglés.
+- Se ve: con el teléfono en inglés, ninguna pantalla muestra texto en español salvo el de los usuarios.
+- Verificación: un test que falla si queda un texto fuera del catálogo y capturas en inglés.
