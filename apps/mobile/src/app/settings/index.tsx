@@ -4,17 +4,22 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useActivityPush } from '../../data/activity';
 import { useGhostMode } from '../../data/presence';
+import { useOwnProfile } from '../../data/queries';
 import { deleteAccount, useMyId } from '../../lib/auth';
+import { AvatarEditor } from '../../profile/AvatarEditor';
 import { space } from '../../theme';
 import { BackButton, Button, Screen, Text, Toggle } from '../../ui';
 
 export default function SettingsScreen() {
   const { query, toggle } = useGhostMode();
+  const me = useMyId();
+  const profile = useOwnProfile().data;
 
   return (
     <Screen>
       <BackButton fallback="/tu" />
       <Text variant="title">ajustes</Text>
+      {me && profile ? <AvatarEditor me={me} name={profile.displayName} /> : null}
       <Toggle
         testID="ghost-switch"
         label="modo fantasma"

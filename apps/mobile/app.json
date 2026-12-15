@@ -71,7 +71,15 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "previa usa tus fotos solo para la foto de perfil que eliges.",
+          "cameraPermission": "previa usa la cámara para la foto doble del check-in. solo en el momento, nunca de la galería.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
