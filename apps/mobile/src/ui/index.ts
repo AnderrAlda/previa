@@ -1,4 +1,4 @@
-export { BackButton, TopBar } from './BackButton';
+export { BackButton, CloseButton, TopBar } from './BackButton';
 export { Button } from './Button';
 export { Screen, screenPadding } from './Screen';
 export { Text } from './Text';

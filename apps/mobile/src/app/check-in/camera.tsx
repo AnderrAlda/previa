@@ -9,7 +9,7 @@ import { DateStamp } from '../../check-in/DateStamp';
 import { useSubmitCheckin } from '../../data/checkins';
 import { useAuth } from '../../lib/auth';
 import { color, radius, space } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { Button, CloseButton, Screen, Text } from '../../ui';
 
 type Shot = Pick<CameraCapturedPicture, 'uri' | 'width' | 'height'>;
 
@@ -40,7 +40,7 @@ export default function CameraScreen() {
   if (!permission.granted) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <Close />
+        <CloseButton onPress={leave} />
         <Text variant="title">la cámara</Text>
         <Text tone="muted" variant="label">
           {name}
@@ -60,7 +60,7 @@ export default function CameraScreen() {
 function Unreachable() {
   return (
     <Screen edges={['top', 'bottom']}>
-      <Close />
+      <CloseButton onPress={leave} />
       <Text variant="title">sin sitio</Text>
       <Text tone="muted">elige primero dónde estás.</Text>
     </Screen>
@@ -132,7 +132,7 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
   if (capture.phase === 'failed') {
     return (
       <Screen edges={['top', 'bottom']}>
-        <Close />
+        <CloseButton onPress={leave} />
         <Text variant="title">sin foto</Text>
         <Text tone="muted">la cámara no ha respondido. en el simulador no hay lente.</Text>
         <Button label="otra vez" onPress={() => setCapture({ phase: 'warming' })} />
@@ -155,7 +155,7 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
       />
       <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
         <View style={styles.top}>
-          <Close />
+          <CloseButton onPress={leave} />
           <Text tone="muted" variant="label">
             {venueName}
           </Text>
@@ -259,20 +259,11 @@ function Review({
   );
 }
 
-function Close() {
-  return (
-    <Pressable accessibilityRole="button" onPress={leave} style={styles.close} hitSlop={space.md}>
-      <Text tone="muted">cerrar</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
   overlay: { flex: 1, justifyContent: 'space-between', padding: space.lg },
   top: { gap: space.xs },
   venue: { paddingHorizontal: space.lg, paddingTop: space.md },
-  close: { alignSelf: 'flex-start' },
   footer: { alignItems: 'center', gap: space.md },
   shutter: {
     width: 76,

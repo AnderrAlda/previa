@@ -8,7 +8,7 @@ import { useOwnProfile } from '../../data/queries';
 import { useCityVenues } from '../../data/venues';
 import { useHere } from '../../lib/location';
 import { color, radius, space, type } from '../../theme';
-import { Button, Screen, Text } from '../../ui';
+import { Button, CloseButton, Screen, Text } from '../../ui';
 
 // Step 1 of the check-in: where are you. Nearest first, then pick or create.
 export default function WhereScreen() {
@@ -28,9 +28,7 @@ export default function WhereScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close} hitSlop={space.md}>
-        <Text tone="muted">cerrar</Text>
-      </Pressable>
+      <CloseButton />
       <Text variant="title">¿dónde estás?</Text>
       <TextInput
         style={styles.input}
@@ -101,7 +99,6 @@ function VenueRow({ item: { venue, meters } }: { item: RankedVenue }) {
 }
 
 const styles = StyleSheet.create({
-  close: { alignSelf: 'flex-start' },
   input: {
     ...type.body,
     color: color.text,

@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { VISIBILITY_HINT, VISIBILITY_LABEL } from '../check-in/labels';
 import { ListFailure, useDeleteList, useSaveList } from '../data/lists';
 import { color, radius, space } from '../theme';
-import { Button, Screen, Text, TextField } from '../ui';
+import { Button, CloseButton, Screen, Text, TextField } from '../ui';
 import { problemMessage } from './labels';
 
 export function ListForm({ list }: { list?: List }) {
@@ -33,9 +33,7 @@ export function ListForm({ list }: { list?: List }) {
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close} hitSlop={space.md}>
-            <Text tone="muted">atrás</Text>
-          </Pressable>
+          <CloseButton fallback="/listas" />
           <Text variant="title">{list ? 'editar lista' : 'una lista nueva'}</Text>
           <TextField testID="list-title" value={title} onChangeText={setTitle} placeholder="título" maxLength={80} />
           <TextField
@@ -101,7 +99,6 @@ function DeleteList({ id }: { id: ListId }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
   body: { gap: space.md, paddingBottom: space.xl },
-  close: { alignSelf: 'flex-start' },
   option: {
     minHeight: 56,
     flexDirection: 'row',
