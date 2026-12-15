@@ -9,21 +9,29 @@ export const LIST_SELECT = `id, user_id, title, description, visibility, items:l
 
 const ListItemRow = z.object({ position: z.number().int(), note: z.string(), venue: Venue });
 
-export const List = z
-  .object({
-    id: ListId,
-    user_id: UserId,
-    title: z.string(),
-    description: z.string(),
-    visibility: z.enum(VISIBILITIES),
-    items: z.array(ListItemRow),
-  })
-  .transform(({ user_id, items, ...row }) => ({
-    ...row,
-    ownerId: user_id,
-    items: [...items].sort((a, b) => a.position - b.position).map(({ venue, note }) => ({ venue, note })),
-  }));
+const ListRow = z.object({
+  id: ListId,
+  user_id: UserId,
+  title: z.string(),
+  description: z.string(),
+  visibility: z.enum(VISIBILITIES),
+  items: z.array(ListItemRow),
+});
+const toList = ({ user_id, items, ...row }: z.infer<typeof ListRow>) => ({
+  ...row,
+  ownerId: user_id,
+  items: [...items].sort((a, b) => a.position - b.position).map(({ venue, note }) => ({ venue, note })),
+});
+
+export const List = ListRow.transform(toList);
 export type List = z.infer<typeof List>;
+
+// Someone else's list, as the lists tab proposes it (`discover_lists`): it also names its author.
+export const OTHERS_LIST_SELECT = `${LIST_SELECT}, owner:profiles(username)`;
+export const OthersList = ListRow.extend({ owner: z.object({ username: z.string() }) }).transform(
+  ({ owner, ...row }) => ({ ...toList(row), owner: owner.username }),
+);
+export type OthersList = z.infer<typeof OthersList>;
 export type ListItem = List['items'][number];
 
 export const ListDraft = z.object({

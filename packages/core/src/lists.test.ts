@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { List, listWriteProblem, moveItem, parseItemNote, parseListDraft, positionRows } from './lists';
+import { List, listWriteProblem, OthersList, moveItem, parseItemNote, parseListDraft, positionRows } from './lists';
 import { ListId, VenueId } from './ids';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -34,6 +34,23 @@ describe('List', () => {
       ['B', ''],
       ['C', 'tarde'],
     ]);
+  });
+});
+
+describe('OthersList', () => {
+  it('is a list that also names its author', () => {
+    const list = OthersList.parse({
+      id: id(100),
+      user_id: id(200),
+      title: 'para empezar',
+      description: '',
+      visibility: 'public',
+      items: [{ position: 1, note: '', venue: venue(1, 'A') }],
+      owner: { username: 'lola' },
+    });
+    expect(list.ownerId).toBe(id(200));
+    expect(list.owner).toBe('lola');
+    expect(list.items.map((i) => i.venue.name)).toEqual(['A']);
   });
 });
 

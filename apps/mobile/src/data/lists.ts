@@ -4,6 +4,8 @@ import {
   LIST_SELECT,
   listWriteProblem,
   moveItem,
+  OTHERS_LIST_SELECT,
+  OthersList,
   positionRows,
   PROFILE_SELECT,
   Profile,
@@ -36,6 +38,16 @@ export function useMyLists() {
     queryKey: ['lists', me],
     queryFn: async () =>
       decode(z.array(List), await supabase.from('lists').select(LIST_SELECT).eq('user_id', me).order('title')),
+    enabled: me !== null,
+  });
+}
+
+// Lists of the people you follow and of your city; RLS decides which ones you may see.
+export function useOthersLists() {
+  const me = useMyId();
+  return useQuery({
+    queryKey: ['lists', 'others', me],
+    queryFn: async () => decode(z.array(OthersList), await supabase.rpc('discover_lists').select(OTHERS_LIST_SELECT)),
     enabled: me !== null,
   });
 }

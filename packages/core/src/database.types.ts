@@ -624,6 +624,21 @@ isOneToOne: false
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"discover_lists":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,
+"description": string,
+"id": string,
+"title": string,
+"user_id": string,
+"visibility": Database["public"]['Enums']["visibility"]
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "lists"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "feed":
 { Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number }; Returns: {
               "created_at": string,
