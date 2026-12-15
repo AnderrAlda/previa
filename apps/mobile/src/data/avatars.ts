@@ -7,6 +7,8 @@ import { supabase } from '../lib/supabase';
 
 const SIGNED_URL_SECONDS = 3600;
 const AVATAR_PX = 512;
+// Ids per profiles read: keeps the GET URL short however many avatars a screen has.
+const IDS_PER_READ = 100;
 
 function storageFailure(message: string) {
   return new DataFailure({ kind: 'unknown', code: `storage: ${message}` });
@@ -15,9 +17,15 @@ function storageFailure(message: string) {
 // Every avatar on screen asks for itself; they meet here and cost one profiles read
 // and one signing call. People without a photo are simply absent from the map.
 const avatarUrl = batched(async (ids: UserId[]) => {
-  const { data, error } = await supabase.from('profiles').select('id, avatar_path').in('id', ids);
-  if (error) throw new DataFailure(toDataError(error));
-  const pathOf = new Map(data.flatMap((row) => (row.avatar_path ? [[row.avatar_path, row.id] as const] : [])));
+  const reads = [];
+  for (let i = 0; i < ids.length; i += IDS_PER_READ) {
+    reads.push(supabase.from('profiles').select('id, avatar_path').in('id', ids.slice(i, i + IDS_PER_READ)));
+  }
+  const rows = (await Promise.all(reads)).flatMap(({ data, error }) => {
+    if (error) throw new DataFailure(toDataError(error));
+    return data;
+  });
+  const pathOf = new Map(rows.flatMap((row) => (row.avatar_path ? [[row.avatar_path, row.id] as const] : [])));
   if (pathOf.size === 0) return new Map<UserId, string>();
   const signed = await supabase.storage.from(AVATARS_BUCKET).createSignedUrls([...pathOf.keys()], SIGNED_URL_SECONDS);
   if (signed.error) throw storageFailure(signed.error.message);
@@ -76,7 +84,8 @@ async function setPath(me: UserId, path: string | null) {
   if (error) throw new DataFailure(toDataError(error));
 }
 
-// The old file goes last and best-effort: a leftover is cleared when the account is deleted.
+// Best-effort: a leftover is private to its owner (only the current photo is readable by
+// others) and goes when the account is deleted.
 async function forget(path: string | null) {
   if (path) await supabase.storage.from(AVATARS_BUCKET).remove([path]);
 }
@@ -88,7 +97,12 @@ export async function saveAvatar(me: UserId, uri: string) {
   const body = await (await fetch(uri)).arrayBuffer();
   const { error } = await supabase.storage.from(AVATARS_BUCKET).upload(path, body, { contentType: 'image/jpeg' });
   if (error) throw storageFailure(error.message);
-  await setPath(me, path);
+  try {
+    await setPath(me, path);
+  } catch (failure) {
+    await forget(path);
+    throw failure;
+  }
   await forget(old);
 }
 

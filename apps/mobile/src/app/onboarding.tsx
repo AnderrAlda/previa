@@ -178,7 +178,11 @@ function YouStep({
         variant="ghost"
         label={photo ? 'cambiar foto' : 'poner foto'}
         disabled={busy}
-        onPress={() => void pickAvatar().then((uri) => uri && setPhoto(uri))}
+        onPress={() =>
+          void pickAvatar()
+            .then((uri) => uri && setPhoto(uri))
+            .catch(() => setError('no hemos podido abrir esa foto. prueba con otra.'))
+        }
       />
       <TextField
         testID="username"

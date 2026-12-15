@@ -10,12 +10,16 @@ export function AvatarEditor({ me, name }: { me: UserId; name: string }) {
   const has = Boolean(useAvatarUrl(me).data);
   const edit = useAvatarEdit(me);
   const [picking, setPicking] = useState(false);
+  const [pickFailed, setPickFailed] = useState(false);
 
   async function choose() {
     setPicking(true);
+    setPickFailed(false);
     try {
       const uri = await pickAvatar();
       if (uri) edit.mutate(uri);
+    } catch {
+      setPickFailed(true);
     } finally {
       setPicking(false);
     }
@@ -30,7 +34,7 @@ export function AvatarEditor({ me, name }: { me: UserId; name: string }) {
         {has ? (
           <Button variant="ghost" label="quitar foto" disabled={busy} onPress={() => edit.mutate(null)} />
         ) : null}
-        {edit.isError ? (
+        {edit.isError || pickFailed ? (
           <Text tone="accent" accessibilityRole="alert">
             la foto no se ha guardado. prueba otra vez.
           </Text>

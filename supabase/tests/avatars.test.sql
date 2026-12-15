@@ -2,7 +2,7 @@
 -- every signed-in user reads them, like profiles; account deletion waits for them.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'alice@test.local'),
@@ -25,6 +25,15 @@ select throws_ok(
   $$insert into storage.objects (bucket_id, name) values
     ('avatars', 'b0000000-0000-0000-0000-000000000002/11111111-1111-1111-1111-111111111111.jpg')$$,
   '42501', null, 'alice cannot upload into bob''s folder');
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('avatars', 'a0000000-0000-0000-0000-000000000001/sub/whatever.png')$$,
+  '42501', null, 'only <id>/<uuid>.jpg goes in');
+-- A replaced photo whose delete failed: no profile points at it.
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('avatars', 'a0000000-0000-0000-0000-000000000001/22222222-2222-2222-2222-222222222222.jpg')$$,
+  'alice uploads a second photo');
 select lives_ok(
   $$update public.profiles set avatar_path = 'a0000000-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg'
     where id = 'a0000000-0000-0000-0000-000000000001'$$,
@@ -53,8 +62,9 @@ select throws_ok(
 
 set local request.jwt.claims to '{"sub": "b0000000-0000-0000-0000-000000000002"}';
 select is(
-  (select count(*)::int from storage.objects where bucket_id = 'avatars'), 1,
-  'bob reads alice''s photo');
+  (select name from storage.objects where bucket_id = 'avatars'),
+  'a0000000-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg',
+  'bob reads alice''s current photo, not the one no profile points at');
 select is(
   (select avatar_path from public.profiles where id = 'a0000000-0000-0000-0000-000000000001'),
   'a0000000-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg',
@@ -62,8 +72,13 @@ select is(
 set local storage.allow_delete_query to 'true';
 delete from storage.objects where bucket_id = 'avatars';
 reset role;
-select is((select count(*)::int from storage.objects where bucket_id = 'avatars'), 1,
-  'bob cannot delete alice''s photo');
+select is((select count(*)::int from storage.objects where bucket_id = 'avatars'), 2,
+  'bob cannot delete alice''s photos');
+set local role authenticated;
+set local request.jwt.claims to '{"sub": "a0000000-0000-0000-0000-000000000001"}';
+select is((select count(*)::int from storage.objects where bucket_id = 'avatars'), 2,
+  'alice reads both files in her folder');
+reset role;
 
 set local role anon;
 select is((select count(*)::int from storage.objects where bucket_id = 'avatars'), 0,
