@@ -1,13 +1,13 @@
 import { listCoverVenues, type List } from '@previa/core';
-
-// Someone else's list also names its author.
-type CardList = List & { owner?: string };
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useVenueCovers } from '../data/search';
 import { color, radius, space } from '../theme';
 import { Icon, Text } from '../ui';
 import { AUDIENCE_NOTE } from './labels';
+
+// Someone else's list also names its author.
+type CardList = List & { owner?: string };
 
 // Lists two to a row, each under a cover made of its venues' newest photos.
 export function ListGrid({ lists }: { lists: readonly CardList[] }) {

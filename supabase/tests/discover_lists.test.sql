@@ -1,7 +1,7 @@
 -- discover_lists: other people's lists the lists tab proposes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(7);
 
 insert into public.cities (name) values ('Nocturna'), ('Otrora');
 -- Cast: nora (Nocturna) follows bea (Otrora). lola and pepe live in Nocturna, nora follows neither.
@@ -42,7 +42,9 @@ from (values
   ('d0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000003', 'de pepe vacía', 'public'),
   ('d0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000003', 'de pepe solo escondido', 'public'),
   ('d0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000005', 'de bea vieja', 'followers'),
-  ('d0000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000006', 'de iker', 'public')
+  ('d0000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000006', 'de iker', 'public'),
+  ('d0000000-0000-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000003', 'de pepe para elegidos', 'chosen'),
+  ('d0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000003', 'de pepe mezclada', 'public')
 ) as v(id, owner, title, vis);
 insert into public.list_items (list_id, venue_id, position, created_at)
 select v.list::uuid, v.venue::uuid, 1, now() - v.age::interval
@@ -53,7 +55,10 @@ from (values
   ('d0000000-0000-0000-0000-000000000004', 'c0000000-0000-0000-0000-000000000001', '1 hour'),
   ('d0000000-0000-0000-0000-000000000006', 'c0000000-0000-0000-0000-000000000002', '1 hour'),
   ('d0000000-0000-0000-0000-000000000007', 'c0000000-0000-0000-0000-000000000001', '30 days'),
-  ('d0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000-0000-000000000001', '1 hour')
+  ('d0000000-0000-0000-0000-000000000008', 'c0000000-0000-0000-0000-000000000001', '1 hour'),
+  ('d0000000-0000-0000-0000-000000000009', 'c0000000-0000-0000-0000-000000000001', '5 days'),
+  ('d0000000-0000-0000-0000-000000000010', 'c0000000-0000-0000-0000-000000000001', '6 days'),
+  ('d0000000-0000-0000-0000-000000000010', 'c0000000-0000-0000-0000-000000000002', '1 minute')
 ) as v(list, venue, age);
 
 set local role authenticated;
@@ -61,9 +66,9 @@ set local request.jwt.claims to '{"sub": "a0000000-0000-0000-0000-000000000001"}
 
 select is(
   array(select title from public.discover_lists()),
-  array['de bea vieja', 'de lola nueva', 'de lola vieja'],
-  'people you follow first, then your city, most recently added to first; never yours, empty ones, '
-  'lists you cannot see, nor strangers from other cities'
+  array['de bea vieja', 'de lola nueva', 'de lola vieja', 'de pepe mezclada'],
+  'people you follow first, then your city, most recently added to first (by what you can see); '
+  'never yours, empty ones, lists you cannot see, nor strangers from other cities'
 );
 select is(
   (select count(*)::int from public.discover_lists() where title = 'de pepe solo escondido'),
@@ -72,12 +77,28 @@ select is(
 );
 
 reset role;
+insert into public.audience_members (owner_id, member_id) values
+  ('a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001');
+set local role authenticated;
+select is(
+  array(select title from public.discover_lists() where title like 'de pepe%'),
+  array['de pepe para elegidos', 'de pepe mezclada'],
+  'a chosen list shows up for its audience'
+);
+select is(
+  (select count(*)::int from public.list_items i where i.list_id = 'd0000000-0000-0000-0000-000000000010'),
+  1,
+  'a mixed list keeps only the venues you can see'
+);
+
+reset role;
 insert into public.follows (follower_id, followee_id) values
   ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002');
 set local role authenticated;
 select is(
   array(select title from public.discover_lists()),
-  array['de lola para seguidores', 'de lola nueva', 'de lola vieja', 'de bea vieja'],
+  array['de lola para seguidores', 'de lola nueva', 'de lola vieja', 'de bea vieja', 'de pepe para elegidos',
+    'de pepe mezclada'],
   'following someone opens their followers-only lists and puts theirs first'
 );
 
