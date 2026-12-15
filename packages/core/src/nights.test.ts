@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { friendsAmong, Night, nightDateLabel, routeLabel, stopTimeLabel } from './nights';
+import { friendsAmong, Night, nightDateLabel, nightsWithStops, routeLabel, stopTimeLabel } from './nights';
 
 const stop = (position: number, name: string, at: string) => ({
   id: `d0000000-0000-0000-0000-00000000000${position}`,
@@ -80,6 +80,17 @@ describe('routeLabel', () => {
   it('joins the venues of the route with arrows', () => {
     expect(routeLabel(Night.parse(row).stops)).toBe('La Polilla Insomne → Sótano Nueve');
     expect(routeLabel([])).toBe('');
+  });
+});
+
+describe('nightsWithStops', () => {
+  it('drops a night whose every stop is hidden from the viewer, keeping the order', () => {
+    const seen = Night.parse(row);
+    const older = Night.parse({ ...row, id: 'a0000000-0000-0000-0000-000000000003', night_of: '2026-12-01' });
+    // RLS hid the check-ins, or the venue of the only check-in is secret.
+    const empty = Night.parse({ ...row, id: 'a0000000-0000-0000-0000-000000000002', stops: [] });
+    const secret = Night.parse({ ...row, id: 'a0000000-0000-0000-0000-000000000004', stops: [{ ...stop(1, 'x', '2026-12-04T22:15:00+00:00'), venue: null }] });
+    expect(nightsWithStops([seen, empty, secret, older]).map((n) => n.id)).toEqual([seen.id, older.id]);
   });
 });
 

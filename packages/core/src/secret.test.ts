@@ -4,20 +4,29 @@ import { audienceCandidates, LockedCounts, lockedNote } from './secret';
 describe('LockedCounts', () => {
   it('reads the one row the rpc returns', () => {
     expect(
-      LockedCounts.parse([{ venues_followers: 3, venues_chosen: 1, lists_followers: 0, lists_chosen: 2 }]),
+      LockedCounts.parse([
+        { venues_followers: 3, venues_chosen: 1, lists_followers: 0, lists_chosen: 2, nights_followers: 4, nights_chosen: 0 },
+      ]),
     ).toEqual({
       venues: { followers: 3, chosen: 1 },
       lists: { followers: 0, chosen: 2 },
+      nights: { followers: 4, chosen: 0 },
     });
   });
 
   it('reads no row (signed out) as nothing locked', () => {
-    expect(LockedCounts.parse([])).toEqual({ venues: { followers: 0, chosen: 0 }, lists: { followers: 0, chosen: 0 } });
+    expect(LockedCounts.parse([])).toEqual({
+      venues: { followers: 0, chosen: 0 },
+      lists: { followers: 0, chosen: 0 },
+      nights: { followers: 0, chosen: 0 },
+    });
   });
 
   it('rejects negative counts', () => {
     expect(() =>
-      LockedCounts.parse([{ venues_followers: -1, venues_chosen: 0, lists_followers: 0, lists_chosen: 0 }]),
+      LockedCounts.parse([
+        { venues_followers: 0, venues_chosen: 0, lists_followers: 0, lists_chosen: 0, nights_followers: -1, nights_chosen: 0 },
+      ]),
     ).toThrow();
   });
 });
@@ -32,6 +41,8 @@ describe('lockedNote', () => {
     expect(lockedNote('venues', { followers: 1, chosen: 0 })).toBe('1 sitio secreto. síguele para verlo.');
     expect(lockedNote('lists', { followers: 2, chosen: 0 })).toBe('2 listas secretas. síguele para verlas.');
     expect(lockedNote('lists', { followers: 1, chosen: 0 })).toBe('1 lista secreta. síguele para verla.');
+    expect(lockedNote('nights', { followers: 3, chosen: 0 })).toBe('3 noches secretas. síguele para verlas.');
+    expect(lockedNote('nights', { followers: 1, chosen: 0 })).toBe('1 noche secreta. síguele para verla.');
   });
 
   it('does not promise that following unlocks chosen rows', () => {
