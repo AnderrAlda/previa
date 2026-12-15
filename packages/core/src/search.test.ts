@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CityId } from './ids';
-import { isEmptyVibeQuery, VibeHit, vibeSearchArgs } from './search';
+import { CityPick, isEmptyVibeQuery, rankCityPicks, VibeHit, vibeSearchArgs } from './search';
 
 const MADRID = CityId.parse('7d3f6a2e-1c4b-4e8a-9f00-3b2a1c0d9e8f');
 
@@ -69,5 +69,39 @@ describe('VibeHit', () => {
     });
     expect(hit).toMatchObject({ name: 'Sala Quinqué', avgScore: 9, ratingsCount: 1, genres: ['indie', 'live'] });
     expect(hit.prices).toEqual({ drinkCents: 700, entryCents: 0 });
+  });
+});
+
+describe('CityPick', () => {
+  const row = (id: string, name: string, count: number) => ({
+    id: `00000000-0000-4000-8000-00000000000${id}`,
+    name,
+    kind: 'bar',
+    visibility: 'public',
+    checkins: [{ count }],
+  });
+
+  it('reads a venue with the count of check-ins the viewer can see', () => {
+    expect(CityPick.parse(row('1', 'Txoko Desvelado', 3))).toEqual({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Txoko Desvelado',
+      kind: 'bar',
+      visibility: 'public',
+      checkins: 3,
+    });
+  });
+
+  it('puts the most visited first and, with no check-ins anywhere, every venue by name', () => {
+    const picks = (rows: ReturnType<typeof row>[]) => rankCityPicks(rows.map((r) => CityPick.parse(r))).map((p) => p.name);
+    expect(picks([row('1', 'Lonja Ruido', 0), row('2', 'Ría de Gin', 4), row('3', 'Herrería Club', 4)])).toEqual([
+      'Herrería Club',
+      'Ría de Gin',
+      'Lonja Ruido',
+    ]);
+    expect(picks([row('1', 'Txoko Desvelado', 0), row('2', 'Ría de Gin', 0), row('3', 'Herrería Club', 0)])).toEqual([
+      'Herrería Club',
+      'Ría de Gin',
+      'Txoko Desvelado',
+    ]);
   });
 });

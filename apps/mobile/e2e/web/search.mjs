@@ -1,9 +1,10 @@
 // Búsqueda por vibe: prueba (Madrid) asks for "bailar indie sin pagar entrada" with the quick filters
 // and gets only Sala Quinqué from the seed (rumbera's ratings). Sótano Nueve charges entry, Vermut y
 // Vinilo is for talking, Fàbrica de Fum is in Barcelona. Then a filter nothing matches, and the hit
-// opens the venue page. Run through .claude/skills/verify/scripts/verify.sh (sets APP_URL and OUT).
+// opens the venue page. Last, a newcomer in Bilbao (no ratings there) still gets the city's venues.
+// Run through .claude/skills/verify/scripts/verify.sh (sets APP_URL and OUT).
 import { chromium } from 'playwright';
-import { signIn } from './sign-in.mjs';
+import { enterCode, onboard, signIn } from './sign-in.mjs';
 
 const { APP_URL, OUT } = process.env;
 
@@ -48,6 +49,22 @@ try {
   await page.waitForURL(/\/venue\//);
   await text('Sala Quinqué').waitFor();
   await shot('4-ficha');
+
+  // A newcomer in Bilbao, where nobody has rated anything: buscar proposes the city's venues anyway.
+  await page.context().clearCookies();
+  await page.evaluate(() => localStorage.clear());
+  await enterCode(page, APP_URL, `bilbao-${Date.now()}@previa.test`);
+  await onboard(page, { username: `bilbaina${Date.now() % 100000}`, name: 'Bilbaína', city: 'bilbao' });
+  await page.getByTestId('tab-buscar').click();
+  await text('qué te apetece esta noche en Bilbao.').waitFor();
+  await text('sitios de Bilbao').waitFor();
+  for (const venue of ['Herrería Club', 'Lonja Ruido', 'Pabellón Óxido', 'Ría de Gin', 'Txoko Desvelado']) {
+    await text(venue).waitFor();
+  }
+  await text('bar · aún sin notas').waitFor();
+  await shot('5-bilbao-sin-notas');
+  await text('Txoko Desvelado').click();
+  await page.waitForURL(/\/venue\//);
 } catch (error) {
   await page.screenshot({ path: `${OUT}/failure.png` });
   throw error;

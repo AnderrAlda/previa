@@ -53,3 +53,23 @@ export const VibeHit = z
     prices: { drinkCents: row.median_drink_cents, entryCents: row.median_entry_cents },
   }));
 export type VibeHit = z.infer<typeof VibeHit>;
+
+// A venue of the city with how many check-ins the viewer can see there (RLS counts only those).
+// It stands in when the city has no ratings yet, so buscar never opens empty.
+export const CITY_PICK_SELECT = 'id, name, kind, visibility, checkins(count)';
+
+export const CityPick = z
+  .object({
+    id: VenueId,
+    name: z.string(),
+    kind: z.enum(VENUE_KINDS),
+    visibility: z.enum(VISIBILITIES),
+    checkins: z.tuple([z.object({ count: z.int().nonnegative() })]),
+  })
+  .transform(({ checkins, ...venue }) => ({ ...venue, checkins: checkins[0].count }));
+export type CityPick = z.infer<typeof CityPick>;
+
+// The most visited first; with no check-ins anywhere, every venue by name.
+export function rankCityPicks(picks: readonly CityPick[]): CityPick[] {
+  return [...picks].sort((a, b) => b.checkins - a.checkins || a.name.localeCompare(b.name, 'es'));
+}
