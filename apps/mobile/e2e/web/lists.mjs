@@ -69,10 +69,17 @@ try {
     await button('añadir').click();
     await text(note).waitFor();
   }
+  // The owner's list reads like a list: no arrows, "quitar" or note fields until "editar".
+  expectOrder(await readerOrder(), VENUES.map(([name]) => name));
+  if ((await page.locator('[aria-label^="subir "]:visible').count()) !== 0) throw new Error('the list shows move buttons outside editing');
+  await hidden('quitar');
+  await shot('4-tres-sitios');
+
+  await button('editar').click();
   expectOrder(await ownerOrder(), VENUES.map(([name]) => name));
   await page.locator('[aria-label="subir La Polilla Insomne"][aria-disabled="true"]').waitFor();
   await page.locator('[aria-label="bajar Sótano Nueve"][aria-disabled="true"]').waitFor();
-  await shot('4-tres-sitios');
+  await shot('4b-edicion');
 
   await button('subir Sótano Nueve').click();
   const reordered = [VENUES[0][0], VENUES[2][0], VENUES[1][0]];
@@ -82,6 +89,9 @@ try {
   );
   await text(VENUES[2][1]).waitFor();
   await shot('5-reordenada');
+  await button('listo').click();
+  await button('editar').waitFor();
+  expectOrder(await readerOrder(), reordered);
 
   await signOutAndIn('noche@previa.test');
   // noctambula lives in Madrid too: the lists tab proposes prueba's public list, with its author.
@@ -109,6 +119,7 @@ try {
   await page.getByTestId('tab-listas').click();
   await text(TITLE).click();
   await button('editar').click();
+  await button('título, visibilidad o borrar').click();
   await text('seguidores').click();
   await button('guardar').click();
   await text('solo seguidores').waitFor();
@@ -133,6 +144,7 @@ try {
   await page.getByTestId('tab-listas').click();
   await text(TITLE).click();
   await button('editar').click();
+  await button('título, visibilidad o borrar').click();
   await button('borrar lista').click();
   await button('sí, borrar').click();
   await page.getByText('la tuya aún está vacía').filter({ visible: true }).waitFor();

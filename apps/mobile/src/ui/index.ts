@@ -20,3 +20,4 @@ export { Sheet } from './Sheet';
 export { Segmented } from './Segmented';
 export { Badge } from './Badge';
 export { Toast } from './Toast';
+export { FilmSlot } from './FilmSlot';
