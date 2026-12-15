@@ -11,7 +11,7 @@ import {
 } from '@previa/core';
 import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
 import { useVenueHeat } from '../../data/heat';
@@ -19,7 +19,7 @@ import { useCityPicks, useCityZones, useVenueCovers, useVibeSearch } from '../..
 import { useCityVenues } from '../../data/venues';
 import { VenueMap, type MapVenue } from '../../search/VenueMap';
 import { color, radius, space } from '../../theme';
-import { Button, Chip, Heat, Icon, Screen, Segmented, Skeleton, Text } from '../../ui';
+import { Button, Chip, Heat, Icon, Screen, Segmented, Skeleton, Text, VenueThumb } from '../../ui';
 
 const DRINK_CEILINGS = [500, 800, 1200] as const;
 const SUGGESTIONS = 5;
@@ -265,11 +265,7 @@ function VenueCard({
       onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
       style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
     >
-      <View style={styles.thumb}>
-        {cover ? (
-          <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
-        ) : null}
-      </View>
+      <VenueThumb cover={cover} name={venue.name} style={styles.thumb} />
       <View style={styles.hitText}>
         <View style={styles.hitTop}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>

@@ -1,16 +1,17 @@
 import { badgeBoard, lockedNote, type Locked } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
-import { color, size, space } from '../../theme';
+import { useVenueCovers } from '../../data/search';
+import { color, radius, size, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { NightGrid } from '../../profile/NightGrid';
 import { ProfileHeader } from '../../profile/ProfileHeader';
 import { Reveal } from '../../secret/Reveal';
 import { ShareProfile } from '../../share/ShareProfile';
 import { Stats } from '../../stats/ProfileStats';
-import { Button, Icon, Screen, Text, TopBar, type IconName } from '../../ui';
+import { Button, Icon, Screen, Text, TopBar, VenueThumb } from '../../ui';
 
 export default function UserScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -39,19 +40,19 @@ export default function UserScreen() {
 
 function Row({
   title,
-  icon,
+  leading,
   visibility,
   onPress,
 }: {
   title: string;
-  icon: IconName;
+  leading: ReactNode;
   visibility: keyof typeof AUDIENCE_NOTE;
   onPress: () => void;
 }) {
   const note = AUDIENCE_NOTE[visibility];
   return (
     <Pressable style={styles.row} accessibilityRole="button" onPress={onPress}>
-      <Icon name={icon} tone="muted" />
+      {leading}
       <View style={styles.rowText}>
         <Text>{title}</Text>
         {note && (
@@ -91,6 +92,7 @@ function UserProfile({ page }: { page: UserPage }) {
     shown.current = new Set(ids);
   });
   const fresh = (id: string) => !shown.current.has(id);
+  const covers = useVenueCovers(venues.map((venue) => venue.id)).data;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -134,7 +136,7 @@ function UserProfile({ page }: { page: UserPage }) {
             <Reveal key={venue.id} animate={fresh(venue.id)}>
               <Row
                 title={venue.name}
-                icon="place"
+                leading={<VenueThumb cover={covers?.get(venue.id)} name={venue.name} style={styles.thumb} />}
                 visibility={venue.visibility}
                 onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
               />
@@ -154,7 +156,7 @@ function UserProfile({ page }: { page: UserPage }) {
             <Reveal key={list.id} animate={fresh(list.id)}>
               <Row
                 title={list.title}
-                icon="lists"
+                leading={<Icon name="lists" tone="muted" />}
                 visibility={list.visibility}
                 onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
               />
@@ -180,6 +182,7 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   rowText: { flex: 1, gap: 2 },
+  thumb: { width: 36, aspectRatio: 3 / 4, borderRadius: radius.sm },
   locked: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   lockedText: { flex: 1 },
 });

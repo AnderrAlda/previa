@@ -2,7 +2,7 @@ import { listShare, parseItemNote, type List, type ListItem, type ListProblem } 
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { KIND_LABEL } from '../../../check-in/labels';
 import {
   ListFailure,
@@ -18,7 +18,7 @@ import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
 import { ListCard } from '../../../share/cards';
 import { ShareButton } from '../../../share/ShareButton';
 import { color, radius, space } from '../../../theme';
-import { Button, FilmSlot, Screen, Text, TextField, TopBar } from '../../../ui';
+import { Button, Screen, Text, TextField, TopBar, VenueThumb } from '../../../ui';
 
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -142,11 +142,7 @@ function ItemRow({ listId, item, cover, editing, first, last, onMove, onRemove }
         onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
         style={({ pressed }) => [styles.venue, pressed && styles.pressed]}
       >
-        {cover ? (
-          <Image source={{ uri: cover }} style={styles.thumb} resizeMode="cover" accessible={false} />
-        ) : (
-          <FilmSlot style={styles.thumb} />
-        )}
+        <VenueThumb cover={cover} name={venue.name} style={styles.thumb} />
         <View style={styles.rowText}>
           <Text variant="headline" numberOfLines={2}>
             {venue.name}
