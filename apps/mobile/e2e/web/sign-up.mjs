@@ -39,7 +39,10 @@ try {
   await page.getByText('¿te avisamos?').waitFor();
   await page.getByText('ahora no', { exact: true }).click();
   await page.getByTestId('tab-index').waitFor();
-  await page.getByText(/nadie ha salido/).waitFor();
+  // A new user sees one empty message, the feed's, not a second one from the presence strip (#104).
+  await page.getByText('aún no hay noches', { exact: true }).waitFor();
+  await page.waitForLoadState('networkidle'); // presence settled too, so a second message would be up
+  if (await page.getByText(/nadie (ha salido|comparte)/).count()) throw new Error('two empty messages on noche');
   await shot('4-noche');
 
   await page.getByTestId('tab-tu').click();

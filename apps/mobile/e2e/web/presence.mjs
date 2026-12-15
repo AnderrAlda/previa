@@ -57,7 +57,8 @@ try {
 
   sql(`update public.profiles set ghost_mode = true where id = '${NOCTAMBULA}'`);
   await page.reload();
-  await page.getByText('nadie ha salido', { exact: false }).waitFor();
+  // Her check-in's photos are not in storage, so the feed is empty: its empty state speaks alone (#104).
+  await page.getByText('aún no hay noches', { exact: true }).waitFor();
   await page.getByRole('link', { name: LINE, exact: true }).waitFor({ state: 'hidden' });
   await shot('2-noctambula-fantasma');
 

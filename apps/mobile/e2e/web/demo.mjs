@@ -1,10 +1,15 @@
 // Datos de demo: after `verify.sh demo`, demo@previa.test sees a full city. Screenshots of each tab,
 // a search by vibe, a venue page and a profile. Not in v1.sh: it needs the demo data loaded.
 // Run through .claude/skills/verify/scripts/verify.sh (sets APP_URL and OUT).
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { signIn } from './sign-in.mjs';
 
-const { APP_URL, OUT } = process.env;
+const { APP_URL, OUT, SUPABASE_PROJECT_ID = 'previa' } = process.env;
+const sql = (query) =>
+  execFileSync('docker', ['exec', `supabase_db_${SUPABASE_PROJECT_ID}`, 'psql', '-U', 'postgres', '-tAc', query], {
+    encoding: 'utf8',
+  }).trim();
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -99,6 +104,15 @@ try {
   await page.getByRole('button', { name: 'editar', exact: true }).filter({ visible: true }).click();
   await page.getByRole('button', { name: 'listo', exact: true }).filter({ visible: true }).waitFor();
   await page.screenshot({ path: `${OUT}/7b-lista-edicion.png` });
+
+  // #104: nobody sharing where they are, above a feed full of notes. Last step: it wipes the demo's
+  // presence (the next `verify.sh demo` brings it back).
+  sql('delete from public.presence');
+  await page.goto(APP_URL);
+  await text('ahora mismo nadie comparte por dónde anda.').waitFor();
+  await page.getByLabel(/^parada \d+ de \d+: /).first().waitFor();
+  await settle();
+  await page.screenshot({ path: `${OUT}/1c-noche-sin-presencia.png` });
 } catch (error) {
   await page.screenshot({ path: `${OUT}/failure.png` });
   throw error;

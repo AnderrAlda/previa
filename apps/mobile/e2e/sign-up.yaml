@@ -61,7 +61,8 @@ appId: ${APP_ID}
     visible:
       id: tab-index
     timeout: 20000
-- assertVisible: ".*nadie ha salido.*"
+- assertVisible: "aún no hay noches"
+- assertNotVisible: ".*nadie (ha salido|comparte).*"
 - takeScreenshot: 4-noche
 - tapOn:
     id: tab-tu

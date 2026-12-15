@@ -5,7 +5,7 @@ import { signIn } from './sign-in.mjs';
 
 const { APP_URL, OUT } = process.env;
 const TABS = [
-  { route: 'index', copy: 'nadie ha salido', shot: '1-noche' },
+  { route: 'index', copy: 'aún no hay noches', shot: '1-noche' },
   { route: 'buscar', copy: 'elige algo y te decimos dónde', shot: '2-buscar' },
   { route: 'listas', copy: 'la tuya aún está vacía', shot: '3-listas' },
   { route: 'tu', copy: '@prueba', shot: '4-tu' },

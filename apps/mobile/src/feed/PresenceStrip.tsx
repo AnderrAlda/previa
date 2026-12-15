@@ -6,8 +6,10 @@ import { useFriendsPresence, useGhostMode } from '../data/presence';
 import { color, size, space } from '../theme';
 import { Button, Avatar, Icon, screenPadding, Skeleton, Text } from '../ui';
 
-// The top of the feed: the title, then who is out tonight and roughly where.
-export function PresenceStrip() {
+// The top of the feed: the title, then who is out tonight and roughly where. When nobody shares
+// where they are, it only says so above notes (`feedHasNotes`): with an empty feed, the feed's own
+// empty state speaks alone.
+export function PresenceStrip({ feedHasNotes }: { feedHasNotes: boolean }) {
   const people = useFriendsPresence();
   const ghost = useGhostMode().query;
 
@@ -32,9 +34,11 @@ export function PresenceStrip() {
           ))}
         </View>
       ) : people.data.length === 0 ? (
-        <Text tone="muted" style={screenPadding}>
-          cuando tu gente salga, aparecerá aquí. de momento, nadie ha salido.
-        </Text>
+        feedHasNotes ? (
+          <Text tone="muted" style={screenPadding}>
+            ahora mismo nadie comparte por dónde anda.
+          </Text>
+        ) : null
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.row, screenPadding]}>
           {people.data.map((p) => (
