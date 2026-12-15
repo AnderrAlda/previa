@@ -5,6 +5,7 @@ import {
   isEmptyVibeQuery,
   MUSIC_GENRES,
   type CityId,
+  type CityPick,
   type VibeHit,
   type VibeQuery,
 } from '@previa/core';
@@ -14,7 +15,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
 import { useVenueHeat } from '../../data/heat';
-import { useCityZones, useVenueCovers, useVibeSearch } from '../../data/search';
+import { useCityPicks, useCityZones, useVenueCovers, useVibeSearch } from '../../data/search';
 import { useCityVenues } from '../../data/venues';
 import { VenueMap, type MapVenue } from '../../search/VenueMap';
 import { color, radius, space } from '../../theme';
@@ -41,9 +42,17 @@ export default function BuscarScreen() {
   const empty = isEmptyVibeQuery(query);
   // With nothing chosen, the best-rated venues of the city stand in as suggestions.
   const hits = empty ? results.data?.slice(0, SUGGESTIONS) : results.data;
+  // A city with no ratings yet still has venues: propose them instead of an empty screen.
+  const unrated = empty && view === 'lista' && hits?.length === 0;
+  const picks = useCityPicks(unrated ? city?.id : undefined);
   const mapped = useMapVenues(city?.id, empty ? null : results.data, view === 'mapa');
   const zones = useCityZones(view === 'mapa' ? city?.id : undefined);
-  const ids = view === 'mapa' ? (mapped.data?.map((v) => v.id) ?? []) : (hits?.map((hit) => hit.id) ?? []);
+  const ids =
+    view === 'mapa'
+      ? (mapped.data?.map((v) => v.id) ?? [])
+      : unrated
+        ? (picks.data?.map((p) => p.id) ?? [])
+        : (hits?.map((hit) => hit.id) ?? []);
   const heat = useVenueHeat(ids);
   const covers = useVenueCovers(view === 'mapa' ? [] : ids);
   const set = (patch: Partial<VibeQuery>) => setQuery((q) => ({ ...q, ...patch }));
@@ -138,8 +147,28 @@ export default function BuscarScreen() {
             )
           ) : results.isError ? null : !hits ? (
             <Skeleton height={HIT_HEIGHT} />
+          ) : unrated ? (
+            picks.isError ? (
+              <View style={styles.count}>
+                <Text tone="muted" accessibilityLiveRegion="polite">
+                  no hemos podido cargar los sitios.
+                </Text>
+                <Button variant="ghost" label="reintentar" onPress={() => void picks.refetch()} />
+              </View>
+            ) : !picks.data ? (
+              <Skeleton height={HIT_HEIGHT} />
+            ) : picks.data.length === 0 || !city ? null : (
+              <>
+                <Text variant="stamp" tone="muted" accessibilityRole="header">
+                  {`sitios de ${city.name}`}
+                </Text>
+                {picks.data.map((pick) => (
+                  <PickCard key={pick.id} pick={pick} cover={covers.data?.get(pick.id)} />
+                ))}
+              </>
+            )
           ) : hits.length === 0 ? (
-            empty ? null : <Text tone="muted">nada encaja. quita algún filtro.</Text>
+            <Text tone="muted">nada encaja. quita algún filtro.</Text>
           ) : (
             <>
               {empty && city ? (
@@ -202,10 +231,36 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
     `copa ${formatEuros(hit.prices.drinkCents)}`,
   ].join(' · ');
   return (
+    <VenueCard venue={hit} cover={cover} detail={detail}>
+      <View style={styles.hitBottom}>
+        <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
+        {people === undefined ? null : <Heat people={people} />}
+      </View>
+    </VenueCard>
+  );
+}
+
+function PickCard({ pick, cover }: { pick: CityPick; cover: string | undefined }) {
+  const seen = pick.checkins === 0 ? 'aún sin notas' : pick.checkins === 1 ? '1 foto' : `${pick.checkins} fotos`;
+  return <VenueCard venue={pick} cover={cover} detail={`${KIND_LABEL[pick.kind]} · ${seen}`} />;
+}
+
+function VenueCard({
+  venue,
+  cover,
+  detail,
+  children,
+}: {
+  venue: Pick<VibeHit, 'id' | 'name' | 'visibility'>;
+  cover: string | undefined;
+  detail: string;
+  children?: ReactNode;
+}) {
+  return (
     <Pressable
       accessibilityRole="button"
-      testID={`hit-${hit.id}`}
-      onPress={() => router.push({ pathname: '/venue/[id]', params: { id: hit.id } })}
+      testID={`hit-${venue.id}`}
+      onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
       style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
     >
       <View style={styles.thumb}>
@@ -216,17 +271,14 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
       <View style={styles.hitText}>
         <View style={styles.hitTop}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>
-            {hit.name}
+            {venue.name}
           </Text>
-          {hit.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
+          {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
         </View>
         <Text variant="label" tone="muted" numberOfLines={2}>
           {detail}
         </Text>
-        <View style={styles.hitBottom}>
-          <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
-          {people === undefined ? null : <Heat people={people} />}
-        </View>
+        {children}
       </View>
     </Pressable>
   );

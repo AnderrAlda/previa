@@ -1,7 +1,10 @@
 import {
+  CITY_PICK_SELECT,
+  CityPick,
   coversByVenue,
   decode,
   MapZone,
+  rankCityPicks,
   VenueCover,
   VENUE_COVER_SELECT,
   ZONE_SELECT,
@@ -63,5 +66,18 @@ export function useCityZones(cityId: CityId | undefined) {
     queryFn: async () =>
       decode(z.array(MapZone), await supabase.from('zones').select(ZONE_SELECT).eq('city_id', cityId!)),
     enabled: cityId !== undefined,
+  });
+}
+
+// The venues of a city, most visited first: what buscar proposes while the city has no ratings yet.
+export function useCityPicks(cityId: CityId | undefined) {
+  return useQuery({
+    queryKey: ['picks', cityId],
+    queryFn: async () =>
+      rankCityPicks(
+        decode(z.array(CityPick), await supabase.from('venues').select(CITY_PICK_SELECT).eq('city_id', cityId!)),
+      ),
+    enabled: cityId !== undefined,
+    staleTime: 60_000,
   });
 }
