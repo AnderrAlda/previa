@@ -87,6 +87,10 @@ try {
   await shot('6-perfil');
 
   // One of demo's own lists: photos in view, the controls only after "editar".
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/listas');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
   await page.getByTestId('tab-listas').click();
   await page.locator('[data-testid^="list-"]:visible').first().click();
   await page.getByRole('button', { name: 'editar', exact: true }).filter({ visible: true }).waitFor();
