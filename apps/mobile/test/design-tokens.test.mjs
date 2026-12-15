@@ -77,3 +77,10 @@ test('pick: the same seed always gets the same colour, and seeds spread over the
   assert.equal(pick(color.avatar, 'abc'), pick(color.avatar, 'abc'));
   assert.equal(new Set(seeds.map((s) => pick(color.avatar, s))).size, color.avatar.length);
 });
+
+test('the veil under a map name is the map surface, opaque enough that a dot below fades to a trace', () => {
+  const [r, g, b, a] = color.veil.match(/[\d.]+/g).map(Number);
+  const hex = `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+  assert.equal(hex, color.surface.toUpperCase());
+  assert.ok(a >= 0.85, `veil alpha ${a}`);
+});

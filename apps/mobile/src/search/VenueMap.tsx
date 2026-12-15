@@ -98,7 +98,7 @@ export function VenueMap({
               );
             })
           : null}
-        {/* Names go over the dots on a dark pill: a dot under a name dims but never hides it. */}
+        {/* Names go over the dots on a veil: a dot under a name fades but the name always reads. */}
         {at && width > 0
           ? zones.map((z, i) => (
                 <View
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 2,
     borderRadius: radius.full,
-    backgroundColor: color.scrim,
+    backgroundColor: color.veil,
     overflow: 'hidden',
   },
   pin: {
