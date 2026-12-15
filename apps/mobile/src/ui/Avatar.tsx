@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { useAvatarUrl } from '../data/avatars';
 import { color, radius, size as sizes, type as typeScale } from '../theme';
 import { initials, pick } from './identity';
 import { Text } from './Text';
@@ -6,9 +7,19 @@ import { Text } from './Text';
 type Size = keyof typeof sizes.avatar;
 type Person = { id: string; name: string };
 
-// No profile photos yet: initials on a colour that is stable per person. `out` adds the presence dot.
-export function Avatar({ id, name, size = 'md', out = false }: Person & { size?: Size; out?: boolean }) {
+// The person's photo when they have one, over their initials on a colour that is stable per
+// person (what shows while it loads, or if it never does). `out` adds the presence dot;
+// `uri` shows a photo not uploaded yet.
+export function Avatar({
+  id,
+  name,
+  size = 'md',
+  out = false,
+  uri,
+}: Person & { size?: Size; out?: boolean; uri?: string | null }) {
   const d = sizes.avatar[size];
+  const saved = useAvatarUrl(id).data;
+  const photo = uri ?? saved;
   return (
     <View
       accessible
@@ -19,6 +30,7 @@ export function Avatar({ id, name, size = 'md', out = false }: Person & { size?:
       <Text style={[size === 'lg' ? typeScale.title : size === 'sm' ? typeScale.label : typeScale.body, styles.initials]}>
         {initials(name)}
       </Text>
+      {photo ? <Image testID="avatar-photo" accessible={false} source={{ uri: photo }} style={[styles.photo, { borderRadius: d / 2 }]} /> : null}
       {out && <View style={[styles.dot, { width: d / 4 + 2, height: d / 4 + 2 }]} />}
     </View>
   );
@@ -49,6 +61,7 @@ export function AvatarStack({ people, max = 4, size = 'sm' }: { people: Person[]
 const styles = StyleSheet.create({
   circle: { borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   initials: { color: color.text },
+  photo: { ...StyleSheet.absoluteFill },
   dot: {
     position: 'absolute',
     right: 0,

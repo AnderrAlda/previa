@@ -8,6 +8,7 @@ import {
 } from '@previa/core';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { pickAvatar, useAvatarEdit } from '../data/avatars';
 import { useFollow, useSuggestedFollows } from '../data/follows';
 import { useCities } from '../data/queries';
 import { recheckProfile, signOut, useAuth } from '../lib/auth';
@@ -121,6 +122,8 @@ function YouStep({
   const auth = useAuth();
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const avatar = useAvatarEdit(auth.status === 'needsProfile' ? UserId.parse(auth.session.user.id) : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,9 +141,18 @@ function YouStep({
     };
     const { error } = await supabase.from('profiles').insert(row);
     const problem = error ? profileInsertProblem(error) : null;
-    if (!problem) return onSaved(homeCityId);
+    // The bucket takes the photo only once the profile exists. It is optional: if it does not
+    // go up, onboarding carries on and it can be set again in ajustes.
+    const upload = async () => {
+      if (photo) await avatar.mutateAsync(photo).catch(() => {});
+    };
+    if (!problem) {
+      await upload();
+      return onSaved(homeCityId);
+    }
     if (problem.kind === 'exists') {
       // An earlier try landed but its answer got lost: go on with the city it saved.
+      await upload();
       const saved = await supabase.from('profiles').select('home_city_id').eq('id', row.id).maybeSingle();
       return onSaved(CityId.safeParse(saved.data?.home_city_id).data ?? homeCityId);
     }
@@ -154,7 +166,7 @@ function YouStep({
       <Text variant="title">una cosa más</Text>
       <Text tone="muted">cómo te llamas por aquí. así te encuentra tu gente.</Text>
       <View style={styles.preview}>
-        <Avatar id={auth.status === 'needsProfile' ? auth.session.user.id : ''} name={shown} size="lg" />
+        <Avatar id={auth.status === 'needsProfile' ? auth.session.user.id : ''} name={shown} size="lg" uri={photo} />
         <View style={styles.previewText}>
           <Text variant="headline" numberOfLines={1}>
             {displayName.trim() || 'tu nombre'}
@@ -162,6 +174,16 @@ function YouStep({
           <Text tone="muted" numberOfLines={1}>{`@${username || 'usuario'}`}</Text>
         </View>
       </View>
+      <Button
+        variant="ghost"
+        label={photo ? 'cambiar foto' : 'poner foto'}
+        disabled={busy}
+        onPress={() =>
+          void pickAvatar()
+            .then((uri) => uri && setPhoto(uri))
+            .catch(() => setError('no hemos podido abrir esa foto. prueba con otra.'))
+        }
+      />
       <TextField
         testID="username"
         value={username}

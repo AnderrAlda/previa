@@ -1,4 +1,4 @@
-import { CHECKIN_PHOTOS_BUCKET, DataFailure, removeAllPhotos, toDataError, UserId } from '@previa/core';
+import { AVATARS_BUCKET, CHECKIN_PHOTOS_BUCKET, DataFailure, removeAllPhotos, toDataError, UserId } from '@previa/core';
 import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { forgetPushToken } from '../push';
@@ -71,6 +71,7 @@ export async function signOut() {
 // gone leaves the account with its rows but without photos; trying again finishes it.
 export async function deleteAccount(me: UserId) {
   await removeAllPhotos(supabase.storage.from(CHECKIN_PHOTOS_BUCKET), me);
+  await removeAllPhotos(supabase.storage.from(AVATARS_BUCKET), me);
   const { error } = await supabase.rpc('delete_account');
   if (error) throw new DataFailure(toDataError(error));
   // The token row went with the account; this only forgets it locally.

@@ -34,7 +34,13 @@ test('app.json: every permission prompt is in the app tone and nothing extra is 
   assert.equal(location.locationFullAccuracyPermission, false);
   assert.match(camera.cameraPermission, /^previa /);
   assert.equal(camera.microphonePermission, false);
-  // The photos are taken on the spot: no microphone and no gallery.
+  // The profile photo comes through the system picker, which needs no storage permission.
+  // Both plugins write the camera prompt: the picker must not replace the camera's.
+  const picker = plugin('expo-image-picker')[1];
+  assert.match(picker.photosPermission, /^previa /);
+  assert.equal(picker.cameraPermission, camera.cameraPermission);
+  assert.equal(picker.microphonePermission, false);
+  // Check-in photos are taken on the spot: no microphone and no storage access.
   for (const permission of ['RECORD_AUDIO', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
     assert.ok(app.android.blockedPermissions.includes(`android.permission.${permission}`), permission);
   }

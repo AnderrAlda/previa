@@ -29,3 +29,4 @@ export * from './badges';
 export * from './stats';
 export * from './account';
 export * from './activity';
+export * from './avatars';

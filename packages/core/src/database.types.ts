@@ -417,14 +417,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"ghost_mode": boolean,"home_city_id": string,"id": string,"username": string
+                    "avatar_path": string | null,"created_at": string,"display_name": string,"ghost_mode": boolean,"home_city_id": string,"id": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"ghost_mode"?: boolean,"home_city_id": string,"id": string,"username": string
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name": string,"ghost_mode"?: boolean,"home_city_id": string,"id": string,"username": string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"ghost_mode"?: boolean,"home_city_id"?: string,"id"?: string,"username"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"ghost_mode"?: boolean,"home_city_id"?: string,"id"?: string,"username"?: string
                   }
                   Relationships: [
                     {

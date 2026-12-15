@@ -57,7 +57,7 @@ jobs:
         working-directory: apps/mobile
       - run: .claude/skills/verify/scripts/verify.sh up web
       - run: apps/mobile/e2e/web/v1.sh
-      - run: apps/mobile/e2e/web/v1.sh social map share activity
+      - run: apps/mobile/e2e/web/v1.sh social map share activity avatar
       - if: always()
         uses: actions/upload-artifact@v4
         with:
