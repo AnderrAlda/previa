@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { nightDateLabel } from '@previa/core';
-import { useMyLists } from '../../data/lists';
+import { useMyLists, useOthersLists } from '../../data/lists';
 import { useSavedRoutes } from '../../data/routes';
 import { space } from '../../theme';
 import { Button, Screen, Text } from '../../ui';
@@ -13,6 +13,9 @@ export default function ListasScreen() {
     <Screen>
       <Text variant="title">listas</Text>
       <ScrollView contentContainerStyle={styles.stack}>
+        <Text variant="stamp" tone="muted" accessibilityRole="header">
+          tus listas
+        </Text>
         {lists.isError ? (
           <View style={styles.stack}>
             <Text tone="muted">no hemos podido traer tus listas.</Text>
@@ -21,14 +24,36 @@ export default function ListasScreen() {
         ) : lists.isPending ? (
           <Text tone="muted">…</Text>
         ) : lists.data.length === 0 ? (
-          <Text tone="muted">las listas de la gente que sabe. la tuya aún está vacía.</Text>
+          <Text tone="muted">la tuya aún está vacía. junta tus sitios y compártelos.</Text>
         ) : (
           <ListGrid lists={lists.data} />
         )}
         <Button label="nueva lista" onPress={() => router.push('/lists/new')} />
+        <OthersLists />
         <SavedRoutes />
       </ScrollView>
     </Screen>
+  );
+}
+
+// The lists of the people who know: whoever you follow and whoever lives in your city.
+function OthersLists() {
+  const lists = useOthersLists();
+  return (
+    <View style={styles.stack}>
+      <Text variant="stamp" tone="muted" accessibilityRole="header">
+        listas de la gente que sabe
+      </Text>
+      {lists.isError ? (
+        <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+      ) : lists.isPending ? (
+        <Text tone="muted">…</Text>
+      ) : lists.data.length === 0 ? (
+        <Text tone="muted">aún nadie de tu ciudad ni de la gente que sigues ha hecho una lista. busca a alguien y síguele.</Text>
+      ) : (
+        <ListGrid lists={lists.data} />
+      )}
+    </View>
   );
 }
 

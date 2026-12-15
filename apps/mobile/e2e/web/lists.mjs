@@ -1,6 +1,6 @@
 // Web flow for lists: prueba creates "sitios sin reguetón" with three venues and notes, reorders it,
-// and noctambula (who does not follow prueba) reads it according to its visibility. Ends by deleting
-// the list, so the seed is as it was and the flow can run twice. Run through verify.sh.
+// and noctambula (who does not follow prueba) finds it in the lists tab and reads it according to its
+// visibility. Ends by deleting the list, so the seed is as it was and the flow can run twice. Run through verify.sh.
 import { chromium } from 'playwright';
 import { signIn } from './sign-in.mjs';
 
@@ -84,6 +84,13 @@ try {
   await shot('5-reordenada');
 
   await signOutAndIn('noche@previa.test');
+  // noctambula lives in Madrid too: the lists tab proposes prueba's public list, with its author.
+  await page.getByTestId('tab-listas').click();
+  await text('listas de la gente que sabe').waitFor();
+  await text(TITLE).waitFor();
+  await text('de @prueba').waitFor();
+  await text('3 sitios').waitFor();
+  await shot('5b-descubrir');
   await open('/u/prueba');
   await text('@prueba').waitFor();
   await text(TITLE).waitFor();
@@ -116,6 +123,11 @@ try {
   await open(`/lists/${listId}`);
   await text('esta lista no existe o no la puedes ver.').waitFor();
   await shot('9-oculta');
+  await open('/listas');
+  await page.getByTestId('tab-listas').click();
+  await text('aún nadie de tu ciudad ni de la gente que sigues ha hecho una lista. busca a alguien y síguele.').waitFor();
+  await hidden(TITLE);
+  await shot('9b-oculta-en-listas');
 
   await signOutAndIn('prueba@previa.test');
   await page.getByTestId('tab-listas').click();

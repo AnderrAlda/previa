@@ -1,4 +1,7 @@
 import { listCoverVenues, type List } from '@previa/core';
+
+// Someone else's list also names its author.
+type CardList = List & { owner?: string };
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useVenueCovers } from '../data/search';
@@ -7,7 +10,7 @@ import { Icon, Text } from '../ui';
 import { AUDIENCE_NOTE } from './labels';
 
 // Lists two to a row, each under a cover made of its venues' newest photos.
-export function ListGrid({ lists }: { lists: readonly List[] }) {
+export function ListGrid({ lists }: { lists: readonly CardList[] }) {
   // Best effort: a venue without a recent photo leaves its list with fewer pictures, or the icon.
   const covers = useVenueCovers([...new Set(lists.flatMap((l) => listCoverVenues(l.items)))]).data;
   return (
@@ -19,7 +22,7 @@ export function ListGrid({ lists }: { lists: readonly List[] }) {
   );
 }
 
-function ListCard({ list, covers }: { list: List; covers: Map<string, string> | undefined }) {
+function ListCard({ list, covers }: { list: CardList; covers: Map<string, string> | undefined }) {
   const urls = listCoverVenues(list.items).flatMap((id) => covers?.get(id) ?? []);
   const count = `${list.items.length} ${list.items.length === 1 ? 'sitio' : 'sitios'}`;
   const note = AUDIENCE_NOTE[list.visibility];
@@ -40,6 +43,11 @@ function ListCard({ list, covers }: { list: List; covers: Map<string, string> | 
         )}
       </View>
       <Text numberOfLines={2}>{list.title}</Text>
+      {list.owner ? (
+        <Text variant="label" tone="muted" numberOfLines={1}>
+          {`de @${list.owner}`}
+        </Text>
+      ) : null}
       <Text variant="label" tone="muted">
         {count}
       </Text>

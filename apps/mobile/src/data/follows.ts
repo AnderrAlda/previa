@@ -161,6 +161,7 @@ export function useFollow() {
         queryClient.invalidateQueries({ queryKey: ['search'] }),
         queryClient.invalidateQueries({ queryKey: ['covers'] }),
         queryClient.invalidateQueries({ queryKey: ['list'] }),
+        queryClient.invalidateQueries({ queryKey: ['lists', 'others'] }),
         queryClient.invalidateQueries({ queryKey: ['feed'] }),
         queryClient.invalidateQueries({ queryKey: ['suggestions'] }),
         queryClient.invalidateQueries({ queryKey: ['presence'] }),
