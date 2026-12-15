@@ -61,7 +61,7 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
       <View style={styles.row}>
         <View style={styles.row} accessibilityRole="tablist">
           {items.slice(0, 2)}
-          <View style={styles.tab} />
+          <View style={styles.tab} aria-hidden importantForAccessibility="no-hide-descendants" />
           {items.slice(2)}
         </View>
         <CheckInButton />
@@ -95,6 +95,7 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
   },
   row: { flex: 1, flexDirection: 'row' },
+  // Over the empty fifth slot of the tablist: the slots are flex 1 each, so it is the 40–60 % band.
   middle: { position: 'absolute', top: 0, bottom: 0, left: '40%', width: '20%' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: 48 },
   ring: {

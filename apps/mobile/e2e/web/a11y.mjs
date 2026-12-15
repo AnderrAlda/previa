@@ -31,21 +31,32 @@ const found = [];
 async function audit(name) {
   await settle();
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
-  const violations = await page.evaluate(async (tags) => {
+  const { violations, passes, unsure } = await page.evaluate(async (tags) => {
     const result = await window.axe.run(
-      { include: [document.body], exclude: [...document.querySelectorAll('[inert]')].map((el) => [el]) },
-      { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] },
+      { include: ['body'], exclude: ['[inert]'] },
+      { runOnly: { type: 'tag', values: tags } },
     );
-    return result.violations.map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes.slice(0, 4).map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''} :: ${n.html.slice(0, 140)}`),
-      count: v.nodes.length,
-    }));
+    return {
+      passes: result.passes.length,
+      // Contrast axe cannot decide, mostly text over photos: listed, checked by eye in the screenshots.
+      unsure: result.incomplete
+        .filter((r) => r.id === 'color-contrast')
+        .flatMap((r) => r.nodes.map((n) => `${n.any[0]?.message ?? ''} :: ${n.html.slice(0, 100)}`)),
+      violations: result.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        help: v.help,
+        nodes: v.nodes.slice(0, 4).map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''} :: ${n.html.slice(0, 140)}`),
+        count: v.nodes.length,
+      })),
+    };
   }, TAGS);
+  // An empty or wholly inert screen would pass every rule by having nothing to check.
+  if (passes < 5) throw new Error(`${name}: axe found almost nothing to check (${passes} rules passed)`);
   for (const v of violations) found.push({ screen: name, ...v });
-  console.log(`· ${name}: ${violations.length ? violations.map((v) => `${v.id}(${v.impact}×${v.count})`).join(' ') : 'ok'}`);
+  const summary = violations.length ? violations.map((v) => `${v.id}(${v.impact}×${v.count})`).join(' ') : 'ok';
+  console.log(`· ${name}: ${summary}${unsure.length ? ` (contraste sin decidir: ${unsure.length})` : ''}`);
+  for (const u of unsure) console.log(`    ? ${u}`);
   // Text at 200 %: the whole page zoomed, as a browser user would.
   await page.evaluate(() => (document.documentElement.style.zoom = '2'));
   await page.waitForTimeout(400);
@@ -89,15 +100,25 @@ try {
   await audit('ano');
   await back();
 
-  // Keyboard: Tab reaches the tab bar in order and Enter switches tab.
+  // Keyboard: Tab walks the four tabs in order, then the check-in button; Enter switches tab.
   await tab('index');
-  for (let i = 0; i < 200; i++) {
+  const focused = () => page.evaluate(() => document.activeElement?.dataset.testid ?? document.activeElement?.ariaLabel);
+  const tabTo = async (target) => {
+    for (let i = 0; i < 200; i++) {
+      await page.keyboard.press('Tab');
+      if ((await focused()) === target) return;
+    }
+    throw new Error(`keyboard: Tab never reaches ${target}`);
+  };
+  await tabTo('tab-index');
+  for (const next of ['tab-buscar', 'tab-listas', 'tab-tu', 'check-in']) {
     await page.keyboard.press('Tab');
-    if (await page.evaluate(() => document.activeElement?.dataset.testid === 'tab-buscar')) break;
+    if ((await focused()) !== next) throw new Error(`keyboard: after the previous control came ${await focused()}, not ${next}`);
   }
+  await tabTo('tab-buscar');
   await page.keyboard.press('Enter');
   await page.locator('[data-testid="tab-buscar"][aria-selected="true"]').waitFor({ timeout: 3000 });
-  console.log('· teclado: Tab llega a la barra y Enter cambia de pestaña');
+  console.log('· teclado: Tab recorre las pestañas y el check-in; Enter cambia de pestaña');
   await tab('index');
   await visible(page.getByRole('link', { name: /perfil de / })).click();
   await page.waitForURL(/\/u\//);
