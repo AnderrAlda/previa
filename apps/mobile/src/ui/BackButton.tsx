@@ -22,6 +22,24 @@ export function BackButton({ fallback = '/' }: { fallback?: Href }) {
   );
 }
 
+// Close a modal (check-in, camera, a list form): the same place and size as BackButton, with ✕ instead of ‹.
+// Without `onPress` it goes back, or to `fallback` when the modal was opened directly.
+export function CloseButton({ fallback = '/', onPress }: { fallback?: Href; onPress?: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="cerrar"
+      testID="close"
+      onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace(fallback)))}
+      hitSlop={space.md}
+      style={styles.back}
+    >
+      <Icon name="close" tone="muted" />
+      <Text tone="muted">cerrar</Text>
+    </Pressable>
+  );
+}
+
 // The top of a detail screen, which has no tab bar: back on the left, check-in one tap away on the right.
 // `checkIn` is where the check-in opens (straight to the camera on a venue); null hides it.
 export function TopBar({ fallback = '/', checkIn = '/check-in' }: { fallback?: Href; checkIn?: Href | null }) {
