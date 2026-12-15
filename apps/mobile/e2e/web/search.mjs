@@ -1,7 +1,8 @@
 // Búsqueda por vibe: prueba (Madrid) asks for "bailar indie sin pagar entrada" with the quick filters
 // and gets only Sala Quinqué from the seed (rumbera's ratings). Sótano Nueve charges entry, Vermut y
-// Vinilo is for talking, Fàbrica de Fum is in Barcelona. Then a filter nothing matches, and the hit
-// opens the venue page. Last, a newcomer in Bilbao (no ratings there) still gets the city's venues.
+// Vinilo is for talking, Fàbrica de Fum is in Barcelona. With no photo in the seed, each hit's thumbnail
+// is its initial on a film frame. Then a filter nothing matches, and the hit opens the venue page.
+// Last, a newcomer in Bilbao (no ratings there) still gets the city's venues.
 // Run through .claude/skills/verify/scripts/verify.sh (sets APP_URL and OUT).
 import { chromium } from 'playwright';
 import { enterCode, onboard, signIn } from './sign-in.mjs';
@@ -38,6 +39,9 @@ try {
     if ((await text(absent).count()) > 0) throw new Error(`${absent} should not match`);
   }
   await text('concierto · indie, en directo · entrada gratis · copa 7 €').waitFor();
+  // No photo of Sala Quinqué in the seed: its thumbnail is the initial on a film frame, not a grey box.
+  const thumb = (venue) => page.getByRole('button').filter({ hasText: venue }).getByTestId('venue-thumb-initial');
+  if ((await thumb('Sala Quinqué').textContent()) !== 'S') throw new Error('Sala Quinqué thumbnail should be "S"');
   await shot('2-bailar-indie-sin-entrada');
 
   await pick('36 o más');
@@ -62,6 +66,7 @@ try {
     await text(venue).waitFor();
   }
   await text('bar · aún sin notas').waitFor();
+  if ((await thumb('Txoko Desvelado').textContent()) !== 'T') throw new Error('Txoko thumbnail should be "T"');
   await shot('5-bilbao-sin-notas');
   await text('Txoko Desvelado').click();
   await page.waitForURL(/\/venue\//);

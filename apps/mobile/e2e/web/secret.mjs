@@ -28,6 +28,9 @@ try {
   await go(page, '/u/noctambula');
   await text(page, '@noctambula').waitFor();
   await text(page, 'Terraza Luciérnaga').waitFor();
+  // No photo of it in the seed: the row's thumbnail is the venue's initial on a film frame.
+  const thumb = page.getByRole('button').filter({ hasText: 'Terraza Luciérnaga' }).getByTestId('venue-thumb-initial');
+  if ((await thumb.textContent()) !== 'T') throw new Error('Terraza Luciérnaga thumbnail should be "T"');
   await text(page, '1 sitio secreto. síguele para verlo. y 1 más que solo enseña a su gente.').waitFor();
   await text(page, '1 lista secreta. síguele para verla.').waitFor();
   for (const name of ['Rincón del Murciélago', 'Trastero Sin Nombre', 'Después de las tres']) {

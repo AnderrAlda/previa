@@ -6,6 +6,7 @@ import { ProfileBadges } from '../../badges/Badges';
 import { useUserPage } from '../../data/follows';
 import { useMyLists } from '../../data/lists';
 import { useDiary } from '../../data/nights';
+import { coverOf, useVenueCovers } from '../../data/search';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
 import { ListGrid } from '../../lists/ListCard';
@@ -13,8 +14,8 @@ import { NightGrid } from '../../profile/NightGrid';
 import { ProfileHeader } from '../../profile/ProfileHeader';
 import { ShareProfile } from '../../share/ShareProfile';
 import { ProfileStats } from '../../stats/ProfileStats';
-import { space } from '../../theme';
-import { Button, ListRow, Screen, Segmented, Text } from '../../ui';
+import { radius, space } from '../../theme';
+import { Button, ListRow, Screen, Segmented, Text, VenueThumb } from '../../ui';
 
 type Tab = 'noches' | 'listas' | 'sitios';
 const TABS = [
@@ -115,6 +116,7 @@ function MyLists() {
 
 function MyVenues({ username }: { username: string }) {
   const page = useUserPage(username);
+  const covers = useVenueCovers(page.data?.venues.map((venue) => venue.id) ?? []);
   return page.data ? (
     page.data.venues.length === 0 ? (
       <Text tone="muted">no has dado de alta ningún sitio.</Text>
@@ -124,6 +126,7 @@ function MyVenues({ username }: { username: string }) {
           <ListRow
             key={venue.id}
             title={venue.name}
+            leading={<VenueThumb cover={coverOf(covers, venue.id)} name={venue.name} style={styles.thumb} />}
             onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
           />
         ))}
@@ -139,5 +142,6 @@ function MyVenues({ username }: { username: string }) {
 const styles = StyleSheet.create({
   content: { gap: space.lg, paddingBottom: space.xxl },
   section: { gap: space.sm },
+  thumb: { width: 36, aspectRatio: 3 / 4, borderRadius: radius.sm },
   actions: { gap: space.xs },
 });

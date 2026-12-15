@@ -2,7 +2,7 @@ import { listShare, parseItemNote, type List, type ListItem, type ListProblem } 
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { KIND_LABEL } from '../../../check-in/labels';
 import {
   ListFailure,
@@ -13,12 +13,12 @@ import {
   useMoveItem,
   useRemoveItem,
 } from '../../../data/lists';
-import { useVenueCovers } from '../../../data/search';
+import { coverOf, useVenueCovers } from '../../../data/search';
 import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
 import { ListCard } from '../../../share/cards';
 import { ShareButton } from '../../../share/ShareButton';
 import { color, radius, space } from '../../../theme';
-import { Button, FilmSlot, Screen, Text, TextField, TopBar } from '../../../ui';
+import { Button, Screen, Text, TextField, TopBar, VenueThumb } from '../../../ui';
 
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,7 +51,7 @@ function ListView({ list }: { list: List }) {
   const move = useMoveItem(list.id);
   const remove = useRemoveItem(list.id);
   // Best effort: a venue without a photo the viewer can see gets an empty film frame.
-  const covers = useVenueCovers(list.items.map((item) => item.venue.id)).data;
+  const covers = useVenueCovers(list.items.map((item) => item.venue.id));
   // Reordering, removing and notes live behind "editar", so the list reads like a list and not a form.
   const [editing, setEditing] = useState(false);
   const note = AUDIENCE_NOTE[list.visibility];
@@ -103,7 +103,7 @@ function ListView({ list }: { list: List }) {
             key={item.venue.id}
             listId={list.id}
             item={item}
-            cover={covers?.get(item.venue.id)}
+            cover={coverOf(covers, item.venue.id)}
             editing={isOwner && editing}
             first={i === 0}
             last={i === list.items.length - 1}
@@ -124,7 +124,7 @@ function ShareList({ list, owner }: { list: List; owner: string }) {
 type RowProps = {
   listId: List['id'];
   item: ListItem;
-  cover: string | undefined;
+  cover: string | null | undefined;
   editing: boolean;
   first: boolean;
   last: boolean;
@@ -142,11 +142,7 @@ function ItemRow({ listId, item, cover, editing, first, last, onMove, onRemove }
         onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
         style={({ pressed }) => [styles.venue, pressed && styles.pressed]}
       >
-        {cover ? (
-          <Image source={{ uri: cover }} style={styles.thumb} resizeMode="cover" accessible={false} />
-        ) : (
-          <FilmSlot style={styles.thumb} />
-        )}
+        <VenueThumb cover={cover} name={venue.name} style={styles.thumb} />
         <View style={styles.rowText}>
           <Text variant="headline" numberOfLines={2}>
             {venue.name}

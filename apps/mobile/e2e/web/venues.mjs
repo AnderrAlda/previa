@@ -65,6 +65,11 @@ try {
   await page.getByTestId('venue-search').fill('');
   await close();
   await page.getByTestId('tab-tu').click();
+  // Your venues under tú: the new one has no photo yet, so its thumbnail is its initial on a film frame.
+  await page.getByRole('tab', { name: 'sitios', exact: true }).click();
+  const mine = page.getByRole('button').filter({ hasText: secretName }).getByTestId('venue-thumb-initial');
+  if ((await mine.textContent()) !== 'A') throw new Error(`${secretName} thumbnail should be "A"`);
+  await shot('6-tus-sitios');
   await page.getByText('cerrar sesión', { exact: true }).click();
   await page.getByText('ya tengo cuenta', { exact: true }).waitFor();
 
@@ -75,7 +80,7 @@ try {
   await page.getByTestId('venue-search').fill('azotea');
   await page.getByText(/ese sitio no está/).waitFor();
   await page.getByText(secretName).waitFor({ state: 'hidden', timeout: 1000 });
-  await shot('6-otro-usuario-no-lo-ve');
+  await shot('7-otro-usuario-no-lo-ve');
   await page.getByTestId('venue-search').fill('sotano');
   await page.getByText('Sótano Nueve', { exact: true }).waitFor();
 } catch (error) {
