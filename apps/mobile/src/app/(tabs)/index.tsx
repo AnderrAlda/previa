@@ -19,6 +19,11 @@ export default function NocheScreen() {
         data={items}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <FeedCard item={item} />}
+        // A card is most of a screen tall: mount the first two, then about two screens either side, so
+        // opening the app downloads the photos near the screen instead of the whole page (#97).
+        initialNumToRender={2}
+        maxToRenderPerBatch={2}
+        windowSize={5}
         ListHeaderComponent={<PresenceStrip feedHasNotes={items.length > 0} />}
         ListEmptyComponent={
           feed.isError ? (

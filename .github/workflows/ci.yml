@@ -60,6 +60,8 @@ jobs:
       - run: apps/mobile/e2e/web/v1.sh social map share activity avatar profile
       # #96: axe (WCAG 2.2 A/AA) on every kind of screen with the demo city loaded; last, as it adds data.
       - run: .claude/skills/verify/scripts/verify.sh demo && .claude/skills/verify/scripts/verify.sh flow apps/mobile/e2e/web/a11y.mjs web
+      # #97: cold start, requests per tab and scroll work to perf.json; fails if opening the feed downloads the whole page of photos.
+      - run: .claude/skills/verify/scripts/verify.sh flow apps/mobile/e2e/web/perf.mjs web
       - if: always()
         uses: actions/upload-artifact@v4
         with:
