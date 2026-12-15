@@ -50,6 +50,37 @@ export function VenueMap({
         LABEL_HEIGHT,
       )
     : [];
+  // Dots come quiet first, then busy, then the chosen one: the names go between quiet and busy.
+  const split = dots.findIndex((d) => d.heat.level > 0 || d.venue.id === chosenId);
+  const quiet = split < 0 ? dots : dots.slice(0, split);
+  const loud = split < 0 ? [] : dots.slice(split);
+  const pin = ({ venue: v, heat }: (typeof dots)[number]) => {
+    const p = at!(v.at);
+    const dot = 8 + heat.level * 3;
+    const on = v.id === chosenId;
+    return (
+      <Pressable
+        key={v.id}
+        testID={`pin-${v.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${v.name}, ${heat.label}`}
+        onPress={() => setChosenId(on ? null : v.id)}
+        style={[styles.pin, { left: `${p.x * 100}%`, top: `${p.y * 100}%` }]}
+      >
+        {heat.level > 0 ? (
+          <View style={[styles.glow, { width: dot * 2.5, height: dot * 2.5, opacity: 0.15 + heat.level * 0.08 }]} />
+        ) : null}
+        <View
+          style={[
+            styles.dot,
+            { width: dot, height: dot },
+            heat.level > 0 ? styles.hot : styles.cold,
+            on && styles.chosen,
+          ]}
+        />
+      </Pressable>
+    );
+  };
   // A filter can take the chosen venue off the map: forget it, so it does not pop back later.
   const gone = chosenId !== null && !venues.some((v) => v.id === chosenId);
   useEffect(() => {
@@ -69,51 +100,24 @@ export function VenueMap({
         {GRID.slice(0, 3).map((i) => (
           <View key={`v${i}`} style={[styles.lineV, { left: `${i * 25}%` }]} />
         ))}
-        {at
-          ? dots.map(({ venue: v, heat }) => {
-              const p = at(v.at);
-              const dot = 8 + heat.level * 3;
-              const on = v.id === chosenId;
-              return (
-                <Pressable
-                  key={v.id}
-                  testID={`pin-${v.id}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${v.name}, ${heat.label}`}
-                  onPress={() => setChosenId(on ? null : v.id)}
-                  style={[styles.pin, { left: `${p.x * 100}%`, top: `${p.y * 100}%` }]}
-                >
-                  {heat.level > 0 ? (
-                    <View style={[styles.glow, { width: dot * 2.5, height: dot * 2.5, opacity: 0.15 + heat.level * 0.08 }]} />
-                  ) : null}
-                  <View
-                    style={[
-                      styles.dot,
-                      { width: dot, height: dot },
-                      heat.level > 0 ? styles.hot : styles.cold,
-                      on && styles.chosen,
-                    ]}
-                  />
-                </Pressable>
-              );
-            })
-          : null}
-        {/* Names go over the dots on a veil: a dot under a name fades but the name always reads. */}
+        {at ? quiet.map(pin) : null}
+        {/* Names sit on a veil over the quiet dots, which fade under them; busy and chosen dots stay on top. */}
         {at && width > 0
           ? zones.map((z, i) => (
-                <View
-                  key={z.id}
-                  style={[styles.zone, { left: lefts[i], top: tops[i]! - LABEL_HEIGHT / 2 }]}
-                  pointerEvents="none"
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  <Text variant="label" tone="muted" numberOfLines={1} style={styles.zoneName}>
-                    {z.name}
-                  </Text>
-                </View>
-              ))
+              <View
+                key={z.id}
+                style={[styles.zone, { left: lefts[i], top: tops[i]! - LABEL_HEIGHT / 2 }]}
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text variant="label" tone="muted" numberOfLines={1} style={styles.zoneName}>
+                  {z.name}
+                </Text>
+              </View>
+            ))
           : null}
+        {at ? loud.map(pin) : null}
         {venues.length === 0 ? (
           <View style={styles.empty}>
             <Text tone="muted">ningún sitio en el mapa.</Text>
