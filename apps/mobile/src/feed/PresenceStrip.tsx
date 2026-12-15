@@ -34,11 +34,11 @@ export function PresenceStrip({ feedHasNotes }: { feedHasNotes: boolean }) {
           ))}
         </View>
       ) : people.data.length === 0 ? (
-        feedHasNotes && (
+        feedHasNotes ? (
           <Text tone="muted" style={screenPadding}>
             ahora mismo nadie comparte por dónde anda.
           </Text>
-        )
+        ) : null
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.row, screenPadding]}>
           {people.data.map((p) => (
