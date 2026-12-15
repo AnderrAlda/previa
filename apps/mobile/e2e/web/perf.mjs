@@ -9,29 +9,57 @@ import { signIn } from './sign-in.mjs';
 
 const { APP_URL, OUT } = process.env;
 const RUNS = 3;
-// Two photos a card: what the window around the screen holds (FlatList windowSize 5), not the first page of 10.
-const MAX_STARTUP_PHOTOS = 8;
+// Two photos a card: what the window around the screen holds (8 measured with FlatList windowSize 5),
+// with room for one more card on a slow runner; the first page alone is 20.
+const MAX_STARTUP_PHOTOS = 10;
+// A query per card or per avatar shows up as one path asked for again and again on the same screen.
+const MAX_SAME_REQUEST = 3;
 const viewport = { width: 390, height: 844 };
 const browser = await chromium.launch();
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const kb = (bytes) => Math.round(bytes / 1024);
 
 // Counts what a page asks the network for, by kind; Supabase REST/RPC calls are named by path.
+// Counts are taken as each response arrives; byte sizes come once the body is in, so read them through
+// settled() after the page goes quiet.
 function tally(page) {
-  const t = { js: 0, img: 0, imgCount: 0, photos: 0, api: [] };
-  page.on('response', async (res) => {
+  const t = { js: 0, img: 0, imgCount: 0, photos: 0, api: [], pending: [] };
+  page.on('response', (res) => {
     const url = new URL(res.url());
     const type = res.request().resourceType();
-    const size = Number((await res.allHeaders())['content-length'] ?? 0) || (await res.body().catch(() => '')).length;
-    if (type === 'script') t.js += size;
+    const add = (key) =>
+      t.pending.push(
+        res
+          .finished()
+          .then(() => res.request().sizes())
+          .then((s) => (t[key] += s.responseBodySize))
+          .catch(() => {}),
+      );
+    if (type === 'script') add('js');
     else if (type === 'image') {
-      t.img += size;
+      add('img');
       t.imgCount += 1;
       if (url.pathname.includes('/checkin-photos/')) t.photos += 1;
     } else if (url.pathname.startsWith('/rest/') || url.pathname.startsWith('/storage/'))
-      t.api.push(`${res.request().method()} ${url.pathname.replace(/^\/(rest|storage)\/v1/, '')}`);
+      // Named by what is read, not by which rows: a read per card repeats the same select with other ids.
+      t.api.push(
+        `${res.request().method()} ${url.pathname.replace(/^\/(rest|storage)\/v1/, '')}` +
+          (url.searchParams.has('select') ? `?select=${url.searchParams.get('select')}` : ''),
+      );
   });
+  t.settled = async () => {
+    await page.waitForLoadState('networkidle');
+    await Promise.all(t.pending);
+  };
   return t;
+}
+
+// Fails on a read asked for more than MAX_SAME_REQUEST times by one screen.
+function noRepeats(screen, api) {
+  const count = {};
+  for (const call of api) count[call] = (count[call] ?? 0) + 1;
+  const worst = Object.entries(count).filter(([, n]) => n > MAX_SAME_REQUEST);
+  if (worst.length > 0) throw new Error(`${screen} repeats requests: ${worst.map(([c, n]) => `${n}x ${c}`).join(', ')}`);
 }
 
 try {
@@ -60,8 +88,12 @@ try {
       return img?.complete && img.naturalWidth > 0;
     });
     cold.push(Date.now() - start);
-    await page.waitForLoadState('networkidle');
+    await t.settled();
     startup = { js: kb(t.js), img: kb(t.img), imgCount: t.imgCount, photos: t.photos, api: [...t.api] };
+    // Budget: opening the app downloads the photos of the cards near the screen, not the whole first page.
+    if (startup.photos > MAX_STARTUP_PHOTOS)
+      throw new Error(`run ${i + 1}: the feed downloaded ${startup.photos} photos on open (budget ${MAX_STARTUP_PHOTOS})`);
+    noRepeats('noche', startup.api);
 
     if (i === RUNS - 1) {
       // Scroll the feed to its end in steps and count the main-thread work longer than 50 ms.
@@ -77,7 +109,7 @@ try {
         await page.mouse.wheel(0, 400);
         await page.waitForTimeout(150);
       }
-      await page.waitForLoadState('networkidle');
+      await t.settled();
       const long = await page.evaluate(() => window.__long);
       const scroll = {
         longTasks: long.length,
@@ -88,7 +120,7 @@ try {
         cards: await page.getByRole('img', { name: /^foto de / }).count(),
       };
 
-      // The requests each tab makes the first time it opens.
+      // The requests each tab makes the first time it opens (noche: coming back to it).
       const tabs = {};
       for (const tab of ['buscar', 'listas', 'tu', 'index']) {
         const at = t.api.length;
@@ -96,12 +128,10 @@ try {
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(500);
         tabs[tab] = t.api.slice(at);
+        noRepeats(tab, tabs[tab]);
       }
       const result = { coldStartMs: { median: median(cold), runs: cold }, startup, scroll, tabs };
       writeFileSync(`${OUT}/perf.json`, JSON.stringify(result, null, 2));
-      // Budget: opening the app downloads the photos of the cards near the screen, not the whole first page.
-      if (startup.photos > MAX_STARTUP_PHOTOS)
-        throw new Error(`the feed downloaded ${startup.photos} photos on open (budget ${MAX_STARTUP_PHOTOS})`);
       console.log(JSON.stringify({ ...result, startup: { ...startup, api: startup.api.length }, tabs: Object.fromEntries(Object.entries(tabs).map(([k, v]) => [k, v.length])) }));
     }
     await context.close();
