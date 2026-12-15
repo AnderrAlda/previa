@@ -1,6 +1,8 @@
 -- locked_counts also counts nights, so someone's profile can say how many of their nights a follow
 -- (or being in their chosen audience) would open, instead of an empty grid. The return type grows,
--- so the function is dropped and recreated; grants are restated.
+-- so the function is dropped and recreated; grants are restated. Known limit: a locked night is
+-- counted by its own visibility, not by whether its stops (venue visibility) would show once unlocked;
+-- today nothing writes a non-public night, so the case only exists in hand-made data.
 drop function public.locked_counts(uuid);
 
 create function public.locked_counts(p_owner uuid)
