@@ -13,7 +13,7 @@ import {
   useMoveItem,
   useRemoveItem,
 } from '../../../data/lists';
-import { useVenueCovers } from '../../../data/search';
+import { coverOf, useVenueCovers } from '../../../data/search';
 import { AUDIENCE_NOTE, problemMessage } from '../../../lists/labels';
 import { ListCard } from '../../../share/cards';
 import { ShareButton } from '../../../share/ShareButton';
@@ -51,7 +51,7 @@ function ListView({ list }: { list: List }) {
   const move = useMoveItem(list.id);
   const remove = useRemoveItem(list.id);
   // Best effort: a venue without a photo the viewer can see gets an empty film frame.
-  const covers = useVenueCovers(list.items.map((item) => item.venue.id)).data;
+  const covers = useVenueCovers(list.items.map((item) => item.venue.id));
   // Reordering, removing and notes live behind "editar", so the list reads like a list and not a form.
   const [editing, setEditing] = useState(false);
   const note = AUDIENCE_NOTE[list.visibility];
@@ -103,7 +103,7 @@ function ListView({ list }: { list: List }) {
             key={item.venue.id}
             listId={list.id}
             item={item}
-            cover={covers?.get(item.venue.id)}
+            cover={coverOf(covers, item.venue.id)}
             editing={isOwner && editing}
             first={i === 0}
             last={i === list.items.length - 1}
@@ -124,7 +124,7 @@ function ShareList({ list, owner }: { list: List; owner: string }) {
 type RowProps = {
   listId: List['id'];
   item: ListItem;
-  cover: string | undefined;
+  cover: string | null | undefined;
   editing: boolean;
   first: boolean;
   last: boolean;

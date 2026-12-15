@@ -6,7 +6,7 @@ import { ProfileBadges } from '../../badges/Badges';
 import { useUserPage } from '../../data/follows';
 import { useMyLists } from '../../data/lists';
 import { useDiary } from '../../data/nights';
-import { useVenueCovers } from '../../data/search';
+import { coverOf, useVenueCovers } from '../../data/search';
 import { useOwnProfile } from '../../data/queries';
 import { signOut } from '../../lib/auth';
 import { ListGrid } from '../../lists/ListCard';
@@ -116,7 +116,7 @@ function MyLists() {
 
 function MyVenues({ username }: { username: string }) {
   const page = useUserPage(username);
-  const covers = useVenueCovers(page.data?.venues.map((venue) => venue.id) ?? []).data;
+  const covers = useVenueCovers(page.data?.venues.map((venue) => venue.id) ?? []);
   return page.data ? (
     page.data.venues.length === 0 ? (
       <Text tone="muted">no has dado de alta ningún sitio.</Text>
@@ -126,7 +126,7 @@ function MyVenues({ username }: { username: string }) {
           <ListRow
             key={venue.id}
             title={venue.name}
-            leading={<VenueThumb cover={covers?.get(venue.id)} name={venue.name} style={styles.thumb} />}
+            leading={<VenueThumb cover={coverOf(covers, venue.id)} name={venue.name} style={styles.thumb} />}
             onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
           />
         ))}

@@ -73,6 +73,9 @@ try {
   expectOrder(await readerOrder(), VENUES.map(([name]) => name));
   if ((await page.locator('[aria-label^="subir "]:visible').count()) !== 0) throw new Error('the list shows move buttons outside editing');
   await hidden('quitar');
+  // No photo of the seed venues: each row's thumbnail is the venue's initial on a film frame.
+  const thumb = page.getByRole('button', { name: `ver ${VENUES[0][0]}` }).getByTestId('venue-thumb-initial');
+  if ((await thumb.textContent()) !== 'L') throw new Error(`${VENUES[0][0]} thumbnail should be "L"`);
   await shot('4-tres-sitios');
 
   await button('editar').click();

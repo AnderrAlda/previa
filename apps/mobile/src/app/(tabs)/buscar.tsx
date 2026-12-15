@@ -15,7 +15,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, CROWD_AGE_LABEL, GENRE_LABEL, KIND_LABEL } from '../../check-in/labels';
 import { useOwnProfile } from '../../data/queries';
 import { useVenueHeat } from '../../data/heat';
-import { useCityPicks, useCityZones, useVenueCovers, useVibeSearch } from '../../data/search';
+import { coverOf, useCityPicks, useCityZones, useVenueCovers, useVibeSearch } from '../../data/search';
 import { useCityVenues } from '../../data/venues';
 import { VenueMap, type MapVenue } from '../../search/VenueMap';
 import { color, radius, space } from '../../theme';
@@ -165,7 +165,7 @@ export default function BuscarScreen() {
                   {`sitios de ${city?.name}`}
                 </Text>
                 {picks.data.map((pick) => (
-                  <PickCard key={pick.id} pick={pick} cover={covers.data?.get(pick.id)} />
+                  <PickCard key={pick.id} pick={pick} cover={coverOf(covers, pick.id)} />
                 ))}
               </>
             )
@@ -179,7 +179,7 @@ export default function BuscarScreen() {
                 </Text>
               ) : null}
               {hits.map((hit) => (
-                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} cover={covers.data?.get(hit.id)} />
+                <Hit key={hit.id} hit={hit} people={heat.data?.(hit.id)} cover={coverOf(covers, hit.id)} />
               ))}
             </>
           )}
@@ -221,7 +221,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined; cover: string | undefined }) {
+function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined; cover: string | null | undefined }) {
   const entry = hit.prices.entryCents === 0 ? 'entrada gratis' : `entrada ${formatEuros(hit.prices.entryCents)}`;
   const detail = [
     KIND_LABEL[hit.kind],
@@ -242,7 +242,7 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
   );
 }
 
-function PickCard({ pick, cover }: { pick: CityPick; cover: string | undefined }) {
+function PickCard({ pick, cover }: { pick: CityPick; cover: string | null | undefined }) {
   const seen = pick.checkins === 0 ? 'aún sin notas' : pick.checkins === 1 ? '1 visita' : `${pick.checkins} visitas`;
   return <VenueCard venue={pick} cover={cover} detail={`${KIND_LABEL[pick.kind]} · ${seen}`} />;
 }
@@ -254,7 +254,7 @@ function VenueCard({
   children,
 }: {
   venue: Pick<VibeHit, 'id' | 'name' | 'visibility'>;
-  cover: string | undefined;
+  cover: string | null | undefined;
   detail: string;
   children?: ReactNode;
 }) {

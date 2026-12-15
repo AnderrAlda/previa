@@ -59,6 +59,13 @@ export function useVenueCovers(venueIds: readonly VenueId[]) {
   });
 }
 
+// One venue's cover for a thumbnail: the photo, `undefined` when it has none, `null` while unknown.
+export function coverOf(covers: ReturnType<typeof useVenueCovers>, venueId: VenueId): string | null | undefined {
+  const cover = covers.data?.get(venueId);
+  if (cover) return cover;
+  return covers.isLoading || covers.isPlaceholderData ? null : undefined;
+}
+
 // The neighbourhoods of a city, to label the map. They never change while the app runs.
 export function useCityZones(cityId: CityId | undefined) {
   return useQuery({

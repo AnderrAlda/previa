@@ -14,6 +14,10 @@ test('without a photo, the thumbnail is the first letter of the name', () => {
   assert.deepEqual(venueThumb(undefined, '  1001 noches'), { initial: '1' });
 });
 
+test('while the cover is loading, the frame stays bare', () => {
+  assert.deepEqual(venueThumb(null, 'Sala Quinqué'), { initial: null });
+});
+
 test('a name with nothing to stamp still shows a mark', () => {
   assert.deepEqual(venueThumb(undefined, '  ★ '), { initial: '?' });
 });

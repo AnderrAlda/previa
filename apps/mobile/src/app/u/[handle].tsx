@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFollow, useUserPage, type UserPage } from '../../data/follows';
-import { useVenueCovers } from '../../data/search';
+import { coverOf, useVenueCovers } from '../../data/search';
 import { color, radius, size, space } from '../../theme';
 import { AUDIENCE_NOTE } from '../../lists/labels';
 import { NightGrid } from '../../profile/NightGrid';
@@ -92,7 +92,7 @@ function UserProfile({ page }: { page: UserPage }) {
     shown.current = new Set(ids);
   });
   const fresh = (id: string) => !shown.current.has(id);
-  const covers = useVenueCovers(venues.map((venue) => venue.id)).data;
+  const covers = useVenueCovers(venues.map((venue) => venue.id));
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -136,7 +136,7 @@ function UserProfile({ page }: { page: UserPage }) {
             <Reveal key={venue.id} animate={fresh(venue.id)}>
               <Row
                 title={venue.name}
-                leading={<VenueThumb cover={covers?.get(venue.id)} name={venue.name} style={styles.thumb} />}
+                leading={<VenueThumb cover={coverOf(covers, venue.id)} name={venue.name} style={styles.thumb} />}
                 visibility={venue.visibility}
                 onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
               />
