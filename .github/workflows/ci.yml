@@ -62,6 +62,8 @@ jobs:
       - run: .claude/skills/verify/scripts/verify.sh demo && .claude/skills/verify/scripts/verify.sh flow apps/mobile/e2e/web/a11y.mjs web
       # #97: cold start, requests per tab and scroll work to perf.json; fails if opening the feed downloads the whole page of photos.
       - run: .claude/skills/verify/scripts/verify.sh flow apps/mobile/e2e/web/perf.mjs web
+      # #98: with the browser in English, no screen shows a Spanish catalog text.
+      - run: .claude/skills/verify/scripts/verify.sh flow apps/mobile/e2e/web/english.mjs web
       - if: always()
         uses: actions/upload-artifact@v4
         with:
