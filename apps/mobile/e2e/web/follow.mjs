@@ -7,7 +7,7 @@ import { signIn } from './sign-in.mjs';
 const { APP_URL, OUT } = process.env;
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await context.newPage();
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 // `expo serve` of the single-page export only answers `/`, so a cold load of /u/<handle> is a 404.

@@ -22,7 +22,7 @@ const expected = [
 
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true });
+  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true });
   const page = await context.newPage();
   await signIn(page, APP_URL, 'vecina@previa.test');
   await page.getByTestId('tab-tu').click();

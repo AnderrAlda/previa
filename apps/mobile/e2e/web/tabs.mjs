@@ -12,7 +12,7 @@ const TABS = [
 ];
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 try {
   await signIn(page, APP_URL);
   for (const tab of TABS) {

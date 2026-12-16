@@ -10,7 +10,7 @@ const stamp = Date.now().toString(36);
 const email = `primera-${stamp}@previa.test`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const text = (t) => page.getByText(t, { exact: true });
 try {

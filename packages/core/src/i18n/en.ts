@@ -63,12 +63,12 @@ export const en: Strings = {
     reaction: (emoji: string, label: string) => `reacted ${emoji} ${label} to your night.`,
     comment: (body: string | null) => (body ? `commented on your night: "${body}"` : 'commented on your night.'),
     routeSave: 'copied your route.',
-    local: (city: string) => `you are now a local of ${city}.`,
+    local: (city: string) => `you are now a local in ${city}.`,
     newBadge: 'new badge',
   },
   locals: {
     of: (cities: string[]) =>
-      `local of ${cities.length <= 1 ? (cities[0] ?? '') : `${cities.slice(0, -1).join(', ')} and ${cities.at(-1)}`}`,
+      `local in ${cities.length <= 1 ? (cities[0] ?? '') : `${cities.slice(0, -1).join(', ')} and ${cities.at(-1)}`}`,
   },
   presence: { around: (place: string) => `around ${place}` },
   secret: {

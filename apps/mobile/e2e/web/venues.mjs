@@ -10,7 +10,7 @@ const secretName = `Azotea del Candado ${stamp}`;
 const email = `nuevo-${stamp}@previa.test`;
 
 const browser = await chromium.launch();
-const context = await browser.newContext({
+const context = await browser.newContext({ locale: 'es-ES',
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
   permissions: ['geolocation'],

@@ -10,7 +10,7 @@ const browser = await chromium.launch();
 const failures = [];
 
 async function walk(prefix, start, steps) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const settle = async () => {
     await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(1500);

@@ -28,7 +28,7 @@ const tearDown = () =>
        delete from public.presence where user_id in (${goers});`);
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const text = (value) => page.getByText(value, { exact: true }).filter({ visible: true });
 const heat = (label) => page.getByLabel(`termómetro: ${label}`, { exact: true }).filter({ visible: true });

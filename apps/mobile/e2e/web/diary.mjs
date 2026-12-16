@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 const newPage = async () =>
   (
-    await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] })
+    await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] })
   ).newPage();
 // `expo serve` only answers `/`: push the path into the running app, as follow.mjs does.
 const open = (page, path) =>

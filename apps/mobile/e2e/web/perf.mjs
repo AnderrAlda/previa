@@ -64,7 +64,7 @@ function noRepeats(screen, api) {
 
 try {
   // One sign-in; every measured run reuses its session in a fresh context with an empty HTTP cache.
-  const login = await browser.newContext({ viewport });
+  const login = await browser.newContext({ locale: 'es-ES', viewport });
   const first = await login.newPage();
   await signIn(first, APP_URL, 'demo@previa.test');
   const storageState = await login.storageState();
@@ -73,7 +73,7 @@ try {
   const cold = [];
   let startup;
   for (let i = 0; i < RUNS; i++) {
-    const context = await browser.newContext({ viewport, storageState });
+    const context = await browser.newContext({ locale: 'es-ES', viewport, storageState });
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

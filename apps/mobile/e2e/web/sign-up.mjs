@@ -10,7 +10,7 @@ const email = `nuevo-${stamp}@previa.test`;
 const username = `nuevo_${stamp}`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 try {
   await enterCode(page, APP_URL, email);
