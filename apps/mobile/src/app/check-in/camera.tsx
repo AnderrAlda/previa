@@ -1,4 +1,4 @@
-import { CheckinId, UserId, VenueId } from '@previa/core';
+import { CheckinId, t, UserId, VenueId } from '@previa/core';
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -41,15 +41,15 @@ export default function CameraScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         <CloseButton onPress={leave} />
-        <Text variant="title">la cámara</Text>
+        <Text variant="title">{t.camera.title}</Text>
         <Text tone="muted" variant="label">
           {name}
         </Text>
-        <Text tone="muted">sin cámara no hay check-in. solo fotos del momento, nada de galería.</Text>
+        <Text tone="muted">{t.camera.noCamera}</Text>
         {permission.canAskAgain ? (
-          <Button label="dar acceso" onPress={() => void requestPermission()} />
+          <Button label={t.camera.allow} onPress={() => void requestPermission()} />
         ) : (
-          <Button label="abrir ajustes" onPress={() => void Linking.openSettings()} />
+          <Button label={t.camera.openSettings} onPress={() => void Linking.openSettings()} />
         )}
       </Screen>
     );
@@ -61,8 +61,8 @@ function Unreachable() {
   return (
     <Screen edges={['top', 'bottom']}>
       <CloseButton onPress={leave} />
-      <Text variant="title">sin sitio</Text>
-      <Text tone="muted">elige primero dónde estás.</Text>
+      <Text variant="title">{t.camera.noVenueTitle}</Text>
+      <Text tone="muted">{t.camera.noVenueBody}</Text>
     </Screen>
   );
 }
@@ -133,9 +133,9 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
     return (
       <Screen edges={['top', 'bottom']}>
         <CloseButton onPress={leave} />
-        <Text variant="title">sin foto</Text>
-        <Text tone="muted">la cámara no ha respondido. en el simulador no hay lente.</Text>
-        <Button label="otra vez" onPress={() => setCapture({ phase: 'warming' })} />
+        <Text variant="title">{t.camera.failedTitle}</Text>
+        <Text tone="muted">{t.camera.failedBody}</Text>
+        <Button label={t.camera.again} onPress={() => setCapture({ phase: 'warming' })} />
       </Screen>
     );
   }
@@ -162,11 +162,11 @@ function Camera({ venueId, venueName }: { venueId: VenueId; venueName: string })
         </View>
         <View style={styles.footer}>
           <Text tone="muted" variant="label">
-            {capture.phase === 'back' ? 'ahora lo que ves' : 'primero tú, luego lo que ves'}
+            {capture.phase === 'back' ? t.camera.nowWhatYouSee : t.camera.firstYou}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="disparar"
+            accessibilityLabel={t.camera.shoot}
             disabled={capture.phase !== 'aiming'}
             onPress={() => void shootFront()}
             style={({ pressed }) => [styles.shutter, (pressed || capture.phase !== 'aiming') && styles.dim]}
@@ -202,14 +202,14 @@ function Review({
         <Text tone="muted" variant="label">
           {venueName}
         </Text>
-        <Text variant="title">parada {submit.data.position} de la noche</Text>
+        <Text variant="title">{t.camera.stop(submit.data.position)}</Text>
         <Button
-          label="puntuar"
+          label={t.camera.rate}
           onPress={() =>
             router.replace({ pathname: '/check-in/rate', params: { checkinId: id, venueName } })
           }
         />
-        <Button variant="ghost" label="luego" onPress={leave} />
+        <Button variant="ghost" label={t.camera.later} onPress={leave} />
       </Screen>
     );
   }
@@ -240,16 +240,16 @@ function Review({
       </View>
       {submit.isError && (
         <Text tone="muted" style={styles.venue}>
-          no se ha subido. las fotos siguen aquí.
+          {t.camera.uploadFailed}
         </Text>
       )}
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button variant="ghost" label="repetir" disabled={!submit.isIdle} onPress={onRetake} />
+          <Button variant="ghost" label={t.camera.retake} disabled={!submit.isIdle} onPress={onRetake} />
         </View>
         <View style={styles.action}>
           <Button
-            label={submit.isPending ? 'subiendo…' : submit.isError ? 'reintentar' : 'vale'}
+            label={submit.isPending ? t.camera.uploading : submit.isError ? t.common.retry : t.camera.ok}
             disabled={submit.isPending}
             onPress={send}
           />

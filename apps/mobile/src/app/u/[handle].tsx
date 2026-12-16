@@ -1,4 +1,4 @@
-import { badgeBoard, lockedNote, type Locked } from '@previa/core';
+import { badgeBoard, lockedNote, t, type Locked } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -22,15 +22,15 @@ export default function UserScreen() {
       <TopBar />
       {page.isError ? (
         <View style={styles.state}>
-          <Text tone="muted">no hemos podido traer este perfil.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
+          <Text tone="muted">{t.userScreen.error}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void page.refetch()} />
         </View>
       ) : page.isPending ? (
         <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : page.data === null ? (
-        <Text tone="muted">no hay nadie con ese nombre.</Text>
+        <Text tone="muted">{t.userScreen.missing}</Text>
       ) : (
         <UserProfile page={page.data} />
       )}
@@ -72,7 +72,7 @@ function LockedRow({ kind, locked }: { kind: 'venues' | 'lists' | 'nights'; lock
   if (note === null) return null;
   return (
     <View testID={`locked-${kind}`} style={styles.locked}>
-      <Icon name="secret" size={16} tone="muted" label="candado" />
+      <Icon name="secret" size={16} tone="muted" label={t.share.lock} />
       <Text tone="muted" style={styles.lockedText}>
         {note}
       </Text>
@@ -98,39 +98,39 @@ function UserProfile({ page }: { page: UserPage }) {
     <ScrollView contentContainerStyle={styles.content}>
       <ProfileHeader profile={profile} counts={{ followers, following }} badges={badges}>
         {isSelf ? (
-          <Text tone="muted">eres tú</Text>
+          <Text tone="muted">{t.userScreen.itsYou}</Text>
         ) : (
           <View testID="follow-button">
             <Button
               variant={followedByMe ? 'ghost' : 'solid'}
-              label={followedByMe ? 'dejar de seguir' : 'seguir'}
+              label={followedByMe ? t.userScreen.unfollow : t.feed.follow}
               disabled={follow.isPending}
               onPress={() => follow.mutate({ userId: profile.id, follow: !followedByMe })}
             />
           </View>
         )}
-        {follow.isError && <Text tone="muted">no ha salido. prueba otra vez.</Text>}
-        <ShareProfile profile={profile} label="compartir perfil" />
+        {follow.isError && <Text tone="muted">{t.common.tryAgain}</Text>}
+        <ShareProfile profile={profile} label={t.userScreen.shareProfile} />
       </ProfileHeader>
 
       {nights.length > 0 && <Stats diary={nights} whose="sus" />}
       <View style={styles.section}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
-          noches
+          {t.tu.nights}
         </Text>
         {nights.length > 0 ? (
           <NightGrid nights={nights} />
         ) : (
-          lockedNote('nights', locked.nights) === null && <Text tone="muted">todavía no hay noches a la vista.</Text>
+          lockedNote('nights', locked.nights) === null && <Text tone="muted">{t.userScreen.noNights}</Text>
         )}
         <LockedRow kind="nights" locked={locked.nights} />
       </View>
       <View style={styles.section}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
-          sitios
+          {t.tu.venues}
         </Text>
         {venues.length === 0 && lockedNote('venues', locked.venues) === null ? (
-          <Text tone="muted">ninguno a la vista.</Text>
+          <Text tone="muted">{t.userScreen.noVenues}</Text>
         ) : (
           venues.map((venue) => (
             <Reveal key={venue.id} animate={fresh(venue.id)}>
@@ -147,10 +147,10 @@ function UserProfile({ page }: { page: UserPage }) {
       </View>
       <View style={styles.section}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
-          listas
+          {t.tabs.lists}
         </Text>
         {lists.length === 0 && lockedNote('lists', locked.lists) === null ? (
-          <Text tone="muted">ninguna a la vista.</Text>
+          <Text tone="muted">{t.userScreen.noLists}</Text>
         ) : (
           lists.map((list) => (
             <Reveal key={list.id} animate={fresh(list.id)}>

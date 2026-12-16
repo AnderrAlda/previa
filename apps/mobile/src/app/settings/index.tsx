@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -18,18 +19,18 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <BackButton fallback="/tu" />
-      <Text variant="title">ajustes</Text>
+      <Text variant="title">{t.tu.settings}</Text>
       {me && profile ? <AvatarEditor me={me} name={profile.displayName} /> : null}
       <Toggle
         testID="ghost-switch"
-        label="modo fantasma"
+        label={t.settings.ghost}
         on={query.data ?? false}
         disabled={query.data === undefined}
         onChange={(ghost) => toggle.mutate(ghost)}
       />
-      <Text tone="muted">tus amigos dejan de ver por dónde andas, y lo último que publicaste se borra.</Text>
-      {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}
-      {query.isError && <Button variant="ghost" label="reintentar" onPress={() => void query.refetch()} />}
+      <Text tone="muted">{t.settings.ghostBody}</Text>
+      {toggle.isError && <Text tone="accent">{t.settings.notSaved}</Text>}
+      {query.isError && <Button variant="ghost" label={t.common.retry} onPress={() => void query.refetch()} />}
       <ActivityPush />
       <Pressable
         testID="audience-link"
@@ -37,8 +38,8 @@ export default function SettingsScreen() {
         onPress={() => router.push('/settings/audience')}
         style={styles.link}
       >
-        <Text>tu gente</Text>
-        <Text tone="muted">quién ve lo que marcas como secreto.</Text>
+        <Text>{t.audience.title}</Text>
+        <Text tone="muted">{t.settings.audienceBody}</Text>
       </Pressable>
       <DeleteAccount />
     </Screen>
@@ -51,13 +52,13 @@ function ActivityPush() {
     <>
       <Toggle
         testID="activity-push-switch"
-        label="avisos de actividad"
+        label={t.settings.activityPush}
         on={query.data ?? true}
         disabled={query.data === undefined}
         onChange={(on) => toggle.mutate(on)}
       />
-      <Text tone="muted">te avisamos cuando alguien te sigue, comenta tus noches o se copia tu ruta.</Text>
-      {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}
+      <Text tone="muted">{t.settings.activityPushBody}</Text>
+      {toggle.isError && <Text tone="accent">{t.settings.notSaved}</Text>}
     </>
   );
 }
@@ -72,15 +73,13 @@ function DeleteAccount() {
       await deleteAccount(me);
     },
   });
-  if (!asking) return <Button variant="ghost" label="borrar cuenta" onPress={() => setAsking(true)} />;
+  if (!asking) return <Button variant="ghost" label={t.settings.deleteAccount} onPress={() => setAsking(true)} />;
   return (
     <View style={styles.confirm}>
-      <Text tone="muted">
-        se borra todo: tus noches, fotos, notas, listas y a quién sigues. no hay vuelta atrás.
-      </Text>
-      <Button label="sí, borrar mi cuenta" disabled={remove.isPending} onPress={() => remove.mutate()} />
-      <Button variant="ghost" label="mejor no" disabled={remove.isPending} onPress={() => setAsking(false)} />
-      {remove.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      <Text tone="muted">{t.settings.deleteWarning}</Text>
+      <Button label={t.settings.confirmDelete} disabled={remove.isPending} onPress={() => remove.mutate()} />
+      <Button variant="ghost" label={t.lists.keep} disabled={remove.isPending} onPress={() => setAsking(false)} />
+      {remove.isError ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
     </View>
   );
 }

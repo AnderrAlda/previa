@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { nightDateLabel } from '@previa/core';
@@ -11,24 +12,24 @@ export default function ListasScreen() {
   const lists = useMyLists();
   return (
     <Screen>
-      <Text variant="title">listas</Text>
+      <Text variant="title">{t.tabs.lists}</Text>
       <ScrollView contentContainerStyle={styles.stack}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
-          tus listas
+          {t.listas.mine}
         </Text>
         {lists.isError ? (
           <View style={styles.stack}>
-            <Text tone="muted">no hemos podido traer tus listas.</Text>
-            <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+            <Text tone="muted">{t.listas.mineError}</Text>
+            <Button variant="ghost" label={t.common.retry} onPress={() => void lists.refetch()} />
           </View>
         ) : lists.isPending ? (
           <Text tone="muted">…</Text>
         ) : lists.data.length === 0 ? (
-          <Text tone="muted">la tuya aún está vacía. junta tus sitios y compártelos.</Text>
+          <Text tone="muted">{t.listas.mineEmpty}</Text>
         ) : (
           <ListGrid lists={lists.data} />
         )}
-        <Button label="nueva lista" onPress={() => router.push('/lists/new')} />
+        <Button label={t.listas.newList} onPress={() => router.push('/lists/new')} />
         <OthersLists />
         <SavedRoutes />
       </ScrollView>
@@ -42,14 +43,14 @@ function OthersLists() {
   return (
     <View style={styles.stack}>
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        listas de la gente que sabe
+        {t.listas.others}
       </Text>
       {lists.isError ? (
-        <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+        <Button variant="ghost" label={t.common.retry} onPress={() => void lists.refetch()} />
       ) : lists.isPending ? (
         <Text tone="muted">…</Text>
       ) : lists.data.length === 0 ? (
-        <Text tone="muted">aún nadie de tu ciudad ni de la gente que sigues ha hecho una lista. busca a alguien y síguele.</Text>
+        <Text tone="muted">{t.listas.othersEmpty}</Text>
       ) : (
         <ListGrid lists={lists.data} />
       )}
@@ -62,24 +63,24 @@ function SavedRoutes() {
   return (
     <View style={styles.stack}>
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        rutas guardadas
+        {t.listas.routes}
       </Text>
       {routes.isError ? (
-        <Button variant="ghost" label="reintentar" onPress={() => void routes.refetch()} />
+        <Button variant="ghost" label={t.common.retry} onPress={() => void routes.refetch()} />
       ) : routes.isPending ? (
         <Text tone="muted">…</Text>
       ) : routes.data.length === 0 ? (
-        <Text tone="muted">guarda la ruta de una noche ajena y la tendrás aquí.</Text>
+        <Text tone="muted">{t.listas.routesEmpty}</Text>
       ) : (
         routes.data.map((route) => (
           <Pressable
             key={route.nightId}
             accessibilityRole="link"
-            accessibilityLabel={`ruta de @${route.owner}, ${nightDateLabel(route.nightOf)}`}
+            accessibilityLabel={t.listas.routeA11y(route.owner, nightDateLabel(route.nightOf))}
             onPress={() => router.push({ pathname: '/night/[id]', params: { id: route.nightId } })}
             style={styles.row}
           >
-            <Text>{route.venues.join(' → ') || 'sin paradas a la vista'}</Text>
+            <Text>{route.venues.join(' → ') || t.listas.noStops}</Text>
             <Text variant="label" tone="muted">
               {`@${route.owner} · ${nightDateLabel(route.nightOf)}`}
             </Text>

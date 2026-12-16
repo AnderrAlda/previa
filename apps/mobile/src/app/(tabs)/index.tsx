@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFeed } from '../../data/feed';
@@ -28,8 +29,8 @@ export default function NocheScreen() {
         ListEmptyComponent={
           feed.isError ? (
             <View style={[styles.stack, screenPadding]}>
-              <Text tone="muted">no hemos podido cargar lo que ha hecho tu gente.</Text>
-              <Button variant="ghost" label="reintentar" onPress={() => void feed.refetch()} />
+              <Text tone="muted">{t.home.loadError}</Text>
+              <Button variant="ghost" label={t.common.retry} onPress={() => void feed.refetch()} />
             </View>
           ) : feed.isPending ? (
             <FeedSkeleton />
@@ -40,10 +41,10 @@ export default function NocheScreen() {
         ListFooterComponent={
           feed.isError && items.length > 0 ? (
             <View style={[styles.stack, screenPadding]}>
-              <Text tone="muted">no hemos podido cargar más.</Text>
+              <Text tone="muted">{t.home.loadMoreError}</Text>
               <Button
                 variant="ghost"
-                label="reintentar"
+                label={t.common.retry}
                 onPress={() => void (feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch())}
               />
             </View>

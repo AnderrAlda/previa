@@ -9,6 +9,7 @@ import {
   DataFailure,
   MAX_GENRES,
   parseRatingForm,
+  t,
   toggleGenre,
   type RatingField,
   type RatingForm,
@@ -29,22 +30,11 @@ import { useSaveRating } from '../../data/ratings';
 import { color, space } from '../../theme';
 import { Button, Chip, Screen, Text, TextField } from '../../ui';
 
+// Test ids of the price inputs, kept as they have always been.
+const BEER_ID = 'caña'; // i18n-ignore
+
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
-const FIELD_NAME: Record<RatingField, string> = {
-  score: 'nota',
-  music: 'música',
-  crowdAge: 'edad',
-  drink: 'copa',
-  beer: 'caña',
-  entry: 'entrada',
-  dressCode: 'vestimenta',
-  doorEase: 'puerta',
-  fillsAtHour: 'se llena',
-  emptiesAtHour: 'se vacía',
-  ambience: 'ambiente',
-  review: 'reseña',
-};
 
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -84,14 +74,14 @@ function Choice<T extends string | number>({
   );
 }
 
-function PriceField({ label, value, onChange }: { label: string; value: string; onChange: (text: string) => void }) {
+function PriceField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (text: string) => void }) {
   return (
     <View style={styles.price}>
       <Text variant="label" tone="muted">
         {label} €
       </Text>
       <TextField
-        testID={`price-${label}`}
+        testID={`price-${id}`}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
@@ -117,9 +107,9 @@ export default function RateScreen() {
   if (!checkinId.success) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <Text variant="title">sin parada</Text>
-        <Text tone="muted">puntúa desde un check-in.</Text>
-        <Button label="cerrar" onPress={() => router.dismissTo('/')} />
+        <Text variant="title">{t.rate.noStopTitle}</Text>
+        <Text tone="muted">{t.rate.noStopBody}</Text>
+        <Button label={t.common.close} onPress={() => router.dismissTo('/')} />
       </Screen>
     );
   }
@@ -138,8 +128,8 @@ export default function RateScreen() {
         <Text tone="muted" variant="label">
           {params.venueName}
         </Text>
-        <Text variant="title">nota guardada</Text>
-        <Button label="listo" onPress={() => router.dismissTo('/')} />
+        <Text variant="title">{t.rate.saved}</Text>
+        <Button label={t.onboarding.done} onPress={() => router.dismissTo('/')} />
       </Screen>
     );
   }
@@ -149,17 +139,17 @@ export default function RateScreen() {
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Pressable accessibilityRole="button" onPress={() => router.dismissTo('/')} hitSlop={space.md} style={styles.close}>
-            <Text tone="muted">luego</Text>
+            <Text tone="muted">{t.camera.later}</Text>
           </Pressable>
           <Text tone="muted" variant="label">
             {params.venueName}
           </Text>
-          <Text variant="title">¿qué tal estuvo?</Text>
+          <Text variant="title">{t.rate.title}</Text>
 
-          <Group title="nota">
+          <Group title={t.rate.field.score}>
             <Choice options={SCORES} value={form.score} label={String} onPick={(v) => set('score', v)} />
           </Group>
-          <Group title="música" note={`${form.music.length}/${MAX_GENRES}`}>
+          <Group title={t.rate.field.music} note={`${form.music.length}/${MAX_GENRES}`}>
             <View style={styles.chips}>
               {MUSIC_GENRES.map((g) => (
                 <Chip
@@ -172,52 +162,52 @@ export default function RateScreen() {
               ))}
             </View>
           </Group>
-          <Group title="edad">
+          <Group title={t.rate.field.crowdAge}>
             <Choice options={CROWD_AGES} value={form.crowdAge} label={(o) => CROWD_AGE_LABEL[o]} onPick={(v) => set('crowdAge', v)} />
           </Group>
-          <Group title="precios">
+          <Group title={t.rate.prices}>
             <View style={styles.prices}>
-              <PriceField label="copa" value={form.drink} onChange={(t) => set('drink', t)} />
-              <PriceField label="caña" value={form.beer} onChange={(t) => set('beer', t)} />
-              <PriceField label="entrada" value={form.entry} onChange={(t) => set('entry', t)} />
+              <PriceField id="copa" label={t.venue.drink} value={form.drink} onChange={(v) => set('drink', v)} />
+              <PriceField id={BEER_ID} label={t.venue.beer} value={form.beer} onChange={(v) => set('beer', v)} />
+              <PriceField id="entrada" label={t.venue.entry} value={form.entry} onChange={(v) => set('entry', v)} />
             </View>
           </Group>
-          <Group title="vestimenta">
+          <Group title={t.rate.field.dressCode}>
             <Choice options={DRESS_CODES} value={form.dressCode} label={(o) => DRESS_CODE_LABEL[o]} onPick={(v) => set('dressCode', v)} />
           </Group>
-          <Group title="puerta">
+          <Group title={t.rate.field.doorEase}>
             <Choice options={DOOR_EASES} value={form.doorEase} label={(o) => DOOR_EASE_LABEL[o]} onPick={(v) => set('doorEase', v)} />
           </Group>
-          <Group title="se llena a las">
+          <Group title={t.rate.fillsAt}>
             <Choice options={NIGHT_HOURS} value={form.fillsAtHour} label={hourLabel} onPick={(v) => set('fillsAtHour', v)} />
           </Group>
-          <Group title="se vacía a las">
+          <Group title={t.rate.emptiesAt}>
             <Choice options={NIGHT_HOURS} value={form.emptiesAtHour} label={hourLabel} onPick={(v) => set('emptiesAtHour', v)} />
           </Group>
-          <Group title="ambiente">
+          <Group title={t.rate.field.ambience}>
             <Choice options={AMBIENCES} value={form.ambience} label={(o) => AMBIENCE_LABEL[o]} onPick={(v) => set('ambience', v)} />
           </Group>
-          <Group title="reseña" note={`${form.review.length}/500`}>
+          <Group title={t.rate.field.review} note={`${form.review.length}/500`}>
             <TextField
               testID="review"
-              accessibilityLabel="reseña"
+              accessibilityLabel={t.rate.field.review}
               value={form.review}
-              onChangeText={(t) => {
-                set('review', t);
+              onChangeText={(value) => {
+                set('review', value);
                 if (blocked) save.reset();
               }}
-              placeholder="una frase, si quieres"
+              placeholder={t.rate.reviewPlaceholder}
               multiline
               maxLength={500}
             />
             {blocked ? (
-              <Text tone="accent">la reseña no pasa el filtro. sin etiquetas ni insultos.</Text>
+              <Text tone="accent">{t.nightScreen.reviewBlocked}</Text>
             ) : null}
           </Group>
 
-          {missing.length > 0 ? <Text tone="accent">falta: {missing.map((f) => FIELD_NAME[f]).join(', ')}</Text> : null}
-          {save.isError && !blocked ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
-          <Button label={save.isPending ? 'guardando…' : 'guardar'} onPress={submit} disabled={save.isPending} />
+          {missing.length > 0 ? <Text tone="accent">{t.rate.missing(missing.map((f) => t.rate.field[f]))}</Text> : null}
+          {save.isError && !blocked ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
+          <Button label={save.isPending ? t.nightScreen.saving : t.common.save} onPress={submit} disabled={save.isPending} />
         </ScrollView>
       </Screen>
     </KeyboardAvoidingView>

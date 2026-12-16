@@ -1,4 +1,4 @@
-import { DataFailure, filmStamp, NIGHT_REVIEW_MAX, nightDateLabel, NightId, nightShare, routeLabel, stopTimeLabel } from '@previa/core';
+import { DataFailure, filmStamp, NIGHT_REVIEW_MAX, nightDateLabel, NightId, nightShare, routeLabel, stopTimeLabel, t } from '@previa/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -23,15 +23,15 @@ export default function NightScreen() {
         <Entry night={night.data} />
       ) : night.isError ? (
         <View style={styles.block}>
-          <Text tone="muted">no hemos podido traer esta noche.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void night.refetch()} />
+          <Text tone="muted">{t.nightScreen.error}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void night.refetch()} />
         </View>
       ) : night.isPending && NightId.safeParse(id).success ? (
         <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : (
-        <Text tone="muted">esta noche no existe o no es para ti.</Text>
+        <Text tone="muted">{t.nightScreen.missing}</Text>
       )}
     </Screen>
   );
@@ -48,7 +48,7 @@ function ShareNight({ night }: { night: NightPage }) {
   const card = (
     <NightCard photo={first?.urls.front ?? null} stamp={first ? filmStamp(first.at, night.timeZone) : title} title={title} onLoaded={() => setLoaded(true)} />
   );
-  return <ShareButton label="compartir" name={`previa-noche-${night.nightOf}`} message={share.message} path={share.path} card={card} ready={loaded} />;
+  return <ShareButton label={t.nightScreen.share} name={`previa-noche-${night.nightOf}`} message={share.message} path={share.path} card={card} ready={loaded} />;
 }
 
 function Entry({ night }: { night: NightPage }) {
@@ -62,7 +62,7 @@ function Entry({ night }: { night: NightPage }) {
       {mine ? <ShareNight night={night} /> : <SaveRoute night={night} />}
 
       {/* Numbered by what the viewer sees, so a stop hidden from them leaves no gap. */}
-      <ScrollView horizontal contentContainerStyle={styles.reel} accessibilityLabel="carrete de la noche">
+      <ScrollView horizontal contentContainerStyle={styles.reel} accessibilityLabel={t.nightScreen.reel}>
         {night.stops.map((stop, i) => (
           <View key={stop.id} style={styles.stop}>
             <View style={styles.frame}>
@@ -70,7 +70,7 @@ function Entry({ night }: { night: NightPage }) {
                 source={{ uri: stop.urls.front }}
                 style={styles.front}
                 resizeMode="cover"
-                accessibilityLabel={`foto en ${stop.venue.name}`}
+                accessibilityLabel={t.nightScreen.photoAt(stop.venue.name)}
               />
               <Image source={{ uri: stop.urls.back }} style={styles.back} resizeMode="cover" />
               <Text variant="stamp" tone="accent" style={styles.stamp}>
@@ -87,12 +87,12 @@ function Entry({ night }: { night: NightPage }) {
       </ScrollView>
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        con quién
+        {t.nightScreen.withWho}
       </Text>
       {mine ? (
         <Company night={night} />
       ) : night.companions.length === 0 ? (
-        <Text tone="muted">sin acompañantes apuntados</Text>
+        <Text tone="muted">{t.nightScreen.noCompanions}</Text>
       ) : (
         <View style={styles.chips}>
           {night.companions.map((c) => (
@@ -109,12 +109,12 @@ function Entry({ night }: { night: NightPage }) {
       )}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        reseña
+        {t.nightScreen.review}
       </Text>
       {mine ? (
         <Review night={night} />
       ) : (
-        <Text tone={night.review ? 'text' : 'muted'}>{night.review || 'sin reseña'}</Text>
+        <Text tone={night.review ? 'text' : 'muted'}>{night.review || t.nightScreen.noReview}</Text>
       )}
 
       <NightSocial night={night.id} owner={night.owner} />
@@ -128,15 +128,15 @@ function SaveRoute({ night }: { night: NightPage }) {
   const saved = routes.data?.some((r) => r.nightId === night.id) ?? false;
   return (
     <View style={styles.block}>
-      {saved ? <Text tone="muted">ruta guardada en tus listas</Text> : null}
+      {saved ? <Text tone="muted">{t.nightScreen.routeSaved}</Text> : null}
       <Button
         variant={saved ? 'ghost' : 'solid'}
-        label={saved ? 'quitar de tus rutas' : 'guardar ruta'}
+        label={saved ? t.nightScreen.unsaveRoute : t.nightScreen.saveRoute}
         onPress={() => save.mutate(!saved)}
         disabled={!routes.isSuccess || save.isPending}
       />
-      {save.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
-      {routes.isError ? <Button variant="ghost" label="reintentar" onPress={() => void routes.refetch()} /> : null}
+      {save.isError ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
+      {routes.isError ? <Button variant="ghost" label={t.common.retry} onPress={() => void routes.refetch()} /> : null}
     </View>
   );
 }
@@ -151,7 +151,7 @@ function Company({ night }: { night: NightPage }) {
   if (people.length === 0) {
     return (
       <Text tone="muted">
-        {friends.isPending ? '…' : 'cuando os sigáis mutuamente podrás apuntar con quién saliste.'}
+        {friends.isPending ? '…' : t.nightScreen.companionsHint}
       </Text>
     );
   }
@@ -169,7 +169,7 @@ function Company({ night }: { night: NightPage }) {
           />
         ))}
       </View>
-      {toggle.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      {toggle.isError ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
     </View>
   );
 }
@@ -184,21 +184,21 @@ function Review({ night }: { night: NightPage }) {
     <View style={styles.block}>
       <TextField
         value={text}
-        onChangeText={(t) => {
-          setText(t);
+        onChangeText={(value) => {
+          setText(value);
           if (save.isError || save.isSuccess) save.reset();
         }}
-        placeholder="cómo fue la noche, en una frase"
-        accessibilityLabel="reseña de la noche"
+        placeholder={t.nightScreen.reviewPlaceholder}
+        accessibilityLabel={t.nightScreen.reviewA11y}
         testID="night-review"
         multiline
         maxLength={NIGHT_REVIEW_MAX}
       />
-      {blocked ? <Text tone="accent">la reseña no pasa el filtro. sin etiquetas ni insultos.</Text> : null}
-      {save.isError && !blocked ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
-      {save.isSuccess && unchanged ? <Text tone="muted">reseña guardada</Text> : null}
+      {blocked ? <Text tone="accent">{t.nightScreen.reviewBlocked}</Text> : null}
+      {save.isError && !blocked ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
+      {save.isSuccess && unchanged ? <Text tone="muted">{t.nightScreen.reviewSaved}</Text> : null}
       <Button
-        label={save.isPending ? 'guardando…' : 'guardar reseña'}
+        label={save.isPending ? t.nightScreen.saving : t.nightScreen.saveReview}
         onPress={() => save.mutate(text)}
         disabled={save.isPending || unchanged}
       />

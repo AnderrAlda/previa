@@ -1,4 +1,4 @@
-import { offersCreate, rankVenues, type RankedVenue } from '@previa/core';
+import { offersCreate, rankVenues, t, type RankedVenue } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -29,13 +29,13 @@ export default function WhereScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <CloseButton />
-      <Text variant="title">¿dónde estás?</Text>
+      <Text variant="title">{t.where.title}</Text>
       <TextInput
         style={styles.input}
         testID="venue-search"
         value={query}
         onChangeText={setQuery}
-        placeholder="busca el sitio"
+        placeholder={t.listView.searchVenue}
         placeholderTextColor={color.muted}
         selectionColor={color.accent}
         autoCorrect={false}
@@ -43,22 +43,22 @@ export default function WhereScreen() {
       />
       {failed ? (
         <View style={styles.state}>
-          <Text tone="muted">no hemos podido traer los sitios. prueba otra vez en un rato.</Text>
+          <Text tone="muted">{t.where.error}</Text>
           <Button
             variant="ghost"
-            label="otra vez"
+            label={t.camera.again}
             onPress={() => void (profile.isError ? profile.refetch() : venues.refetch())}
           />
         </View>
       ) : loading ? (
-        <Text tone="muted">buscando sitios…</Text>
+        <Text tone="muted">{t.where.loading}</Text>
       ) : (
         <FlatList
           data={ranked}
           keyExtractor={(item) => item.venue.id}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => <VenueRow item={item} />}
-          ListEmptyComponent={<Text tone="muted">{name ? 'ese sitio no está.' : 'aún no hay sitios en tu ciudad.'}</Text>}
+          ListEmptyComponent={<Text tone="muted">{name ? t.listView.noMatch : t.listView.noVenuesInCity}</Text>}
           ListFooterComponent={
             offersCreate(ranked, name) ? (
               <Pressable
@@ -67,7 +67,7 @@ export default function WhereScreen() {
                 onPress={() => router.push({ pathname: '/check-in/new', params: { name } })}
                 style={styles.row}
               >
-                <Text>{`crear «${name}»`}</Text>
+                <Text>{t.where.create(name)}</Text>
               </Pressable>
             ) : undefined
           }
@@ -92,7 +92,7 @@ function VenueRow({ item: { venue, meters } }: { item: RankedVenue }) {
         </Text>
       </View>
       {venue.visibility === 'public' ? null : (
-        <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" />
+        <Feather name="lock" size={16} color={color.muted} accessibilityLabel={t.common.secret} />
       )}
     </Pressable>
   );

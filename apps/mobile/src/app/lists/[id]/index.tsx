@@ -1,4 +1,4 @@
-import { listShare, parseItemNote, type List, type ListItem, type ListProblem } from '@previa/core';
+import { listShare, parseItemNote, t, type List, type ListItem, type ListProblem } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -29,15 +29,15 @@ export default function ListScreen() {
       <TopBar fallback="/listas" />
       {list.isError ? (
         <View style={styles.stack}>
-          <Text tone="muted">no hemos podido traer esta lista.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void list.refetch()} />
+          <Text tone="muted">{t.listView.error}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void list.refetch()} />
         </View>
       ) : list.isPending ? (
         <Text variant="title" tone="muted" accessibilityRole="none">
           …
         </Text>
       ) : list.data === null ? (
-        <Text tone="muted">esta lista no existe o no la puedes ver.</Text>
+        <Text tone="muted">{t.listView.missing}</Text>
       ) : (
         <ListView list={list.data} />
       )}
@@ -68,7 +68,7 @@ function ListView({ list }: { list: List }) {
           hitSlop={space.sm}
           style={styles.owner}
         >
-          <Text tone="muted">de @{owner.data.username}</Text>
+          <Text tone="muted">{t.lists.by(owner.data.username)}</Text>
         </Pressable>
       ) : null}
       {note ? (
@@ -79,24 +79,24 @@ function ListView({ list }: { list: List }) {
       {owner.data && !editing ? <ShareList list={list} owner={owner.data.username} /> : null}
       {isOwner ? (
         <View style={styles.actions}>
-          <Button label="añadir sitio" onPress={() => router.push({ pathname: '/lists/[id]/add', params: { id: list.id } })} />
+          <Button label={t.listView.addVenue} onPress={() => router.push({ pathname: '/lists/[id]/add', params: { id: list.id } })} />
           {editing ? (
             <>
               <Button
                 variant="ghost"
-                label="título, visibilidad o borrar"
+                label={t.listView.editDetails}
                 onPress={() => router.push({ pathname: '/lists/[id]/edit', params: { id: list.id } })}
               />
-              <Button variant="ghost" label="listo" onPress={() => setEditing(false)} />
+              <Button variant="ghost" label={t.listView.done} onPress={() => setEditing(false)} />
             </>
           ) : (
-            <Button variant="ghost" label="editar" onPress={() => setEditing(true)} />
+            <Button variant="ghost" label={t.listView.edit} onPress={() => setEditing(true)} />
           )}
         </View>
       ) : null}
-      {failed ? <Text tone="accent">no ha salido. prueba otra vez.</Text> : null}
+      {failed ? <Text tone="accent">{t.common.tryAgain}</Text> : null}
       {list.items.length === 0 ? (
-        <Text tone="muted">{isOwner ? 'aún no hay sitios. añade el primero.' : 'aún no hay sitios.'}</Text>
+        <Text tone="muted">{isOwner ? t.listView.emptyOwner : t.listView.empty}</Text>
       ) : (
         list.items.map((item, i) => (
           <ItemRow
@@ -118,7 +118,7 @@ function ListView({ list }: { list: List }) {
 
 function ShareList({ list, owner }: { list: List; owner: string }) {
   const share = listShare(list, owner);
-  return <ShareButton label="compartir" name="previa-lista" message={share.message} path={share.path} card={<ListCard share={share} />} />;
+  return <ShareButton label={t.listView.share} name="previa-lista" message={share.message} path={share.path} card={<ListCard share={share} />} />;
 }
 
 type RowProps = {
@@ -138,7 +138,7 @@ function ItemRow({ listId, item, cover, editing, first, last, onMove, onRemove }
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`ver ${venue.name}`}
+        accessibilityLabel={t.listView.see(venue.name)}
         onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
         style={({ pressed }) => [styles.venue, pressed && styles.pressed]}
       >
@@ -157,15 +157,15 @@ function ItemRow({ listId, item, cover, editing, first, last, onMove, onRemove }
         <View style={styles.edit}>
           <View style={styles.editText}>
             <NoteEditor listId={listId} item={item} />
-            <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={`quitar ${venue.name}`}>
+            <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={space.sm} accessibilityLabel={t.listView.remove(venue.name)}>
               <Text variant="label" tone="muted">
-                quitar
+                {t.listView.removeShort}
               </Text>
             </Pressable>
           </View>
           <View style={styles.moves}>
-            <MoveButton icon="chevron-up" label={`subir ${venue.name}`} disabled={first} onPress={() => onMove(-1)} />
-            <MoveButton icon="chevron-down" label={`bajar ${venue.name}`} disabled={last} onPress={() => onMove(+1)} />
+            <MoveButton icon="chevron-up" label={t.listView.up(venue.name)} disabled={first} onPress={() => onMove(-1)} />
+            <MoveButton icon="chevron-down" label={t.listView.down(venue.name)} disabled={last} onPress={() => onMove(+1)} />
           </View>
         </View>
       ) : null}
@@ -209,26 +209,26 @@ function NoteEditor({ listId, item }: { listId: List['id']; item: ListItem }) {
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`nota de ${item.venue.name}`}
+        accessibilityLabel={t.listView.noteOf(item.venue.name)}
         onPress={() => setDraft(item.note)}
         hitSlop={space.sm}
       >
-        <Text tone="muted">{item.note || 'añadir nota'}</Text>
+        <Text tone="muted">{item.note || t.listView.addNote}</Text>
       </Pressable>
     );
   }
   return (
     <View style={styles.stack}>
       <TextField
-        accessibilityLabel={`nota de ${item.venue.name}`}
+        accessibilityLabel={t.listView.noteOf(item.venue.name)}
         value={draft}
         onChangeText={setDraft}
-        placeholder="una nota"
+        placeholder={t.listView.notePlaceholder}
         maxLength={280}
         autoFocus
       />
-      <Button label="guardar nota" onPress={() => void save()} disabled={edit.isPending} />
-      <Button variant="ghost" label="cancelar" onPress={() => { setDraft(null); setProblem(null); }} />
+      <Button label={t.listView.saveNote} onPress={() => void save()} disabled={edit.isPending} />
+      <Button variant="ghost" label={t.listView.cancel} onPress={() => { setDraft(null); setProblem(null); }} />
       {problem ? <Text tone="accent">{problemMessage(problem)}</Text> : null}
     </View>
   );

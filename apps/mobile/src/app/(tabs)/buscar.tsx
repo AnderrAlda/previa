@@ -9,6 +9,7 @@ import {
   type VibeHit,
   type VibeQuery,
 } from '@previa/core';
+import { t } from '@previa/core';
 import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,11 +26,12 @@ const DRINK_CEILINGS = [500, 800, 1200] as const;
 const SUGGESTIONS = 5;
 const HIT_HEIGHT = 96;
 const MAP_SKELETON = 440;
-const VIEWS = [
-  { value: 'lista', label: 'lista' },
-  { value: 'mapa', label: 'mapa' },
-] as const;
-type ViewMode = (typeof VIEWS)[number]['value'];
+const views = () =>
+  [
+    { value: 'lista', label: t.search.list },
+    { value: 'mapa', label: t.search.map },
+  ] as const;
+type ViewMode = ReturnType<typeof views>[number]['value'];
 
 const toggle = <T,>(list: readonly T[] | undefined, item: T): T[] =>
   list?.includes(item) ? list.filter((x) => x !== item) : [...(list ?? []), item];
@@ -60,11 +62,11 @@ export default function BuscarScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text variant="title">buscar</Text>
-        <Text tone="muted">{city ? `qué te apetece esta noche en ${city.name}.` : '…'}</Text>
-        <Segmented label="ver como" options={VIEWS} value={view} onChange={setView} />
+        <Text variant="title">{t.search.title}</Text>
+        <Text tone="muted">{city ? t.search.subtitle(city.name) : '…'}</Text>
+        <Segmented label={t.search.viewAs} options={views()} value={view} onChange={setView} />
 
-        <Group title="música">
+        <Group title={t.search.music}>
           {MUSIC_GENRES.map((g) => (
             <Chip
               key={g}
@@ -75,7 +77,7 @@ export default function BuscarScreen() {
             />
           ))}
         </Group>
-        <Group title="ambiente">
+        <Group title={t.search.ambience}>
           {AMBIENCES.map((a) => (
             <Chip
               key={a}
@@ -85,23 +87,23 @@ export default function BuscarScreen() {
             />
           ))}
         </Group>
-        <Group title="precio">
+        <Group title={t.search.price}>
           <Chip
             multi
-            label="entrada gratis"
+            label={t.search.freeEntry}
             chosen={query.freeEntry === true}
             onPress={() => set({ freeEntry: !query.freeEntry })}
           />
           {DRINK_CEILINGS.map((c) => (
             <Chip
               key={c}
-              label={`copa hasta ${formatEuros(c)}`}
+              label={t.search.drinkUpTo(formatEuros(c))}
               chosen={query.maxDrinkCents === c}
               onPress={() => set({ maxDrinkCents: query.maxDrinkCents === c ? undefined : c })}
             />
           ))}
         </Group>
-        <Group title="edad">
+        <Group title={t.search.age}>
           {CROWD_AGES.map((a) => (
             <Chip
               key={a}
@@ -118,27 +120,27 @@ export default function BuscarScreen() {
           {results.isError ? (
             <View style={styles.count}>
               <Text tone="muted" accessibilityLiveRegion="polite">
-                no hemos podido buscar.
+                {t.search.error}
               </Text>
-              <Button variant="ghost" label="reintentar" onPress={() => void results.refetch()} />
+              <Button variant="ghost" label={t.common.retry} onPress={() => void results.refetch()} />
             </View>
           ) : empty ? (
-            view === 'mapa' ? null : <Text tone="muted">elige algo y te decimos dónde.</Text>
+            view === 'mapa' ? null : <Text tone="muted">{t.search.pickSomething}</Text>
           ) : (
             <View style={styles.count}>
               <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
-                {!hits ? '…' : hits.length === 1 ? '1 sitio' : `${hits.length} sitios`}
+                {!hits ? '…' : t.lists.count(hits.length)}
               </Text>
-              <Button variant="ghost" label="quitar filtros" onPress={() => setQuery({})} />
+              <Button variant="ghost" label={t.search.clear} onPress={() => setQuery({})} />
             </View>
           )}
           {view === 'mapa' ? (
             results.isError && !empty ? null : mapped.isError ? (
               <View style={styles.count}>
                 <Text tone="muted" accessibilityLiveRegion="polite">
-                  no hemos podido cargar el mapa.
+                  {t.search.mapError}
                 </Text>
-                <Button variant="ghost" label="reintentar" onPress={() => void mapped.refetch()} />
+                <Button variant="ghost" label={t.common.retry} onPress={() => void mapped.refetch()} />
               </View>
             ) : mapped.data ? (
               <VenueMap venues={mapped.data} zones={zones.data ?? []} people={(id) => heat.data?.(id) ?? 0} />
@@ -151,18 +153,18 @@ export default function BuscarScreen() {
             picks.isError ? (
               <View style={styles.count}>
                 <Text tone="muted" accessibilityLiveRegion="polite">
-                  no hemos podido cargar los sitios.
+                  {t.search.picksError}
                 </Text>
-                <Button variant="ghost" label="reintentar" onPress={() => void picks.refetch()} />
+                <Button variant="ghost" label={t.common.retry} onPress={() => void picks.refetch()} />
               </View>
             ) : !picks.data ? (
               <Skeleton height={HIT_HEIGHT} />
             ) : picks.data.length === 0 ? (
-              <Text tone="muted">{`aún no hay sitios en ${city?.name}.`}</Text>
+              <Text tone="muted">{t.search.noVenues(city?.name ?? '')}</Text>
             ) : (
               <>
                 <Text variant="stamp" tone="muted" accessibilityRole="header">
-                  {`sitios de ${city?.name}`}
+                  {t.search.venuesOf(city?.name ?? '')}
                 </Text>
                 {picks.data.map((pick) => (
                   <PickCard key={pick.id} pick={pick} cover={coverOf(covers, pick.id)} />
@@ -170,12 +172,12 @@ export default function BuscarScreen() {
               </>
             )
           ) : hits.length === 0 ? (
-            <Text tone="muted">nada encaja. quita algún filtro.</Text>
+            <Text tone="muted">{t.search.nothingFits}</Text>
           ) : (
             <>
               {empty && city ? (
                 <Text variant="stamp" tone="muted" accessibilityRole="header">
-                  {`lo mejor de ${city.name}`}
+                  {t.search.bestOf(city.name)}
                 </Text>
               ) : null}
               {hits.map((hit) => (
@@ -222,7 +224,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined; cover: string | null | undefined }) {
-  const entry = hit.prices.entryCents === 0 ? 'entrada gratis' : `entrada ${formatEuros(hit.prices.entryCents)}`;
+  const entry = hit.prices.entryCents === 0 ? t.search.freeEntry : t.search.entry(formatEuros(hit.prices.entryCents));
   const detail = [
     KIND_LABEL[hit.kind],
     hit.genres
@@ -230,12 +232,12 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
       .map((g) => GENRE_LABEL[g])
       .join(', '),
     entry,
-    `copa ${formatEuros(hit.prices.drinkCents)}`,
+    t.search.drink(formatEuros(hit.prices.drinkCents)),
   ].join(' · ');
   return (
     <VenueCard venue={hit} cover={cover} detail={detail}>
       <View style={styles.hitBottom}>
-        <Text accessibilityLabel={`nota ${hit.avgScore}`}>{String(hit.avgScore).replace('.', ',')}</Text>
+        <Text accessibilityLabel={t.search.score(hit.avgScore)}>{String(hit.avgScore).replace('.', t.common.decimalSeparator)}</Text>
         {people === undefined ? null : <Heat people={people} />}
       </View>
     </VenueCard>
@@ -243,7 +245,7 @@ function Hit({ hit, people, cover }: { hit: VibeHit; people: number | undefined;
 }
 
 function PickCard({ pick, cover }: { pick: CityPick; cover: string | null | undefined }) {
-  const seen = pick.checkins === 0 ? 'aún sin notas' : pick.checkins === 1 ? '1 visita' : `${pick.checkins} visitas`;
+  const seen = pick.checkins === 0 ? t.search.noNotes : t.search.visits(pick.checkins);
   return <VenueCard venue={pick} cover={cover} detail={`${KIND_LABEL[pick.kind]} · ${seen}`} />;
 }
 
@@ -271,7 +273,7 @@ function VenueCard({
           <Text variant="headline" numberOfLines={1} style={styles.name}>
             {venue.name}
           </Text>
-          {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
+          {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label={t.common.secret} />}
         </View>
         <Text variant="label" tone="muted" numberOfLines={2}>
           {detail}

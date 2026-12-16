@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -7,11 +8,11 @@ import { Icon, Text, type IconName } from '../../ui';
 // Route name -> label and icon. The order here is the order in the bar;
 // the check-in action is inserted after the first half.
 const TABS = [
-  { name: 'index', label: 'noche', icon: 'night' },
-  { name: 'buscar', label: 'buscar', icon: 'search' },
-  { name: 'listas', label: 'listas', icon: 'lists' },
-  { name: 'tu', label: 'tú', icon: 'you' },
-] as const satisfies readonly { name: string; label: string; icon: IconName }[];
+  { name: 'index', label: 'night', icon: 'night' },
+  { name: 'buscar', label: 'search', icon: 'search' },
+  { name: 'listas', label: 'lists', icon: 'lists' },
+  { name: 'tu', label: 'you', icon: 'you' },
+] as const satisfies readonly { name: string; label: keyof typeof t.tabs; icon: IconName }[];
 
 export default function TabsLayout() {
   return (
@@ -49,7 +50,7 @@ function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
         <Icon name={tab.icon} tone={focused ? 'text' : 'muted'} />
         {/* Like the system tab bar, the labels grow only a little with large text and never overlap. */}
         <Text variant="label" tone={focused ? 'text' : 'muted'} numberOfLines={1} maxFontSizeMultiplier={1.5}>
-          {tab.label}
+          {t.tabs[tab.label]}
         </Text>
       </Pressable>
     );
@@ -76,7 +77,7 @@ function CheckInButton() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="check-in"
+      accessibilityLabel={t.common.checkIn}
       onPress={() => router.push('/check-in')}
       style={[styles.tab, styles.middle]}
     >

@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useAudience } from '../../data/audience';
 import { space } from '../../theme';
@@ -10,13 +11,13 @@ export default function AudienceScreen() {
   return (
     <Screen>
       <BackButton fallback="/settings" />
-      <Text variant="title">tu gente</Text>
-      <Text tone="muted">lo que marcas como secreto solo lo ven ellos. ni tus seguidores se enteran.</Text>
-      {toggle.isError && <Text tone="accent">no se ha guardado. prueba otra vez.</Text>}
+      <Text variant="title">{t.audience.title}</Text>
+      <Text tone="muted">{t.audience.body}</Text>
+      {toggle.isError && <Text tone="accent">{t.settings.notSaved}</Text>}
       {query.isError ? (
         <View style={styles.state}>
-          <Text tone="muted">no hemos podido traer a tu gente.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void query.refetch()} />
+          <Text tone="muted">{t.audience.error}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void query.refetch()} />
         </View>
       ) : query.isPending ? (
         <Text tone="muted">…</Text>
@@ -25,7 +26,7 @@ export default function AudienceScreen() {
           data={query.data}
           keyExtractor={(person) => person.id}
           contentContainerStyle={styles.list}
-          ListEmptyComponent={<Text tone="muted">aún no te sigue nadie. cuando te sigan, podrás elegir aquí.</Text>}
+          ListEmptyComponent={<Text tone="muted">{t.audience.empty}</Text>}
           renderItem={({ item }) => (
             <View>
               <Toggle
