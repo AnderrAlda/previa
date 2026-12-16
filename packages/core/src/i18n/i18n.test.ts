@@ -15,6 +15,8 @@ describe('i18n', () => {
     expect(pickLocale('EN')).toBe('en');
     expect(pickLocale('es-ES')).toBe('es');
     expect(pickLocale('eu-ES')).toBe('es');
+    expect(pickLocale('en_GB')).toBe('en');
+    expect(pickLocale('eng')).toBe('es');
     expect(pickLocale(undefined)).toBe('es');
   });
 

@@ -2,7 +2,7 @@
 -- pass, and English insults and labels, plain or disguised, that must not.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 select is(public.find_blocked_term(t), null, 'allowed: ' || t) from unnest(array[
   'Great cocktails, the bartender knew his stuff',
@@ -12,7 +12,8 @@ select is(public.find_blocked_term(t), null, 'allowed: ' || t) from unnest(array
   'Bloody brilliant night, the DJ was sick',
   'Fucking great sound system, packed by 2',
   'Scunthorpe lads on tour, very friendly door',
-  'Basic but cheap, good for a first drink'
+  'Basic but cheap, good for a first drink',
+  'Best dyke bar in town, great pool table'
 ]) as t;
 
 select isnt(public.find_blocked_term(t), null, 'blocked: ' || t) from unnest(array[

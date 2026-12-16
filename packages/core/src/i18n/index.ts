@@ -9,7 +9,7 @@ export type Locale = 'es' | 'en';
 const CATALOGS: Record<Locale, Strings> = { es, en };
 
 export function pickLocale(tag: string | undefined): Locale {
-  return tag?.toLowerCase().startsWith('en') ? 'en' : 'es';
+  return tag && /^en([-_]|$)/i.test(tag) ? 'en' : 'es';
 }
 
 // Web reads the browser language; React Native reads the device locale through

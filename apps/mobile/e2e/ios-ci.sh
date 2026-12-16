@@ -13,6 +13,12 @@ udid=$(xcrun simctl list devices available -j | node -e '
   const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
   process.stdout.write(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')
 [[ -n $udid ]] || { echo "no iPhone simulator" >&2; exit 1; }
+# #98: the app follows the phone's language and the simulator boots in en-US; the flows read Spanish.
+# Set the language while it is shut down, so the first boot already reads it.
+plist=~/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences/.GlobalPreferences.plist
+xcrun simctl boot "$udid" && xcrun simctl shutdown "$udid"
+plutil -replace AppleLanguages -json '["es-ES"]' "$plist"
+plutil -replace AppleLocale -string es_ES "$plist"
 xcrun simctl boot "$udid"
 mkdir -p /tmp/ExpoGo.app
 curl -fsSL "$("$E2E/scripts/expo-go-url.sh" iosClientUrl)" | tar -xz -C /tmp/ExpoGo.app
