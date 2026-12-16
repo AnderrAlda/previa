@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useFollow, useSuggestedPeople } from '../data/follows';
@@ -12,12 +13,12 @@ export function FeedEmpty() {
     <View style={styles.box}>
       <EmptyState
         icon="people"
-        title="aún no hay noches"
-        body="cuando la gente que sigues haga check-in, lo verás aquí."
+        title={t.feed.emptyTitle}
+        body={t.feed.emptyBody}
       />
       {people.data && people.data.length > 0 && (
         <View style={screenPadding}>
-          <SectionHeader title="gente a la que seguir" />
+          <SectionHeader title={t.feed.suggested} />
           {people.data.map((p) => (
             <ListRow
               key={p.id}
@@ -27,8 +28,8 @@ export function FeedEmpty() {
               onPress={() => router.push({ pathname: '/u/[handle]', params: { handle: p.username } })}
               action={
                 <Button
-                  label="seguir"
-                  accessibilityLabel={`seguir a ${p.displayName}`}
+                  label={t.feed.follow}
+                  accessibilityLabel={t.feed.followPerson(p.displayName)}
                   disabled={follow.isPending}
                   onPress={() => follow.mutate({ userId: p.id, follow: true })}
                 />

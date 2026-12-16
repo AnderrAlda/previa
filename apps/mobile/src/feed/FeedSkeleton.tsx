@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { StyleSheet, View } from 'react-native';
 import { space } from '../theme';
 import { screenPadding, Skeleton } from '../ui';
@@ -5,7 +6,7 @@ import { screenPadding, Skeleton } from '../ui';
 // The shape of cards while a page loads.
 export function FeedSkeleton({ cards = 2 }: { cards?: number }) {
   return (
-    <View style={styles.list} accessible accessibilityLabel="cargando">
+    <View style={styles.list} accessible accessibilityLabel={t.common.loading}>
       {Array.from({ length: cards }, (_, i) => (
         <View key={i} style={styles.card}>
           <View style={[styles.author, screenPadding]}>

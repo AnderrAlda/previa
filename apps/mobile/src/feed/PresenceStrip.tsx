@@ -1,4 +1,4 @@
-import { presenceLabel } from '@previa/core';
+import { presenceLabel, t } from '@previa/core';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useUnreadActivity } from '../data/activity';
@@ -17,15 +17,15 @@ export function PresenceStrip({ feedHasNotes }: { feedHasNotes: boolean }) {
     <View style={styles.box}>
       <View style={[styles.stack, screenPadding]}>
         <View style={styles.titleRow}>
-          <Text variant="title">noche</Text>
+          <Text variant="title">{t.feed.title}</Text>
           <ActivityBell />
         </View>
-        {ghost.data && <Text tone="muted">vas en modo fantasma. nadie sabe por dónde andas.</Text>}
+        {ghost.data && <Text tone="muted">{t.feed.ghost}</Text>}
       </View>
       {people.isError ? (
         <View style={[styles.stack, screenPadding]}>
-          <Text tone="muted">no hemos podido ver dónde anda tu gente.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void people.refetch()} />
+          <Text tone="muted">{t.feed.presenceError}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void people.refetch()} />
         </View>
       ) : people.isPending ? (
         <View style={[styles.row, screenPadding]}>
@@ -36,7 +36,7 @@ export function PresenceStrip({ feedHasNotes }: { feedHasNotes: boolean }) {
       ) : people.data.length === 0 ? (
         feedHasNotes ? (
           <Text tone="muted" style={screenPadding}>
-            ahora mismo nadie comparte por dónde anda.
+            {t.feed.nobodySharing}
           </Text>
         ) : null
       ) : (
@@ -45,7 +45,7 @@ export function PresenceStrip({ feedHasNotes }: { feedHasNotes: boolean }) {
             <Pressable
               key={p.userId}
               accessibilityRole="link"
-              accessibilityLabel={`${p.displayName} anda ${presenceLabel(p)}`}
+              accessibilityLabel={t.feed.walkingAround(p.displayName, presenceLabel(p))}
               onPress={() => router.push({ pathname: '/u/[handle]', params: { handle: p.username } })}
               style={styles.person}
             >
@@ -70,7 +70,7 @@ function ActivityBell() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={unread ? 'actividad, hay cosas nuevas' : 'actividad'}
+      accessibilityLabel={unread ? t.feed.activityNew : t.feed.activity}
       onPress={() => router.push('/activity')}
       hitSlop={space.sm}
       style={styles.bell}

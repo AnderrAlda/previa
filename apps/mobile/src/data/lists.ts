@@ -23,7 +23,7 @@ import { supabase } from '../lib/supabase';
 
 export class ListFailure extends Error {
   constructor(readonly problem: ListProblem) {
-    super(`list failure: ${problem.kind}`);
+    super(`list failure: ${problem.kind}`); // i18n-ignore
     this.name = 'ListFailure';
   }
 }

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { t } from '@previa/core';
 import type { VenueShot } from '../data/venues';
 import { space } from '../theme';
 import { PhotoCard } from '../ui';
@@ -9,7 +10,7 @@ export function VenueMosaic({ shots }: { shots: readonly VenueShot[] }) {
   const [first, ...rest] = shots.slice(0, 3);
   if (!first) return null;
   const tile = (shot: VenueShot, aspect = 3 / 4) => (
-    <PhotoCard key={shot.id} source={{ uri: shot.urls.front }} label={`foto de @${shot.username}`} aspect={aspect} />
+    <PhotoCard key={shot.id} source={{ uri: shot.urls.front }} label={t.venue.photoBy(shot.username)} aspect={aspect} />
   );
   if (rest.length < 2) {
     return (

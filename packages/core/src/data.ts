@@ -11,7 +11,7 @@ export type DataError =
 
 export class DataFailure extends Error {
   constructor(readonly error: DataError) {
-    super(`data failure: ${error.kind}`);
+    super(`data failure: ${error.kind}`); // i18n-ignore
     this.name = 'DataFailure';
   }
 }
@@ -27,7 +27,7 @@ const ContentFilterDetail = z
     try {
       return JSON.parse(text) as unknown;
     } catch {
-      ctx.addIssue({ code: 'custom', message: 'detail is not JSON' });
+      ctx.addIssue({ code: 'custom', message: 'detail is not JSON' }); // i18n-ignore
       return z.NEVER;
     }
   })

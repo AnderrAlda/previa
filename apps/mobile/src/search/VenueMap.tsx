@@ -1,4 +1,4 @@
-import { closeBy, heatLevel, mapFrame, spreadLabels, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
+import { closeBy, heatLevel, mapFrame, spreadLabels, t, type LatLng, type MapZone, type Venue, type VenueId } from '@previa/core';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -92,7 +92,7 @@ export function VenueMap({
       <View
         style={styles.map}
         testID="venue-map"
-        accessibilityLabel="mapa de sitios"
+        accessibilityLabel={t.map.label}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {GRID.map((i) => (
           <View key={`h${i}`} style={[styles.lineH, { top: `${(i * 100) / 6}%` }]} />
@@ -120,7 +120,7 @@ export function VenueMap({
         {at ? loud.map(pin) : null}
         {venues.length === 0 ? (
           <View style={styles.empty}>
-            <Text tone="muted">ningún sitio en el mapa.</Text>
+            <Text tone="muted">{t.map.empty}</Text>
           </View>
         ) : null}
       </View>
@@ -128,7 +128,7 @@ export function VenueMap({
         chosen.map((v) => <VenueCard key={v.id} venue={v} people={people(v.id)} />)
       ) : (
         <Text variant="label" tone="muted">
-          toca un punto para ver el sitio.
+          {t.map.tapHint}
         </Text>
       )}
     </View>
@@ -137,12 +137,12 @@ export function VenueMap({
 
 function VenueCard({ venue, people }: { venue: MapVenue; people: number }) {
   return (
-    <Card label={`abrir ${venue.name}`} onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}>
+    <Card label={t.map.open(venue.name)} onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}>
       <View style={styles.cardTop}>
         <Text variant="headline" numberOfLines={1} style={styles.name}>
           {venue.name}
         </Text>
-        {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label="secreto" />}
+        {venue.visibility === 'public' ? null : <Icon name="secret" size={16} tone="muted" label={t.common.secret} />}
         <Icon name="forward" size={16} tone="muted" />
       </View>
       <Text variant="label" tone="muted">

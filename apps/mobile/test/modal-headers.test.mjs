@@ -31,6 +31,6 @@ test('CloseButton sits where BackButton does, with the close icon', () => {
   const source = readFileSync(new URL('../src/ui/BackButton.tsx', import.meta.url), 'utf8');
   const close = source.slice(source.indexOf('export function CloseButton'));
   assert.match(close, /<Icon name="close"/);
-  assert.match(close, /accessibilityLabel="cerrar"/);
+  assert.match(close, /accessibilityLabel=\{t\.common\.close\}/);
   assert.match(close, /style=\{styles\.back\}/);
 });

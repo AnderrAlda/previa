@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UserId } from './ids';
+import { t } from './i18n';
 import { Username } from './profile';
 
 const count = z.number().int().nonnegative();
@@ -27,23 +28,11 @@ export const LockedCounts = z
 export type LockedCounts = z.infer<typeof LockedCounts>;
 export type Locked = LockedCounts['venues'];
 
-const NOUN = {
-  venues: { one: 'sitio', many: 'sitios', secret: ['secreto', 'secretos'], it: ['verlo', 'verlos'] },
-  lists: { one: 'lista', many: 'listas', secret: ['secreta', 'secretas'], it: ['verla', 'verlas'] },
-  nights: { one: 'noche', many: 'noches', secret: ['secreta', 'secretas'], it: ['verla', 'verlas'] },
-} as const;
-
-export function lockedNote(kind: keyof typeof NOUN, { followers, chosen }: Locked): string | null {
-  const n = NOUN[kind];
-  const noun = (k: number) => (k === 1 ? n.one : n.many);
-  const plural = (k: number) => (k === 1 ? 0 : 1);
-  const follow =
-    followers > 0
-      ? `${followers} ${noun(followers)} ${n.secret[plural(followers)]}. síguele para ${n.it[plural(followers)]}.`
-      : null;
+export function lockedNote(kind: 'venues' | 'lists' | 'nights', { followers, chosen }: Locked): string | null {
+  const follow = followers > 0 ? t.secret.follow[kind](followers) : null;
   if (chosen === 0) return follow;
-  if (follow === null) return `${chosen} ${noun(chosen)} que solo enseña a su gente.`;
-  return `${follow} y ${chosen} más que solo enseña a su gente.`;
+  if (follow === null) return t.secret.chosen[kind](chosen);
+  return t.secret.both(follow, chosen);
 }
 
 // A person you could add to your chosen audience, embedded as `person:profiles!<fk>(...)`.

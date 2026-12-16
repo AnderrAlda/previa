@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { Image, StyleSheet, View } from 'react-native';
 import { useAvatarUrl } from '../data/avatars';
 import { color, radius, size as sizes, type as typeScale } from '../theme';
@@ -24,7 +25,7 @@ export function Avatar({
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={out ? `${name}, ha salido` : name}
+      accessibilityLabel={out ? t.ui.out(name) : name}
       style={[styles.circle, { width: d, height: d, backgroundColor: pick(color.avatar, id) }]}
     >
       <Text style={[size === 'lg' ? typeScale.title : size === 'sm' ? typeScale.label : typeScale.body, styles.initials]}>

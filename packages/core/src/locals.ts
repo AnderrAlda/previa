@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CityId, UserId } from './ids';
+import { t } from './i18n';
 
 // A row of local_badges(user_ids): that user is a local of that city (20+ nights out there).
 export const LocalBadge = z
@@ -15,6 +16,5 @@ export function localsIn(badges: readonly LocalBadge[], cityId: string): Set<Use
 export function localLabel(badges: readonly LocalBadge[]): string | null {
   const cities = badges.map((b) => b.cityName.toLowerCase());
   if (cities.length === 0) return null;
-  const last = cities.pop();
-  return `local de ${cities.length === 0 ? last : `${cities.join(', ')} y ${last}`}`;
+  return t.locals.of(cities);
 }

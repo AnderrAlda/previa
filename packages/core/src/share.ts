@@ -1,4 +1,5 @@
 import type { Visibility } from './enums';
+import { t } from './i18n';
 import { nightDateLabel } from './nights';
 
 // What leaves the app when you share: a deep-link path (the app turns it into a url)
@@ -25,8 +26,8 @@ export type ListShare = {
 
 export function listShare(list: ShareableList, owner: string): ListShare {
   if (list.visibility !== 'public') {
-    const title = `lista secreta de @${owner}`;
-    const hook = list.visibility === 'followers' ? `sigue a @${owner} para verla.` : 'solo la enseña a su gente.';
+    const title = t.share.lockedTitle(owner);
+    const hook = list.visibility === 'followers' ? t.share.followHook(owner) : t.share.chosenHook;
     // The link goes where you can follow; the list itself would look empty to a stranger.
     return { path: `/u/${owner}`, locked: true, title, lines: [hook], more: 0, message: `${title}. ${hook}` };
   }
@@ -37,15 +38,15 @@ export function listShare(list: ShareableList, owner: string): ListShare {
     title: list.title,
     lines: names.slice(0, LIST_LINES),
     more: Math.max(0, names.length - LIST_LINES),
-    message: `«${list.title}», una lista de @${owner} en previa`,
+    message: t.share.listMessage(list.title, owner),
   };
 }
 
 export function nightShare(night: { id: string; nightOf: string }, owner: string) {
-  return { path: `/night/${night.id}`, message: `la noche del ${nightDateLabel(night.nightOf)} de @${owner} en previa` };
+  return { path: `/night/${night.id}`, message: t.share.nightMessage(nightDateLabel(night.nightOf), owner) };
 }
 
 export function profileShare(username: string) {
-  return { path: `/u/${username}`, message: `@${username} en previa` };
+  return { path: `/u/${username}`, message: t.share.profileMessage(username) };
 }
 

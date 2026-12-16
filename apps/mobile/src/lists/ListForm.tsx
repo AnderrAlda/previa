@@ -1,4 +1,4 @@
-import { parseListDraft, VISIBILITIES, type List, type ListId, type ListProblem, type Visibility } from '@previa/core';
+import { parseListDraft, t, VISIBILITIES, type List, type ListId, type ListProblem, type Visibility } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -34,18 +34,18 @@ export function ListForm({ list }: { list?: List }) {
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <CloseButton fallback="/listas" />
-          <Text variant="title">{list ? 'editar lista' : 'una lista nueva'}</Text>
-          <TextField testID="list-title" value={title} onChangeText={setTitle} placeholder="título" maxLength={80} />
+          <Text variant="title">{list ? t.lists.edit : t.lists.new}</Text>
+          <TextField testID="list-title" value={title} onChangeText={setTitle} placeholder={t.lists.titlePlaceholder} maxLength={80} />
           <TextField
             testID="list-description"
             value={description}
             onChangeText={setDescription}
-            placeholder="de qué va (opcional)"
+            placeholder={t.lists.descriptionPlaceholder}
             maxLength={500}
             multiline
           />
           <Text variant="label" tone="muted">
-            quién la ve
+            {t.lists.whoSees}
           </Text>
           {VISIBILITIES.map((v) => {
             const hint = VISIBILITY_HINT[v];
@@ -65,11 +65,11 @@ export function ListForm({ list }: { list?: List }) {
                     </Text>
                   ) : null}
                 </View>
-                {hint ? <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" /> : null}
+                {hint ? <Feather name="lock" size={16} color={color.muted} accessibilityLabel={t.common.secret} /> : null}
               </Pressable>
             );
           })}
-          <Button label={list ? 'guardar' : 'crear lista'} onPress={() => void submit()} disabled={save.isPending} />
+          <Button label={list ? t.common.save : t.lists.create} onPress={() => void submit()} disabled={save.isPending} />
           {problem ? <Text tone="accent">{problemMessage(problem)}</Text> : null}
           {list ? <DeleteList id={list.id} /> : null}
         </ScrollView>
@@ -81,17 +81,17 @@ export function ListForm({ list }: { list?: List }) {
 function DeleteList({ id }: { id: ListId }) {
   const remove = useDeleteList(id);
   const [asking, setAsking] = useState(false);
-  if (!asking) return <Button variant="ghost" label="borrar lista" onPress={() => setAsking(true)} />;
+  if (!asking) return <Button variant="ghost" label={t.lists.delete} onPress={() => setAsking(true)} />;
   return (
     <View style={styles.confirm}>
-      <Text tone="muted">se borra con todos sus sitios.</Text>
+      <Text tone="muted">{t.lists.deleteNote}</Text>
       <Button
-        label="sí, borrar"
+        label={t.lists.confirmDelete}
         disabled={remove.isPending}
         onPress={() => remove.mutate(undefined, { onSuccess: () => router.dismissTo('/listas') })}
       />
-      <Button variant="ghost" label="mejor no" onPress={() => setAsking(false)} />
-      {remove.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      <Button variant="ghost" label={t.lists.keep} onPress={() => setAsking(false)} />
+      {remove.isError ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
     </View>
   );
 }

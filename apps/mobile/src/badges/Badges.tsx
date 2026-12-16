@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { badgeBoard, BADGES, type Badge, type BadgeNight } from '@previa/core';
+import { badgeBoard, BADGES, t, type Badge, type BadgeNight } from '@previa/core';
 import { StyleSheet, View } from 'react-native';
 import { useDiary } from '../data/nights';
 import { color, radius, space } from '../theme';
@@ -18,7 +18,7 @@ export function Badges({ diary }: { diary: readonly BadgeNight[] }) {
   return (
     <View style={styles.section} testID="badges">
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        insignias · {earned.length}/{BADGES.length}
+        {t.badges.heading(earned.length, BADGES.length)}
       </Text>
       {earned.map((b) => (
         <BadgeRow key={b.id} badge={b} earned />
@@ -37,7 +37,7 @@ function BadgeRow({ badge, earned }: { badge: Badge; earned: boolean }) {
       testID={`badge-${badge.id}`}
       accessible
       accessibilityLabel={
-        earned ? `insignia ganada: ${badge.title}` : `insignia bloqueada: ${badge.title}. ${badge.hint}`
+        earned ? t.badges.earnedA11y(badge.title) : t.badges.lockedA11y(badge.title, badge.hint)
       }
     >
       <View style={[styles.icon, earned ? styles.earned : styles.locked]}>

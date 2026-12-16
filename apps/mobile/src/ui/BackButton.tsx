@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { color, radius, size, space } from '../theme';
@@ -10,14 +11,14 @@ export function BackButton({ fallback = '/' }: { fallback?: Href }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="atrás"
+      accessibilityLabel={t.common.back}
       testID="back"
       onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
       hitSlop={space.md}
       style={styles.back}
     >
       <Icon name="back" tone="muted" />
-      <Text tone="muted">atrás</Text>
+      <Text tone="muted">{t.common.back}</Text>
     </Pressable>
   );
 }
@@ -28,14 +29,14 @@ export function CloseButton({ fallback = '/', onPress }: { fallback?: Href; onPr
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="cerrar"
+      accessibilityLabel={t.common.close}
       testID="close"
       onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace(fallback)))}
       hitSlop={space.md}
       style={styles.back}
     >
       <Icon name="close" tone="muted" />
-      <Text tone="muted">cerrar</Text>
+      <Text tone="muted">{t.common.close}</Text>
     </Pressable>
   );
 }
@@ -49,7 +50,7 @@ export function TopBar({ fallback = '/', checkIn = '/check-in' }: { fallback?: H
       {checkIn ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="check-in"
+          accessibilityLabel={t.common.checkIn}
           testID="top-check-in"
           onPress={() => router.push(checkIn)}
           hitSlop={space.sm}

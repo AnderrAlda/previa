@@ -34,7 +34,7 @@ export function useCityVenues(cityId: CityId | undefined) {
 
 export class VenueFailure extends Error {
   constructor(readonly problem: VenueProblem) {
-    super(`venue failure: ${problem.kind}`);
+    super(`venue failure: ${problem.kind}`); // i18n-ignore
     this.name = 'VenueFailure';
   }
 }

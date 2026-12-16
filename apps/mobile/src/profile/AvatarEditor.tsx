@@ -1,11 +1,11 @@
-import type { UserId } from '@previa/core';
+import { t, type UserId } from '@previa/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { pickAvatar, useAvatarEdit, useAvatarUrl } from '../data/avatars';
 import { space } from '../theme';
 import { Avatar, Button, Text } from '../ui';
 
-// Settings: pick a photo and it is saved at once; "quitar foto" goes back to the initials.
+// Settings: pick a photo and it is saved at once; "remove photo" goes back to the initials.
 export function AvatarEditor({ me, name }: { me: UserId; name: string }) {
   const has = Boolean(useAvatarUrl(me).data);
   const edit = useAvatarEdit(me);
@@ -30,13 +30,13 @@ export function AvatarEditor({ me, name }: { me: UserId; name: string }) {
     <View style={styles.row}>
       <Avatar id={me} name={name} size="lg" />
       <View style={styles.actions}>
-        <Button variant="ghost" label={has ? 'cambiar foto' : 'poner foto'} disabled={busy} onPress={() => void choose()} />
+        <Button variant="ghost" label={has ? t.profile.changePhoto : t.profile.addPhoto} disabled={busy} onPress={() => void choose()} />
         {has ? (
-          <Button variant="ghost" label="quitar foto" disabled={busy} onPress={() => edit.mutate(null)} />
+          <Button variant="ghost" label={t.profile.removePhoto} disabled={busy} onPress={() => edit.mutate(null)} />
         ) : null}
         {edit.isError || pickFailed ? (
           <Text tone="accent" accessibilityRole="alert">
-            la foto no se ha guardado. prueba otra vez.
+            {t.profile.photoFailed}
           </Text>
         ) : null}
       </View>

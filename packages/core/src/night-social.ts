@@ -1,16 +1,24 @@
 import { z } from 'zod';
 import { REACTIONS, type Reaction } from './enums';
 import { UserId } from './ids';
+import { t } from './i18n';
 import { Companion } from './nights';
 
 export const NIGHT_COMMENT_MAX = 280;
 
 // The app's own reactions: no heart and no count anywhere, only who and how.
+// `label` reads the catalog when asked, so it follows the language.
+const reaction = (r: Reaction, emoji: string) => ({
+  emoji,
+  get label(): string {
+    return t.reactions[r];
+  },
+});
 export const REACTION_LABEL: Record<Reaction, { emoji: string; label: string }> = {
-  fuego: { emoji: '🔥', label: 'fuego' },
-  brindis: { emoji: '🥂', label: 'brindis' },
-  bailazo: { emoji: '🪩', label: 'bailazo' },
-  envidia: { emoji: '👀', label: 'envidia' },
+  fuego: reaction('fuego', '🔥'),
+  brindis: reaction('brindis', '🥂'),
+  bailazo: reaction('bailazo', '🪩'),
+  envidia: reaction('envidia', '👀'),
 };
 
 export const NIGHT_REACTIONS_SELECT = 'reaction, created_at, user:profiles(id, username, display_name)';
