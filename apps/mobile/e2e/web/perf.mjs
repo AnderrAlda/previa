@@ -96,6 +96,7 @@ try {
     noRepeats('noche', startup.api);
 
     if (i === RUNS - 1) {
+      await page.screenshot({ path: `${OUT}/perf-noche.png` });
       // Scroll the feed to its end in steps and count the main-thread work longer than 50 ms.
       await page.evaluate(() => {
         window.__long = [];
