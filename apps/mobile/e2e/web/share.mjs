@@ -11,7 +11,7 @@ const { APP_URL, OUT, DEMO } = process.env;
 const stamp = Date.now().toString(36);
 const browser = await chromium.launch();
 const viewport = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 };
-const ctx = await browser.newContext({ ...viewport, permissions: ['clipboard-read', 'clipboard-write'] });
+const ctx = await browser.newContext({ locale: 'es-ES', ...viewport, permissions: ['clipboard-read', 'clipboard-write'] });
 const page = await ctx.newPage();
 const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png` });
 // `expo serve` only answers `/`: push the path into the running app, as a link opened in the app lands.
@@ -73,7 +73,7 @@ try {
   await card.waitFor({ state: 'hidden' });
 
   // A stranger opens that link: the profile, with the list still behind a padlock.
-  const stranger = await (await browser.newContext(viewport)).newPage();
+  const stranger = await (await browser.newContext({ ...viewport, locale: 'es-ES' })).newPage();
   await enterCode(stranger, APP_URL, `nuevo-${stamp}@previa.test`);
   await onboard(stranger, { username: `nuevo_${stamp}`, name: 'Nueva' });
   await go(stranger, new URL(url).pathname);
@@ -97,7 +97,7 @@ try {
   console.log(`share: ok (secret png ${secretPng} bytes, link ${url})`);
 
   if (DEMO) {
-    const demo = await (await browser.newContext({ ...viewport, permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
+    const demo = await (await browser.newContext({ locale: 'es-ES', ...viewport, permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
     await signIn(demo, APP_URL, 'demo@previa.test');
     await go(demo, '/tu');
     await visible(demo.getByRole('link', { name: /^noche del / })).first().click();

@@ -11,7 +11,7 @@ const RINCON = 'b0000000-0000-0000-0000-0000000000a2';
 const TRASTERO = 'b0000000-0000-0000-0000-0000000000a3';
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const visible = (locator) => locator.and(page.locator(':not([inert] *)'));
 const text = (value) => visible(page.getByText(value, { exact: true }));

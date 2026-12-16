@@ -12,7 +12,7 @@ const sql = (query) =>
   }).trim();
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
 // Tabs keep their screens mounted but inert; only text outside an inert subtree is on screen.
 const text = (value) =>

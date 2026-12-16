@@ -11,7 +11,7 @@ const VENUE = 'La Polilla Insomne';
 const browser = await chromium.launch({
   args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
 });
-const context = await browser.newContext({
+const context = await browser.newContext({ locale: 'es-ES',
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
   permissions: ['camera'],

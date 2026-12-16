@@ -43,7 +43,7 @@ const waitForSql = async (query, expected) => {
 
 const LINE = 'Noctámbula anda por Malasaña';
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 try {
   tearDown();

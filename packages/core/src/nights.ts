@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { MUSIC_GENRES, VENUE_KINDS } from './enums';
 import { CheckinId, NightId, UserId, VenueId } from './ids';
+import { t } from './i18n';
 import { Username } from './profile';
 
 export const NIGHT_REVIEW_MAX = 500;
@@ -66,26 +67,10 @@ export const Night = z
 export type Night = z.infer<typeof Night>;
 export type NightStop = Night['stops'][number];
 
-const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-
 // night_of is a calendar date with no clock: read it in UTC so no device zone shifts the day.
 export function nightDateLabel(nightOf: string): string {
   const d = new Date(`${nightOf}T00:00:00Z`);
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} de ${MONTHS[d.getUTCMonth()]}`;
+  return t.dates.long(t.dates.weekdays[d.getUTCDay()]!, d.getUTCDate(), t.dates.months[d.getUTCMonth()]!);
 }
 
 // The hour on the venue's wall, not on the viewer's phone.

@@ -25,7 +25,7 @@ const expect = (what, got, want) => {
 };
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+const page = await (await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const visible = (name) => page.getByRole('button', { name, exact: true }).filter({ visible: true });
 const photo = () => page.getByTestId('avatar-photo').filter({ visible: true });

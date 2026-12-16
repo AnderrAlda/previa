@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { z } from 'zod';
@@ -12,20 +13,17 @@ const Code = z.string().regex(/^\d{6,10}$/);
 type Step = { kind: 'welcome' } | { kind: 'email' } | { kind: 'code'; email: string };
 
 // Three cards before the email: what previa is, in its own voice. Skippable from the first one.
-const WELCOME = [
-  { big: 'tu noche, parada a parada.', small: 'cada sitio, un check-in con dos fotos: lo que ves y tu cara.' },
-  { big: 'sabe dónde está el ambiente.', small: 'música, gente y lo que cuesta, contado por quien estuvo. los locales pesan el doble.' },
-  { big: 'tú decides quién lo ve.', small: 'cada noche, para todos, para tus seguidores o solo para quien elijas.' },
-] as const;
+const welcomeCards = () => t.signIn.welcome;
 
 function Welcome({ onDone }: { onDone: () => void }) {
   const [page, setPage] = useState(0);
-  const card = WELCOME[page]!;
-  const last = page === WELCOME.length - 1;
+  const cards = welcomeCards();
+  const card = cards[page]!;
+  const last = page === cards.length - 1;
   return (
     <>
       <Text variant="label" tone="muted">
-        previa
+        {t.common.brand}
       </Text>
       <View style={styles.card}>
         <Text variant="display" accessibilityRole="header">
@@ -33,13 +31,13 @@ function Welcome({ onDone }: { onDone: () => void }) {
         </Text>
         <Text tone="muted">{card.small}</Text>
       </View>
-      <View style={styles.dots} accessible accessibilityRole="image" accessibilityLabel={`${page + 1} de ${WELCOME.length}`}>
-        {WELCOME.map((_, i) => (
+      <View style={styles.dots} accessible accessibilityRole="image" accessibilityLabel={t.signIn.pageOf(page + 1, cards.length)}>
+        {cards.map((_, i) => (
           <View key={i} style={[styles.dot, i === page && styles.dotOn]} />
         ))}
       </View>
-      <Button label={last ? 'empezar' : 'siguiente'} onPress={() => (last ? onDone() : setPage(page + 1))} />
-      <Button variant="ghost" label="ya tengo cuenta" onPress={onDone} />
+      <Button label={last ? t.signIn.start : t.signIn.next} onPress={() => (last ? onDone() : setPage(page + 1))} />
+      <Button variant="ghost" label={t.signIn.haveAccount} onPress={onDone} />
     </>
   );
 }
@@ -62,12 +60,12 @@ export default function SignInScreen() {
   const sendCode = () =>
     run(async () => {
       const email = Email.safeParse(value.trim().toLowerCase());
-      if (!email.success) return 'ese email no parece un email.';
+      if (!email.success) return t.signIn.badEmail;
       const { error } = await supabase.auth.signInWithOtp({
         email: email.data,
         options: { shouldCreateUser: true },
       });
-      if (error) return 'no ha salido. prueba otra vez en un rato.';
+      if (error) return t.common.tryAgainLater;
       setStep({ kind: 'code', email: email.data });
       setValue('');
       return null;
@@ -76,9 +74,9 @@ export default function SignInScreen() {
   const verify = (email: string) =>
     run(async () => {
       const token = Code.safeParse(value.trim());
-      if (!token.success) return 'el código son solo números.';
+      if (!token.success) return t.signIn.badCode;
       const { error } = await supabase.auth.verifyOtp({ email, token: token.data, type: 'email' });
-      return error ? 'ese código no vale o ya ha caducado.' : null;
+      return error ? t.signIn.wrongCode : null;
     });
 
   return (
@@ -93,13 +91,13 @@ export default function SignInScreen() {
             <Welcome onDone={() => setStep({ kind: 'email' })} />
           ) : step.kind === 'email' ? (
             <>
-              <Text variant="title">previa</Text>
-              <Text tone="muted">dinos tu email y te mandamos un código. sin contraseñas.</Text>
+              <Text variant="title">{t.common.brand}</Text>
+              <Text tone="muted">{t.signIn.emailPrompt}</Text>
               <TextInput
                 style={styles.input}
                 value={value}
                 onChangeText={setValue}
-                placeholder="tu@email.com"
+                placeholder={t.signIn.emailPlaceholder}
                 placeholderTextColor={color.muted}
                 selectionColor={color.accent}
                 autoCapitalize="none"
@@ -110,17 +108,17 @@ export default function SignInScreen() {
                 returnKeyType="send"
                 onSubmitEditing={sendCode}
               />
-              <Button label="mándame el código" onPress={sendCode} disabled={busy} />
+              <Button label={t.signIn.sendCode} onPress={sendCode} disabled={busy} />
             </>
           ) : (
             <>
-              <Text variant="title">previa</Text>
-              <Text tone="muted">te ha llegado un código a {step.email}.</Text>
+              <Text variant="title">{t.common.brand}</Text>
+              <Text tone="muted">{t.signIn.codeSent(step.email)}</Text>
               <TextInput
                 style={styles.input}
                 value={value}
                 onChangeText={setValue}
-                placeholder="código"
+                placeholder={t.signIn.codePlaceholder}
                 placeholderTextColor={color.muted}
                 selectionColor={color.accent}
                 autoComplete="one-time-code"
@@ -129,10 +127,10 @@ export default function SignInScreen() {
                 textContentType="oneTimeCode"
                 maxLength={10}
               />
-              <Button label="entrar" onPress={() => verify(step.email)} disabled={busy} />
+              <Button label={t.signIn.enter} onPress={() => verify(step.email)} disabled={busy} />
               <Button
                 variant="ghost"
-                label="otro email"
+                label={t.signIn.otherEmail}
                 onPress={() => {
                   setStep({ kind: 'email' });
                   setValue('');

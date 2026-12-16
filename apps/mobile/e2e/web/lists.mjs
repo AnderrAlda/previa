@@ -13,7 +13,7 @@ const VENUES = [
 ];
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await context.newPage();
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 // Screens below the open one stay in the DOM, hidden, so every lookup asks for the visible one.

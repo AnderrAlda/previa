@@ -6,8 +6,8 @@ export const NotificationData = z.object({ url: z.enum(['/check-in', '/activity'
 export type NotificationData = z.infer<typeof NotificationData>;
 
 export const NIGHT_PROMPT = {
-  title: '¿dónde estás?',
-  body: 'si es el sofá, también cuenta.',
+  title: '¿dónde estás?', // i18n-ignore
+  body: 'si es el sofá, también cuenta.', // i18n-ignore
   data: { url: '/check-in' },
 } as const satisfies Omit<PushRequest, 'user_ids'> & { data: NotificationData };
 

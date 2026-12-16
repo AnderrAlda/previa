@@ -1,24 +1,17 @@
-import type { ListProblem } from '@previa/core';
-
-const INVALID = {
-  title: 'ponle título a la lista, hasta 80 letras.',
-  description: 'la descripción llega hasta 500 letras.',
-  note: 'la nota llega hasta 280 letras.',
-} as const;
-
-const FIELD_NAME = { title: 'el título', description: 'la descripción', note: 'la nota' } as const;
+import { t, type ListProblem } from '@previa/core';
+import { live } from '../lib/live';
 
 export function problemMessage(problem: ListProblem): string {
   switch (problem.kind) {
     case 'invalid':
-      return INVALID[problem.field];
+      return t.lists.invalid[problem.field];
     case 'blocked':
-      return `${FIELD_NAME[problem.field]} no pasa el filtro. sin etiquetas ni insultos.`;
+      return t.lists.blocked[problem.field];
     case 'duplicate':
-      return 'ese sitio ya está en la lista.';
+      return t.lists.duplicate;
     case 'unknown':
-      return 'no ha salido. prueba otra vez en un rato.';
+      return t.common.tryAgainLater;
   }
 }
 
-export const AUDIENCE_NOTE = { public: null, followers: 'solo seguidores', chosen: 'secreto' } as const;
+export const AUDIENCE_NOTE = live(() => ({ public: null, followers: t.lists.audience.followers, chosen: t.common.secret }));

@@ -27,7 +27,7 @@ const browser = await chromium.launch({
   args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
 });
 const contextOf = () =>
-  browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] });
+  browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] });
 const a = await (await contextOf()).newPage();
 const b = await (await contextOf()).newPage();
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });

@@ -30,3 +30,4 @@ export * from './stats';
 export * from './account';
 export * from './activity';
 export * from './avatars';
+export * from './i18n';

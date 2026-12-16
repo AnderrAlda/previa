@@ -8,7 +8,7 @@ const { APP_URL, OUT } = process.env;
 const TERRAZA = 'b0000000-0000-0000-0000-0000000000a1';
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+const page = await (await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` });
 // `expo serve` of the single-page export only answers `/`: push the URL into the running app instead.
 const open = (path) =>

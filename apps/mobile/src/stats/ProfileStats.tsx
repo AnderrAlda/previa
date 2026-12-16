@@ -1,4 +1,4 @@
-import { nightYears, profileStats, type StatsNight } from '@previa/core';
+import { nightYears, profileStats, t, type StatsNight } from '@previa/core';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { GENRE_LABEL } from '../check-in/labels';
@@ -15,7 +15,7 @@ export function ProfileStats() {
   return (
     <>
       <Stats diary={diary.data} />
-      {year ? <Button variant="ghost" label={`tu año de noche · ${year}`} onPress={() => router.push(`/year/${year}`)} /> : null}
+      {year ? <Button variant="ghost" label={t.stats.yearButton(year)} onPress={() => router.push(`/year/${year}`)} /> : null}
     </>
   );
 }
@@ -26,21 +26,21 @@ export function ProfileStats() {
 export function Stats({ diary, whose = 'tus' }: { diary: readonly StatsNight[]; whose?: 'tus' | 'sus' }) {
   const s = profileStats(diary);
   const tiles: [id: string, label: string, value: string][] = [
-    ['nights', 'noches', String(s.nights)],
-    ['venues', 'sitios distintos', String(s.venues)],
+    ['nights', t.stats.nights, String(s.nights)],
+    ['venues', t.stats.venues, String(s.venues)],
   ];
   const rows: [id: string, label: string, value: string][] =
     whose === 'sus'
       ? []
       : [
-          ['top-venue', 'el que más repites', s.topVenue ? `${s.topVenue.name} · ${s.topVenue.nights} noches` : 'ninguno todavía'],
-          ['top-genre', 'lo que más escuchas', s.topGenre ? GENRE_LABEL[s.topGenre] : 'sin notas todavía'],
-          ['arrival', 'llegas de media a las', s.arrival ?? '—'],
+          ['top-venue', t.stats.topVenue, s.topVenue ? t.stats.topVenueValue(s.topVenue.name, s.topVenue.nights) : t.stats.noTopVenue],
+          ['top-genre', t.stats.topGenre, s.topGenre ? GENRE_LABEL[s.topGenre] : t.stats.noGenre],
+          ['arrival', t.stats.arrival, s.arrival ?? '—'],
         ];
   return (
     <View style={styles.section} testID="stats">
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        {whose} números
+        {t.stats.numbers(whose)}
       </Text>
       <View style={styles.tiles}>
         {tiles.map(([id, label, value], i) => (

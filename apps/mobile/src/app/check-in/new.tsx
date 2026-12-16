@@ -1,4 +1,4 @@
-import { VENUE_KINDS, VISIBILITIES, parseNewVenue, type VenueKind, type VenueProblem, type Visibility } from '@previa/core';
+import { VENUE_KINDS, VISIBILITIES, parseNewVenue, t, type VenueKind, type VenueProblem, type Visibility } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -13,11 +13,11 @@ import { BackButton, Button, Chip, Screen, Text } from '../../ui';
 function message(problem: VenueProblem): string {
   switch (problem.kind) {
     case 'invalid':
-      return 'ponle nombre al sitio, hasta 80 letras.';
+      return t.newVenue.invalid;
     case 'blocked':
-      return 'ese nombre no pasa el filtro. sin etiquetas ni insultos.';
+      return t.onboarding.problem.blockedName;
     case 'unknown':
-      return 'no ha salido. prueba otra vez en un rato.';
+      return t.common.tryAgainLater;
   }
 }
 
@@ -48,20 +48,20 @@ export default function NewVenueScreen() {
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <BackButton fallback="/check-in" />
-          <Text variant="title">un sitio nuevo</Text>
+          <Text variant="title">{t.newVenue.title}</Text>
           <TextInput
             style={styles.input}
             testID="venue-name"
             value={name}
             onChangeText={setName}
-            placeholder="nombre del sitio"
+            placeholder={t.newVenue.namePlaceholder}
             placeholderTextColor={color.muted}
             selectionColor={color.accent}
             keyboardAppearance="dark"
             maxLength={80}
           />
           <Text variant="label" tone="muted">
-            qué es
+            {t.newVenue.what}
           </Text>
           <View style={styles.chips}>
             {VENUE_KINDS.map((k) => (
@@ -69,7 +69,7 @@ export default function NewVenueScreen() {
             ))}
           </View>
           <Text variant="label" tone="muted">
-            quién lo ve
+            {t.newVenue.whoSees}
           </Text>
           {VISIBILITIES.map((v) => {
             const hint = VISIBILITY_HINT[v];
@@ -89,11 +89,11 @@ export default function NewVenueScreen() {
                     </Text>
                   ) : null}
                 </View>
-                {hint ? <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" /> : null}
+                {hint ? <Feather name="lock" size={16} color={color.muted} accessibilityLabel={t.common.secret} /> : null}
               </Pressable>
             );
           })}
-          <Button label="crear sitio" onPress={() => void save()} disabled={create.isPending || !city} />
+          <Button label={t.newVenue.create} onPress={() => void save()} disabled={create.isPending || !city} />
           {problem ? <Text tone="accent">{message(problem)}</Text> : null}
         </ScrollView>
       </Screen>

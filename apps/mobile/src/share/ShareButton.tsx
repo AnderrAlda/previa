@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import * as Linking from 'expo-linking';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -7,7 +8,7 @@ import { shareImage } from './shareImage';
 import { shareLink } from './shareLink';
 
 type Props = {
-  // What the button says ("compartir", "compartir tu perfil").
+  // What the button says ("share", "share your profile").
   label: string;
   // The file name of the image, without extension.
   name: string;
@@ -22,12 +23,8 @@ type Props = {
 
 type Status = 'idle' | 'busy' | 'copied' | 'failed';
 
-const STATUS_NOTE: Record<Status, string | null> = {
-  idle: null,
-  busy: null,
-  copied: 'enlace copiado.',
-  failed: 'no ha salido. prueba otra vez.',
-};
+const statusNote = (status: Status): string | null =>
+  status === 'copied' ? t.share.copied : status === 'failed' ? t.common.tryAgain : null;
 
 // A share button and its sheet: the card as an image, and a deep link into the app.
 export function ShareButton({ label, name, message, path, card, ready = true }: Props) {
@@ -56,29 +53,29 @@ export function ShareButton({ label, name, message, path, card, ready = true }: 
   return (
     <>
       <Button variant="ghost" label={label} onPress={() => setOpen(true)} />
-      <Sheet visible={open} onClose={close} title="para tus historias">
+      <Sheet visible={open} onClose={close} title={t.share.forStories}>
         <View ref={shot} collapsable={false} style={styles.card} testID="share-card">
           {card}
         </View>
-        <Text variant="small" tone="muted" selectable accessibilityLabel={`enlace: ${url}`} numberOfLines={1}>
+        <Text variant="small" tone="muted" selectable accessibilityLabel={t.share.linkA11y(url)} numberOfLines={1}>
           {url}
         </Text>
         <View style={styles.actions}>
           <Button
-            label="compartir imagen"
+            label={t.share.shareImage}
             disabled={status === 'busy' || !ready}
             onPress={() => void run(async () => (await shareImage(shot, name), 'idle'))}
           />
           <Button
             variant="ghost"
-            label="compartir enlace"
+            label={t.share.shareLink}
             disabled={status === 'busy'}
             onPress={() => void run(async () => ((await shareLink(message, url)) === 'copied' ? 'copied' : 'idle'))}
           />
         </View>
-        {STATUS_NOTE[status] ? (
+        {statusNote(status) ? (
           <Text tone={status === 'failed' ? 'accent' : 'muted'} accessibilityLiveRegion="polite">
-            {STATUS_NOTE[status]}
+            {statusNote(status)}
           </Text>
         ) : null}
       </Sheet>

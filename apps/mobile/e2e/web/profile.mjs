@@ -8,7 +8,7 @@ const { APP_URL, OUT } = process.env;
 const stamp = Date.now().toString(36);
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+const page = await (await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
 // `expo serve` only answers `/`: push the path into the running app, as a link opened in the app lands.
 const go = (path) =>
   page.evaluate((to) => {

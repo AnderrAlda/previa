@@ -1,4 +1,4 @@
-import type { ListShare } from '@previa/core';
+import { t, type ListShare } from '@previa/core';
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { color, radius, space } from '../theme';
@@ -11,7 +11,7 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
     <View style={styles.frame} accessible accessibilityRole="image" accessibilityLabel={label}>
       {children}
       <Text variant="label" tone="muted" style={styles.logo}>
-        previa
+        {t.common.brand}
       </Text>
     </View>
   );
@@ -39,7 +39,7 @@ export function ListCard({ share }: { share: ListShare }) {
   return (
     <Frame label={label}>
       <View style={styles.body}>
-        {share.locked ? <Icon name="secret" size={32} tone="accent" label="candado" /> : null}
+        {share.locked ? <Icon name="secret" size={32} tone="accent" label={t.share.lock} /> : null}
         <Text variant="headline">{share.title}</Text>
         {share.lines.map((line, i) => (
           <Text key={i} variant="small" tone={share.locked ? 'muted' : 'text'}>
@@ -48,7 +48,7 @@ export function ListCard({ share }: { share: ListShare }) {
         ))}
         {share.more > 0 ? (
           <Text variant="small" tone="muted">
-            y {share.more} más
+            {t.share.more(share.more)}
           </Text>
         ) : null}
       </View>
@@ -58,7 +58,7 @@ export function ListCard({ share }: { share: ListShare }) {
 
 export function ProfileCard({ id, username, name }: { id: string; username: string; name: string }) {
   return (
-    <Frame label={`@${username} en previa`}>
+    <Frame label={t.share.profileMessage(username)}>
       <View style={[styles.body, styles.center]}>
         <Avatar id={id} name={name} size="lg" />
         <Text variant="headline">@{username}</Text>

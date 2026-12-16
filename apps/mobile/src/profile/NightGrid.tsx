@@ -1,4 +1,4 @@
-import { nightDateLabel, routeLabel, type Night } from '@previa/core';
+import { nightDateLabel, routeLabel, t, type Night } from '@previa/core';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useNightCovers } from '../data/nights';
@@ -18,20 +18,20 @@ export function NightGrid({ nights }: { nights: readonly Night[] }) {
           <Pressable
             key={night.id}
             accessibilityRole="link"
-            accessibilityLabel={`noche del ${date}`}
+            accessibilityLabel={t.profile.nightOf(date)}
             onPress={() => router.push(`/night/${night.id}`)}
             style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
           >
             <View aria-hidden>
-              <PhotoCard source={url ? { uri: url } : null} label={`foto de la noche del ${date}`} aspect={4 / 5} />
+              <PhotoCard source={url ? { uri: url } : null} label={t.profile.nightPhoto(date)} aspect={4 / 5} />
             </View>
             <Text variant="small">{date}</Text>
             <Text variant="small" tone="muted" numberOfLines={2}>
-              {routeLabel(night.stops) || 'sin paradas'}
+              {routeLabel(night.stops) || t.profile.noStops}
             </Text>
             {night.companions.length > 0 ? (
               <Text variant="label" tone="muted" numberOfLines={1}>
-                con {night.companions.map((c) => `@${c.username}`).join(', ')}
+                {t.profile.with(night.companions.map((c) => `@${c.username}`).join(', '))}
               </Text>
             ) : null}
             {night.review ? (

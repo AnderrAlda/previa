@@ -1,4 +1,4 @@
-import { CROWD_AGES, DOOR_EASES, DRESS_CODES, formatEuros, NIGHT_AXIS, nightSpan, type VenueVibe } from '@previa/core';
+import { CROWD_AGES, DOOR_EASES, DRESS_CODES, formatEuros, NIGHT_AXIS, nightSpan, t, type VenueVibe } from '@previa/core';
 import { StyleSheet, View } from 'react-native';
 import {
   AMBIENCE_LABEL,
@@ -17,7 +17,7 @@ const MIN_SPAN = 0.03;
 // The venue's vibe at a glance: music and ambience as tags, who and how as meters, the hours as a
 // bar across the night and the prices as tiles. Each block reads as one sentence to a screen reader.
 export function VibeCard({ vibe }: { vibe: VenueVibe }) {
-  const entry = vibe.medianEntryCents === 0 ? 'gratis' : formatEuros(vibe.medianEntryCents);
+  const entry = vibe.medianEntryCents === 0 ? t.venue.free : formatEuros(vibe.medianEntryCents);
   return (
     <Card>
       <View style={styles.tags}>
@@ -26,14 +26,14 @@ export function VibeCard({ vibe }: { vibe: VenueVibe }) {
         ))}
         <Badge label={AMBIENCE_LABEL[vibe.ambience]} tone="solid" />
       </View>
-      <Meter title="gente" value={CROWD_AGE_LABEL[vibe.crowdAge]} steps={CROWD_AGES.length} at={CROWD_AGES.indexOf(vibe.crowdAge)} />
-      <Meter title="puerta" value={DOOR_EASE_LABEL[vibe.doorEase]} steps={DOOR_EASES.length} at={DOOR_EASES.indexOf(vibe.doorEase)} fill />
-      <Meter title="vestimenta" value={DRESS_CODE_LABEL[vibe.dressCode]} steps={DRESS_CODES.length} at={DRESS_CODES.indexOf(vibe.dressCode)} fill />
+      <Meter title={t.venue.crowd} value={CROWD_AGE_LABEL[vibe.crowdAge]} steps={CROWD_AGES.length} at={CROWD_AGES.indexOf(vibe.crowdAge)} />
+      <Meter title={t.venue.door} value={DOOR_EASE_LABEL[vibe.doorEase]} steps={DOOR_EASES.length} at={DOOR_EASES.indexOf(vibe.doorEase)} fill />
+      <Meter title={t.venue.dress} value={DRESS_CODE_LABEL[vibe.dressCode]} steps={DRESS_CODES.length} at={DRESS_CODES.indexOf(vibe.dressCode)} fill />
       <NightBar fills={vibe.fillsAtHour} empties={vibe.emptiesAtHour} />
       <View style={styles.prices}>
-        <Price label="copa" value={formatEuros(vibe.medianDrinkCents)} />
-        <Price label="caña" value={formatEuros(vibe.medianBeerCents)} />
-        <Price label="entrada" value={entry} />
+        <Price label={t.venue.drink} value={formatEuros(vibe.medianDrinkCents)} />
+        <Price label={t.venue.beer} value={formatEuros(vibe.medianBeerCents)} />
+        <Price label={t.venue.entry} value={entry} />
       </View>
     </Card>
   );
@@ -64,12 +64,12 @@ function NightBar({ fills, empties }: { fills: number; empties: number }) {
   // At least a sliver, kept inside the track even when the span sits at the very end.
   const width = Math.max(end - start, MIN_SPAN);
   const left = Math.min(start, 1 - width);
-  const said = `se llena a las ${hourLabel(fills)}, se vacía a las ${hourLabel(empties)}`;
+  const said = t.venue.fillsEmpties(hourLabel(fills), hourLabel(empties));
   return (
     <View style={styles.meter} accessible accessibilityLabel={said}>
       <View style={styles.meterHead}>
         <Text variant="label" tone="muted">
-          horario
+          {t.venue.schedule}
         </Text>
         <Text variant="small">
           {hourLabel(fills)} – {hourLabel(empties)}

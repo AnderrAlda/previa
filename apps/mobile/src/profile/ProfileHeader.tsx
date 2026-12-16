@@ -1,4 +1,4 @@
-import type { Profile } from '@previa/core';
+import { t, type Profile } from '@previa/core';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProfileLocalStamp } from '../locals/ProfileLocalStamp';
@@ -35,7 +35,7 @@ export function ProfileHeader({
       <ProfileLocalStamp userId={profile.id} />
       {counts ? (
         <Text>
-          {counts.followers} {counts.followers === 1 ? 'seguidor' : 'seguidores'} · {counts.following} siguiendo
+          {counts.followers} {t.profile.followers(counts.followers)} · {counts.following} {t.profile.following}
         </Text>
       ) : null}
       {badges.length > 0 ? (

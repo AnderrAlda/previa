@@ -1,4 +1,4 @@
-import { filmStamp, stopTimeLabel, type FeedItem } from '@previa/core';
+import { filmStamp, stopTimeLabel, t, type FeedItem } from '@previa/core';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { AMBIENCE_LABEL, GENRE_LABEL } from '../check-in/labels';
@@ -15,7 +15,7 @@ export function FeedCard({ item }: { item: Item }) {
     <View style={styles.card}>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`perfil de ${name}`}
+        accessibilityLabel={t.feed.profileOf(name)}
         onPress={() => router.push({ pathname: '/u/[handle]', params: { handle: item.author.username } })}
         style={[styles.author, screenPadding]}
       >
@@ -29,7 +29,7 @@ export function FeedCard({ item }: { item: Item }) {
       </Pressable>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`ver la noche de ${name}: ${item.venue.name}, ${stopTimeLabel(item.at, item.night.timeZone)}, parada ${item.position}`}
+        accessibilityLabel={t.feed.viewNight(name, item.venue.name, stopTimeLabel(item.at, item.night.timeZone), item.position)}
         onPress={() => router.push(`/night/${item.night.id}`)}
         style={({ pressed }) => [styles.frame, pressed && styles.pressed]}
       >
@@ -37,7 +37,7 @@ export function FeedCard({ item }: { item: Item }) {
           source={{ uri: item.urls.front }}
           style={StyleSheet.absoluteFill}
           resizeMode="cover"
-          accessibilityLabel={`foto de ${name} en ${item.venue.name}`}
+          accessibilityLabel={t.feed.photoOf(name, item.venue.name)}
         />
         <Image source={{ uri: item.urls.back }} style={styles.back} resizeMode="cover" />
       </Pressable>
@@ -74,7 +74,7 @@ function Route({ item }: { item: Item }) {
   return (
     <View
       accessible
-      accessibilityLabel={`parada ${here} de ${stops.length}: ${names}`}
+      accessibilityLabel={t.feed.stopA11y(here, stops.length, names)}
       style={styles.route}
     >
       <View style={styles.dots}>
@@ -86,7 +86,7 @@ function Route({ item }: { item: Item }) {
         ))}
       </View>
       <Text variant="small" tone="muted" numberOfLines={2}>
-        {`parada ${here} de ${stops.length} · `}
+        {t.feed.stopOf(here, stops.length)}
         {stops.map((s, i) => (
           <Text key={s.id} variant="small" tone={s.id === item.id ? 'text' : 'muted'}>
             {i > 0 ? ' → ' : ''}

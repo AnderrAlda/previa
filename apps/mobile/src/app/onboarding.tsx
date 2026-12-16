@@ -2,6 +2,7 @@ import {
   CityId,
   parseNewProfile,
   profileInsertProblem,
+  t,
   UserId,
   type Database,
   type ProfileProblem,
@@ -22,21 +23,21 @@ function message(problem: ProfileProblem): string {
     case 'invalid':
       switch (problem.field) {
         case 'username':
-          return 'el usuario va en minúsculas, de 3 a 30: letras, números, punto o guion bajo.';
+          return t.onboarding.problem.username;
         case 'displayName':
-          return 'ponte un nombre, de hasta 50 letras.';
+          return t.onboarding.problem.displayName;
         case 'homeCityId':
-          return 'elige tu ciudad.';
+          return t.onboarding.problem.city;
       }
     case 'taken':
-      return 'ese usuario ya lo tiene alguien. prueba otro.';
+      return t.onboarding.problem.taken;
     case 'blocked':
       return problem.field === 'username'
-        ? 'ese usuario no pasa el filtro. sin etiquetas ni insultos.'
-        : 'ese nombre no pasa el filtro. sin etiquetas ni insultos.';
+        ? t.onboarding.problem.blockedUsername
+        : t.onboarding.problem.blockedName;
     case 'exists':
     case 'unknown':
-      return 'no ha salido. prueba otra vez en un rato.';
+      return t.common.tryAgainLater;
   }
 }
 
@@ -56,7 +57,7 @@ export default function OnboardingScreen() {
       <Screen edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text variant="small" tone="muted">
-            {`paso ${STEPS.indexOf(step) + 1} de ${STEPS.length}`}
+            {t.onboarding.step(STEPS.indexOf(step) + 1, STEPS.length)}
           </Text>
           {step === 'city' ? (
             <CityStep chosen={homeCityId} onChoose={setHomeCityId} onNext={() => setStep('you')} />
@@ -84,8 +85,8 @@ function CityStep({ chosen, onChoose, onNext }: { chosen: CityId | null; onChoos
   const cities = useCities();
   return (
     <>
-      <Text variant="title">¿de dónde sales?</Text>
-      <Text tone="muted">tu ciudad decide qué sitios y qué gente ves primero.</Text>
+      <Text variant="title">{t.onboarding.cityTitle}</Text>
+      <Text tone="muted">{t.onboarding.cityBody}</Text>
       <View accessibilityRole="radiogroup" style={styles.list}>
         {(cities.data ?? []).map((city) => {
           const on = city.id === chosen;
@@ -103,9 +104,9 @@ function CityStep({ chosen, onChoose, onNext }: { chosen: CityId | null; onChoos
           );
         })}
       </View>
-      {cities.isError ? <Text tone="accent">no hemos podido traer las ciudades. prueba otra vez en un rato.</Text> : null}
-      <Button label="sigue" onPress={onNext} disabled={chosen === null} />
-      <Button variant="ghost" label="no soy yo, salir" onPress={() => void signOut()} />
+      {cities.isError ? <Text tone="accent">{t.onboarding.citiesError}</Text> : null}
+      <Button label={t.onboarding.next} onPress={onNext} disabled={chosen === null} />
+      <Button variant="ghost" label={t.onboarding.notMe} onPress={() => void signOut()} />
     </>
   );
 }
@@ -163,32 +164,32 @@ function YouStep({
   const shown = displayName.trim() || username || '?';
   return (
     <>
-      <Text variant="title">una cosa más</Text>
-      <Text tone="muted">cómo te llamas por aquí. así te encuentra tu gente.</Text>
+      <Text variant="title">{t.onboarding.youTitle}</Text>
+      <Text tone="muted">{t.onboarding.youBody}</Text>
       <View style={styles.preview}>
         <Avatar id={auth.status === 'needsProfile' ? auth.session.user.id : ''} name={shown} size="lg" uri={photo} />
         <View style={styles.previewText}>
           <Text variant="headline" numberOfLines={1}>
-            {displayName.trim() || 'tu nombre'}
+            {displayName.trim() || t.onboarding.namePreview}
           </Text>
-          <Text tone="muted" numberOfLines={1}>{`@${username || 'usuario'}`}</Text>
+          <Text tone="muted" numberOfLines={1}>{`@${username || t.onboarding.usernamePreview}`}</Text>
         </View>
       </View>
       <Button
         variant="ghost"
-        label={photo ? 'cambiar foto' : 'poner foto'}
+        label={photo ? t.profile.changePhoto : t.profile.addPhoto}
         disabled={busy}
         onPress={() =>
           void pickAvatar()
             .then((uri) => uri && setPhoto(uri))
-            .catch(() => setError('no hemos podido abrir esa foto. prueba con otra.'))
+            .catch(() => setError(t.onboarding.photoFailed))
         }
       />
       <TextField
         testID="username"
         value={username}
         onChangeText={(text) => setUsername(text.toLowerCase())}
-        placeholder="usuario"
+        placeholder={t.onboarding.usernamePlaceholder}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="username-new"
@@ -198,17 +199,17 @@ function YouStep({
         testID="display-name"
         value={displayName}
         onChangeText={setDisplayName}
-        placeholder="nombre"
+        placeholder={t.onboarding.namePlaceholder}
         autoComplete="name"
         maxLength={50}
       />
-      <Button label="listo" onPress={() => void save()} disabled={busy} />
+      <Button label={t.onboarding.done} onPress={() => void save()} disabled={busy} />
       {error ? (
         <Text tone="accent" accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
-      <Button variant="ghost" label="cambiar de ciudad" onPress={onBack} disabled={busy} />
+      <Button variant="ghost" label={t.onboarding.changeCity} onPress={onBack} disabled={busy} />
     </>
   );
 }
@@ -235,13 +236,13 @@ function PeopleStep({ cityId, cityName, onNext }: { cityId: CityId; cityName: st
 
   return (
     <>
-      <Text variant="title">{`gente de ${cityName}`}</Text>
-      <Text tone="muted">los que más salen por aquí. síguelos y tu primera noche no empieza vacía.</Text>
+      <Text variant="title">{t.onboarding.peopleTitle(cityName)}</Text>
+      <Text tone="muted">{t.onboarding.peopleBody}</Text>
       {suggested.isPending ? null : people.length === 0 ? (
         <Text tone="muted">
           {suggested.isError
-            ? 'no hemos podido traer a nadie. ya los encontrarás en buscar.'
-            : 'aún no hay nadie por aquí. te toca abrir camino.'}
+            ? t.onboarding.peopleError
+            : t.onboarding.peopleEmpty}
         </Text>
       ) : (
         <View style={styles.list}>
@@ -255,11 +256,11 @@ function PeopleStep({ cityId, cityName, onNext }: { cityId: CityId; cityName: st
                 leading={<Avatar id={p.id} name={p.display_name} />}
                 action={
                   <View style={styles.action}>
-                    {p.is_local ? <Badge label="local" tone="accent" /> : null}
+                    {p.is_local ? <Badge label={t.onboarding.local} tone="accent" /> : null}
                     <Button
                       variant={on ? 'ghost' : 'solid'}
-                      label={on ? 'siguiendo' : 'seguir'}
-                      accessibilityLabel={`${on ? 'dejar de seguir' : 'seguir'} a ${p.display_name}`}
+                      label={on ? t.profile.following : t.feed.follow}
+                      accessibilityLabel={on ? t.onboarding.unfollowPerson(p.display_name) : t.feed.followPerson(p.display_name)}
                       onPress={() => toggle(p.id)}
                     />
                   </View>
@@ -269,7 +270,7 @@ function PeopleStep({ cityId, cityName, onNext }: { cityId: CityId; cityName: st
           })}
         </View>
       )}
-      <Button label={following.size > 0 ? 'sigue' : 'ahora no'} onPress={onNext} />
+      <Button label={following.size > 0 ? t.onboarding.next : t.onboarding.notNow} onPress={onNext} />
     </>
   );
 }
@@ -287,14 +288,11 @@ function PushStep() {
   }
   return (
     <>
-      <Text variant="title">¿te avisamos?</Text>
-      <Text tone="muted">
-        un aviso por semana a la hora de salir, para que no se te escape la primera parada. nada más: ni ofertas ni
-        recordatorios pesados.
-      </Text>
-      <Text tone="muted">la cámara y la ubicación te las pedimos cuando hagas tu primer check-in, no antes.</Text>
-      <Button label="avísame" onPress={() => void finish(true)} disabled={busy} />
-      <Button variant="ghost" label="ahora no" onPress={() => void finish(false)} disabled={busy} />
+      <Text variant="title">{t.onboarding.pushTitle}</Text>
+      <Text tone="muted">{t.onboarding.pushBody}</Text>
+      <Text tone="muted">{t.onboarding.pushPermissions}</Text>
+      <Button label={t.onboarding.notifyMe} onPress={() => void finish(true)} disabled={busy} />
+      <Button variant="ghost" label={t.onboarding.notNow} onPress={() => void finish(false)} disabled={busy} />
     </>
   );
 }

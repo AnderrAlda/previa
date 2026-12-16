@@ -26,7 +26,7 @@ const browser = await chromium.launch({
 });
 const newPage = async () =>
   (
-    await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] })
+    await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] })
   ).newPage();
 const a = await newPage();
 const b = await newPage();

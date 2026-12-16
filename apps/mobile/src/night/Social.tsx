@@ -1,4 +1,4 @@
-import { DataFailure, NIGHT_COMMENT_MAX, REACTION_LABEL, REACTIONS, reactionsOf, type NightComment, type NightId, type UserId } from '@previa/core';
+import { DataFailure, NIGHT_COMMENT_MAX, REACTION_LABEL, REACTIONS, reactionsOf, t, type NightComment, type NightId, type UserId } from '@previa/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -19,8 +19,8 @@ export function NightSocial({ night, owner }: { night: NightId; owner: UserId })
   if (social.isError) {
     return (
       <View style={styles.block}>
-        <Text tone="muted">no hemos podido traer las reacciones.</Text>
-        <Button variant="ghost" label="reintentar" onPress={() => void social.refetch()} />
+        <Text tone="muted">{t.night.reactionsError}</Text>
+        <Button variant="ghost" label={t.common.retry} onPress={() => void social.refetch()} />
       </View>
     );
   }
@@ -30,11 +30,11 @@ export function NightSocial({ night, owner }: { night: NightId; owner: UserId })
   return (
     <>
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        reacciones
+        {t.night.reactions}
       </Text>
       {mineNight ? null : <ReactionPicker night={night} mine={mine} />}
       {others.length === 0 ? (
-        <Text tone="muted">{mineNight ? 'nadie ha reaccionado todavía' : 'nadie más ha reaccionado'}</Text>
+        <Text tone="muted">{mineNight ? t.night.nobodyYet : t.night.nobodyElse}</Text>
       ) : (
         <View style={styles.block}>
           {others.map((r) => (
@@ -42,7 +42,7 @@ export function NightSocial({ night, owner }: { night: NightId; owner: UserId })
               key={r.person.id}
               style={styles.row}
               accessibilityRole="link"
-              accessibilityLabel={`@${r.person.username} reaccionó ${REACTION_LABEL[r.reaction].label}`}
+              accessibilityLabel={t.night.reacted(r.person.username, REACTION_LABEL[r.reaction].label)}
               onPress={() => openProfile(r.person.username)}
             >
               <Avatar id={r.person.id} name={r.person.displayName} size="sm" />
@@ -54,9 +54,9 @@ export function NightSocial({ night, owner }: { night: NightId; owner: UserId })
       )}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        comentarios
+        {t.night.comments}
       </Text>
-      {social.data.comments.length === 0 ? <Text tone="muted">sin comentarios</Text> : null}
+      {social.data.comments.length === 0 ? <Text tone="muted">{t.night.noComments}</Text> : null}
       {social.data.comments.map((c) => (
         <Comment key={c.id} night={night} comment={c} removable={mineNight || c.author.id === me} />
       ))}
@@ -69,7 +69,7 @@ function ReactionPicker({ night, mine }: { night: NightId; mine: keyof typeof RE
   const react = useReact(night);
   return (
     <View style={styles.block}>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="tu reacción">
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.night.yourReaction}>
         {REACTIONS.map((r) => (
           <Chip
             key={r}
@@ -81,7 +81,7 @@ function ReactionPicker({ night, mine }: { night: NightId; mine: keyof typeof RE
           />
         ))}
       </View>
-      {react.isError ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      {react.isError ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
     </View>
   );
 }
@@ -99,13 +99,13 @@ function Comment({ night, comment, removable }: { night: NightId; comment: Night
           </Text>
         </Pressable>
         <Text>{comment.body}</Text>
-        {remove.isError ? <Text tone="accent">no se ha podido borrar.</Text> : null}
+        {remove.isError ? <Text tone="accent">{t.night.deleteFailed}</Text> : null}
       </View>
       {removable ? (
         <Button
           variant="ghost"
-          label="borrar"
-          accessibilityLabel={`borrar comentario de ${who}`}
+          label={t.night.delete}
+          accessibilityLabel={t.night.deleteComment(who)}
           onPress={() => remove.mutate(comment.id)}
           disabled={remove.isPending}
         />
@@ -122,19 +122,19 @@ function Write({ night }: { night: NightId }) {
     <View style={styles.block}>
       <TextField
         value={text}
-        onChangeText={(t) => {
-          setText(t);
+        onChangeText={(value) => {
+          setText(value);
           if (comment.isError) comment.reset();
         }}
-        placeholder="di algo de la noche"
-        accessibilityLabel="escribe un comentario"
+        placeholder={t.night.commentPlaceholder}
+        accessibilityLabel={t.night.commentA11y}
         multiline
         maxLength={NIGHT_COMMENT_MAX}
       />
-      {blocked ? <Text tone="accent">el comentario no pasa el filtro. sin etiquetas ni insultos.</Text> : null}
-      {comment.isError && !blocked ? <Text tone="accent">no ha salido. prueba otra vez en un rato.</Text> : null}
+      {blocked ? <Text tone="accent">{t.night.commentBlocked}</Text> : null}
+      {comment.isError && !blocked ? <Text tone="accent">{t.common.tryAgainLater}</Text> : null}
       <Button
-        label={comment.isPending ? 'enviando…' : 'comentar'}
+        label={comment.isPending ? t.night.sending : t.night.send}
         onPress={() => comment.mutate(text, { onSuccess: () => setText('') })}
         disabled={comment.isPending || text.trim() === ''}
       />

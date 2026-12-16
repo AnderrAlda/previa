@@ -1,3 +1,4 @@
+import { t } from '@previa/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useIsOwner, useList } from '../../../data/lists';
 import { ListForm } from '../../../lists/ListForm';
@@ -11,7 +12,7 @@ export default function EditListScreen() {
   return (
     <Screen>
       <CloseButton fallback="/listas" />
-      <Text tone="muted">{list.isPending ? '…' : 'esta lista no existe o no la puedes ver.'}</Text>
+      <Text tone="muted">{list.isPending ? '…' : t.listView.missing}</Text>
     </Screen>
   );
 }

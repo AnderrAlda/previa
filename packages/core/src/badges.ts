@@ -1,4 +1,5 @@
 import type { VenueKind } from './enums';
+import { t } from './i18n';
 
 // What a badge needs from a night: its date, its city's clock and the route in check-in order
 // (first stop first). A diary Night fits.
@@ -64,40 +65,28 @@ export type Badge = {
   earned: (stats: NightStats) => boolean;
 };
 
-// The registry. Order is the order on the profile; ids are stable, texts can change.
+// The registry. Order is the order on the profile; ids are stable, texts live in the catalog
+// (`t.badges.list`) and are read when asked, so they follow the language.
+type BadgeId = keyof typeof t.badges.list;
+const badge = (id: BadgeId, earned: Badge['earned']): Badge => ({
+  id,
+  get title() {
+    return t.badges.list[id].title;
+  },
+  get hint() {
+    return t.badges.list[id].hint;
+  },
+  earned,
+});
+
 export const BADGES: readonly Badge[] = [
-  { id: 'primera-noche', title: 'primera noche', hint: 'haz tu primer check-in', earned: (s) => s.nights >= 1 },
-  {
-    id: 'cerraste-10-discotecas',
-    title: 'cerraste 10 discotecas',
-    hint: 'acaba 10 noches en una discoteca',
-    earned: (s) => s.clubClosings >= 10,
-  },
-  {
-    id: 'nunca-antes-de-la-1',
-    title: 'nunca antes de la 1',
-    hint: '5 noches o más y ninguna empezada antes de la 1',
-    earned: (s) => s.nights >= 5 && s.earlyNights === 0,
-  },
-  {
-    id: 'cinco-sitios',
-    title: 'cinco sitios, una noche',
-    hint: 'haz check-in en 5 sitios la misma noche',
-    earned: (s) => s.maxVenues >= 5,
-  },
-  {
-    id: 'lo-de-siempre',
-    title: 'ya te ponen lo de siempre',
-    hint: 'vuelve al mismo sitio 5 noches',
-    earned: (s) => s.mostNightsAtOneVenue >= 5,
-  },
-  {
-    id: 'hasta-el-desayuno',
-    title: 'hasta el desayuno',
-    hint: 'haz check-in después de las 6 de la mañana',
-    earned: (s) => s.breakfastCheckins >= 1,
-  },
-  { id: 'lunes', title: 'el lunes también es noche', hint: 'sal un lunes', earned: (s) => s.mondayNights >= 1 },
+  badge('primera-noche', (s) => s.nights >= 1),
+  badge('cerraste-10-discotecas', (s) => s.clubClosings >= 10),
+  badge('nunca-antes-de-la-1', (s) => s.nights >= 5 && s.earlyNights === 0),
+  badge('cinco-sitios', (s) => s.maxVenues >= 5),
+  badge('lo-de-siempre', (s) => s.mostNightsAtOneVenue >= 5),
+  badge('hasta-el-desayuno', (s) => s.breakfastCheckins >= 1),
+  badge('lunes', (s) => s.mondayNights >= 1),
 ];
 
 export function badgeBoard(diary: readonly BadgeNight[]): { earned: Badge[]; locked: Badge[] } {

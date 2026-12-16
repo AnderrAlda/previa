@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UserId } from './ids';
+import { t } from './i18n';
 import { Username } from './profile';
 
 export const PRESENCE_SELECT =
@@ -24,5 +25,5 @@ export type FriendPresence = z.infer<typeof FriendPresence>;
 
 // A neighbourhood, or the city when no zone is within 3 km of the venue.
 export function presenceLabel(p: Pick<FriendPresence, 'zone' | 'city'>): string {
-  return `por ${p.zone ?? p.city}`;
+  return t.presence.around(p.zone ?? p.city);
 }

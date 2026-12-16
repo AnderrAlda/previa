@@ -11,8 +11,8 @@ const COMMENT = 'qué ruta más buena, la próxima me apunto';
 
 const browser = await chromium.launch();
 const viewport = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 };
-const guest = await (await browser.newContext(viewport)).newPage();
-const owner = await (await browser.newContext(viewport)).newPage();
+const guest = await (await browser.newContext({ ...viewport, locale: 'es-ES' })).newPage();
+const owner = await (await browser.newContext({ ...viewport, locale: 'es-ES' })).newPage();
 // `expo serve` only answers `/`: push the path into the running app, as a link opened in the app lands.
 const go = (p, path) =>
   p.evaluate((to) => {

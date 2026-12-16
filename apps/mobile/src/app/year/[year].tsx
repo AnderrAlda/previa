@@ -1,4 +1,4 @@
-import { yearStats } from '@previa/core';
+import { t, yearStats } from '@previa/core';
 import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDiary } from '../../data/nights';
@@ -17,20 +17,20 @@ export default function YearScreen() {
       <TopBar fallback="/tu" />
       <ScrollView contentContainerStyle={styles.story}>
         <Text variant="stamp" tone="muted" accessibilityRole="header">
-          tu año de noche{year !== null ? ` · ${year}` : ''}
+          {t.year.title}{year !== null ? ` · ${year}` : ''}
         </Text>
         {year === null ? (
-          <Text tone="muted">ese año no existe.</Text>
+          <Text tone="muted">{t.yearScreen.invalid}</Text>
         ) : stats ? (
           stats.nights > 0 ? (
             <YearSummary key={year} stats={stats} />
           ) : (
-            <Text tone="muted">en {year} no saliste. o no lo apuntaste.</Text>
+            <Text tone="muted">{t.yearScreen.none(year)}</Text>
           )
         ) : diary.isError ? (
           <View style={styles.content}>
-            <Text tone="muted">no hemos podido traer tus noches.</Text>
-            <Button variant="ghost" label="reintentar" onPress={() => void diary.refetch()} />
+            <Text tone="muted">{t.tu.diaryError}</Text>
+            <Button variant="ghost" label={t.common.retry} onPress={() => void diary.refetch()} />
           </View>
         ) : (
           <Text tone="muted">…</Text>

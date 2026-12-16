@@ -15,7 +15,7 @@ const browser = await chromium.launch({
 });
 
 async function session(email) {
-  const context = await browser.newContext({
+  const context = await browser.newContext({ locale: 'es-ES',
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     permissions: ['camera'],

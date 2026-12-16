@@ -26,6 +26,6 @@ export async function removeAllPhotos(bucket: PhotoBucket, owner: UserId): Promi
     const removed = await bucket.remove(listed.data.map((object) => `${owner}/${object.name}`));
     if (removed.error) throw storageFailure(removed.error.message);
     // The bucket policy filters silently: nothing removed would mean listing the same page forever.
-    if (!removed.data || removed.data.length === 0) throw storageFailure('nothing removed');
+    if (!removed.data || removed.data.length === 0) throw storageFailure('nothing removed'); // i18n-ignore
   }
 }

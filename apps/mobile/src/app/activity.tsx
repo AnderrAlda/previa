@@ -1,4 +1,4 @@
-import { type ActivityItem } from '@previa/core';
+import { t, type ActivityItem } from '@previa/core';
 import { router, type Href } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useActivity } from '../data/activity';
@@ -18,15 +18,15 @@ export default function ActivityScreen() {
         ListHeaderComponent={
           <View style={[styles.stack, screenPadding]}>
             <BackButton fallback="/" />
-            <Text variant="title">actividad</Text>
-            {fresh > 0 && <Text tone="muted">{fresh === 1 ? '1 cosa nueva' : `${fresh} cosas nuevas`}</Text>}
+            <Text variant="title">{t.feed.activity}</Text>
+            {fresh > 0 && <Text tone="muted">{t.activityScreen.fresh(fresh)}</Text>}
           </View>
         }
         ListEmptyComponent={
           activity.isError ? (
             <View style={[styles.stack, screenPadding]}>
-              <Text tone="muted">no hemos podido cargar tu actividad.</Text>
-              <Button variant="ghost" label="reintentar" onPress={() => void activity.refetch()} />
+              <Text tone="muted">{t.activityScreen.error}</Text>
+              <Button variant="ghost" label={t.common.retry} onPress={() => void activity.refetch()} />
             </View>
           ) : activity.isPending ? (
             <View style={[styles.stack, screenPadding]}>
@@ -37,8 +37,8 @@ export default function ActivityScreen() {
           ) : (
             <EmptyState
               icon="bell"
-              title="todavía nada"
-              body="cuando alguien te siga, reaccione o comente tus noches, lo verás aquí."
+              title={t.activityScreen.emptyTitle}
+              body={t.activityScreen.emptyBody}
             />
           )
         }

@@ -1,4 +1,4 @@
-import { listCoverVenues, type List } from '@previa/core';
+import { listCoverVenues, t, type List } from '@previa/core';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useVenueCovers } from '../data/search';
@@ -24,7 +24,7 @@ export function ListGrid({ lists }: { lists: readonly CardList[] }) {
 
 function ListCard({ list, covers }: { list: CardList; covers: Map<string, string> | undefined }) {
   const urls = listCoverVenues(list.items).flatMap((id) => covers?.get(id) ?? []);
-  const count = `${list.items.length} ${list.items.length === 1 ? 'sitio' : 'sitios'}`;
+  const count = t.lists.count(list.items.length);
   const note = AUDIENCE_NOTE[list.visibility];
   return (
     <Pressable
@@ -45,7 +45,7 @@ function ListCard({ list, covers }: { list: CardList; covers: Map<string, string
       <Text numberOfLines={2}>{list.title}</Text>
       {list.owner ? (
         <Text variant="label" tone="muted" numberOfLines={1}>
-          {`de @${list.owner}`}
+          {t.lists.by(list.owner)}
         </Text>
       ) : null}
       <Text variant="label" tone="muted">

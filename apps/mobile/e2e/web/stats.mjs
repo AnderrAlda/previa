@@ -9,7 +9,7 @@ const { APP_URL, OUT } = process.env;
 const browser = await chromium.launch();
 
 async function statsOf(email, shot, expected) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   await signIn(page, APP_URL, email);
   await page.getByTestId('tab-tu').click();

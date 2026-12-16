@@ -1,16 +1,17 @@
+import { t } from '@previa/core';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius, space } from '../theme';
 import { Text } from './Text';
 
-// A bottom sheet for a short choice or form. Tapping outside, the system back gesture or "cerrar" closes it.
+// A bottom sheet for a short choice or form. Tapping outside, the system back gesture or "close" closes it.
 export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="cerrar" />
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={t.common.close} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + space.lg }]} accessibilityViewIsModal>
           <View style={styles.grip} />
           <Text variant="headline" accessibilityRole="header">

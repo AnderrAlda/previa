@@ -7,7 +7,7 @@ import { signIn } from './sign-in.mjs';
 const { APP_URL, OUT } = process.env;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const shot = (name) => page.screenshot({ path: `${OUT}/nav-${name}.png` });
 // Tabs stay mounted but inert; only what is outside an inert subtree is on screen.
 const visible = (locator) => locator.and(page.locator(':not([inert] *)')).filter({ visible: true }).first();

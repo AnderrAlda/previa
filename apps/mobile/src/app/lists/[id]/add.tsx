@@ -1,4 +1,4 @@
-import { parseItemNote, rankVenues, type ListId, type ListProblem, type Venue } from '@previa/core';
+import { parseItemNote, rankVenues, t, type ListId, type ListProblem, type Venue } from '@previa/core';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -25,9 +25,9 @@ export default function AddToListScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <CloseButton fallback="/listas" />
-      <Text variant="title">añadir sitio</Text>
+      <Text variant="title">{t.listView.addVenue}</Text>
       {!list.data || !venues.data ? (
-        <Text tone="muted">{list.isError || venues.isError ? 'no hemos podido traer los sitios.' : '…'}</Text>
+        <Text tone="muted">{list.isError || venues.isError ? t.listView.venuesError : '…'}</Text>
       ) : picked ? (
         <PickedVenue listId={list.data.id} position={list.data.items.length + 1} venue={picked} onCancel={() => setPicked(null)} />
       ) : (
@@ -36,14 +36,14 @@ export default function AddToListScreen() {
             testID="venue-search"
             value={query}
             onChangeText={setQuery}
-            placeholder="busca el sitio"
+            placeholder={t.listView.searchVenue}
             autoCorrect={false}
           />
           <FlatList
             data={ranked}
             keyExtractor={(item) => item.venue.id}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={<Text tone="muted">{query.trim() ? 'ese sitio no está.' : 'aún no hay sitios en tu ciudad.'}</Text>}
+            ListEmptyComponent={<Text tone="muted">{query.trim() ? t.listView.noMatch : t.listView.noVenuesInCity}</Text>}
             renderItem={({ item: { venue } }) => (
               <Pressable
                 accessibilityRole="button"
@@ -58,7 +58,7 @@ export default function AddToListScreen() {
                   </Text>
                 </View>
                 {venue.visibility === 'public' ? null : (
-                  <Feather name="lock" size={16} color={color.muted} accessibilityLabel="secreto" />
+                  <Feather name="lock" size={16} color={color.muted} accessibilityLabel={t.common.secret} />
                 )}
               </Pressable>
             )}
@@ -89,9 +89,9 @@ function PickedVenue({ listId, position, venue, onCancel }: { listId: ListId; po
   return (
     <View style={styles.picked}>
       <Text>{venue.name}</Text>
-      <TextField testID="item-note" value={note} onChangeText={setNote} placeholder="una nota (opcional)" maxLength={280} />
-      <Button label="añadir" onPress={() => void submit()} disabled={add.isPending} />
-      <Button variant="ghost" label="elegir otro" onPress={onCancel} />
+      <TextField testID="item-note" value={note} onChangeText={setNote} placeholder={t.listView.notePlaceholderOptional} maxLength={280} />
+      <Button label={t.listView.add} onPress={() => void submit()} disabled={add.isPending} />
+      <Button variant="ghost" label={t.listView.pickOther} onPress={onCancel} />
       {problem ? <Text tone="accent">{problemMessage(problem)}</Text> : null}
     </View>
   );

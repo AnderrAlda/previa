@@ -1,4 +1,4 @@
-import { badgeBoard, type Profile } from '@previa/core';
+import { badgeBoard, t, type Profile } from '@previa/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -18,11 +18,12 @@ import { radius, space } from '../../theme';
 import { Button, ListRow, Screen, Segmented, Text, VenueThumb } from '../../ui';
 
 type Tab = 'noches' | 'listas' | 'sitios';
-const TABS = [
-  { value: 'noches', label: 'noches' },
-  { value: 'listas', label: 'listas' },
-  { value: 'sitios', label: 'sitios' },
-] as const;
+const tabs = () =>
+  [
+    { value: 'noches', label: t.tu.nights },
+    { value: 'listas', label: t.tabs.lists },
+    { value: 'sitios', label: t.tu.venues },
+  ] as const;
 
 export default function TuScreen() {
   const profile = useOwnProfile();
@@ -35,9 +36,9 @@ export default function TuScreen() {
           <Header profile={profile.data} />
         ) : profile.isError ? (
           <>
-            <Text variant="title">tú</Text>
-            <Text tone="muted">no hemos podido traer tu perfil.</Text>
-            <Button variant="ghost" label="reintentar" onPress={() => void profile.refetch()} />
+            <Text variant="title">{t.tabs.you}</Text>
+            <Text tone="muted">{t.tu.profileError}</Text>
+            <Button variant="ghost" label={t.common.retry} onPress={() => void profile.refetch()} />
           </>
         ) : (
           <Text variant="title" tone="muted" accessibilityRole="none">
@@ -45,7 +46,7 @@ export default function TuScreen() {
           </Text>
         )}
         <ProfileStats />
-        <Segmented label="tu perfil" options={TABS} value={tab} onChange={setTab} />
+        <Segmented label={t.tu.profile} options={tabs()} value={tab} onChange={setTab} />
         {tab === 'noches' ? (
           <Diary />
         ) : tab === 'listas' ? (
@@ -55,8 +56,8 @@ export default function TuScreen() {
         ) : null}
         <ProfileBadges />
         <View style={styles.actions}>
-          <Button variant="ghost" label="ajustes" onPress={() => router.push('/settings')} />
-          <Button variant="ghost" label="cerrar sesión" onPress={() => void signOut()} />
+          <Button variant="ghost" label={t.tu.settings} onPress={() => router.push('/settings')} />
+          <Button variant="ghost" label={t.common.signOut} onPress={() => void signOut()} />
         </View>
       </ScrollView>
     </Screen>
@@ -69,7 +70,7 @@ function Header({ profile }: { profile: Profile }) {
   const badges = diary ? badgeBoard(diary).earned.map((b) => b.title) : [];
   return (
     <ProfileHeader profile={profile} counts={page ?? undefined} badges={badges}>
-      <ShareProfile profile={profile} label="compartir tu perfil" />
+      <ShareProfile profile={profile} label={t.tu.shareProfile} />
     </ProfileHeader>
   );
 }
@@ -79,18 +80,18 @@ function Diary() {
   return (
     <View style={styles.section}>
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        tus noches
+        {t.tu.diary}
       </Text>
       {diary.data ? (
         diary.data.length === 0 ? (
-          <Text tone="muted">todavía no has salido. tu primer check-in abre tu primera noche.</Text>
+          <Text tone="muted">{t.tu.diaryEmpty}</Text>
         ) : (
           <NightGrid nights={diary.data} />
         )
       ) : diary.isError ? (
         <>
-          <Text tone="muted">no hemos podido traer tus noches.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void diary.refetch()} />
+          <Text tone="muted">{t.tu.diaryError}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void diary.refetch()} />
         </>
       ) : (
         <Text tone="muted">…</Text>
@@ -103,12 +104,12 @@ function MyLists() {
   const lists = useMyLists();
   return lists.data ? (
     lists.data.length === 0 ? (
-      <Text tone="muted">aún no tienes listas. las haces desde la pestaña listas.</Text>
+      <Text tone="muted">{t.tu.listsEmpty}</Text>
     ) : (
       <ListGrid lists={lists.data} />
     )
   ) : lists.isError ? (
-    <Button variant="ghost" label="reintentar" onPress={() => void lists.refetch()} />
+    <Button variant="ghost" label={t.common.retry} onPress={() => void lists.refetch()} />
   ) : (
     <Text tone="muted">…</Text>
   );
@@ -119,7 +120,7 @@ function MyVenues({ username }: { username: string }) {
   const covers = useVenueCovers(page.data?.venues.map((venue) => venue.id) ?? []);
   return page.data ? (
     page.data.venues.length === 0 ? (
-      <Text tone="muted">no has dado de alta ningún sitio.</Text>
+      <Text tone="muted">{t.tu.venuesEmpty}</Text>
     ) : (
       <View>
         {page.data.venues.map((venue) => (
@@ -133,7 +134,7 @@ function MyVenues({ username }: { username: string }) {
       </View>
     )
   ) : page.isError ? (
-    <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
+    <Button variant="ghost" label={t.common.retry} onPress={() => void page.refetch()} />
   ) : (
     <Text tone="muted">…</Text>
   );

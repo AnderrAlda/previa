@@ -3,6 +3,7 @@ import {
   peopleWhoWent,
   reviewsOf,
   splitVisitors,
+  t,
   VenueId,
   type Username,
   type VenueVisitor,
@@ -43,8 +44,8 @@ export default function VenueScreen() {
         <Ficha page={page.data} />
       ) : page.isError ? (
         <View style={styles.state}>
-          <Text tone="muted">no hemos podido traer este sitio.</Text>
-          <Button variant="ghost" label="reintentar" onPress={() => void page.refetch()} />
+          <Text tone="muted">{t.venueScreen.error}</Text>
+          <Button variant="ghost" label={t.common.retry} onPress={() => void page.refetch()} />
         </View>
       ) : page.isPending ? (
         <Text variant="title" tone="muted" accessibilityRole="none">
@@ -61,7 +62,7 @@ function Locked() {
   return (
     <View style={styles.state}>
       <Icon name="secret" size={24} tone="muted" />
-      <Text tone="muted">este sitio es secreto o no existe.</Text>
+      <Text tone="muted">{t.venueScreen.locked}</Text>
     </View>
   );
 }
@@ -87,7 +88,7 @@ function Ficha({ page }: { page: VenueFicha }) {
       </View>
 
       {vibe === null ? (
-        <Text tone="muted">aún sin notas</Text>
+        <Text tone="muted">{t.search.noNotes}</Text>
       ) : (
         <>
           <Score score={vibe.avgScore} count={vibe.ratingsCount} />
@@ -96,7 +97,7 @@ function Ficha({ page }: { page: VenueFicha }) {
       )}
 
       <Button
-        label="hacer check-in aquí"
+        label={t.venueScreen.checkInHere}
         onPress={() =>
           router.push({ pathname: '/check-in/camera', params: { venueId: venue.id, venueName: venue.name } })
         }
@@ -105,23 +106,23 @@ function Ficha({ page }: { page: VenueFicha }) {
       {followed.length + others.length > 0 ? (
         <>
           <Text variant="stamp" tone="muted" accessibilityRole="header">
-            quién ha ido
+            {t.venueScreen.whoWent}
           </Text>
-          {followed.length > 0 ? <People title="gente que sigues" people={followed} /> : null}
-          {others.length > 0 ? <People title={followed.length > 0 ? 'y más gente' : undefined} people={others} /> : null}
+          {followed.length > 0 ? <People title={t.venueScreen.followed} people={followed} /> : null}
+          {others.length > 0 ? <People title={followed.length > 0 ? t.venueScreen.more : undefined} people={others} /> : null}
         </>
       ) : null}
 
       {lists.length > 0 ? (
         <>
           <Text variant="stamp" tone="muted" accessibilityRole="header">
-            en listas
+            {t.venueScreen.inLists}
           </Text>
           {lists.map((list) => (
             <ListRow
               key={list.id}
               title={list.title}
-              subtitle={`de @${list.owner}`}
+              subtitle={t.lists.by(list.owner)}
               onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
             />
           ))}
@@ -129,17 +130,17 @@ function Ficha({ page }: { page: VenueFicha }) {
       ) : null}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        fotos
+        {t.venueScreen.photos}
       </Text>
       {checkins.length === 0 ? (
-        <Text tone="muted">aún sin fotos. la primera puede ser la tuya.</Text>
+        <Text tone="muted">{t.venueScreen.noPhotos}</Text>
       ) : (
         <View style={styles.grid}>
           {checkins.slice(0, GALLERY).map((shot) => (
             <View key={shot.id} style={styles.cell}>
               <PhotoCard
                 source={{ uri: shot.urls.front }}
-                label={`foto de @${shot.username}`}
+                label={t.venue.photoBy(shot.username)}
                 onPress={() => openProfile(shot.username)}
               />
             </View>
@@ -148,10 +149,10 @@ function Ficha({ page }: { page: VenueFicha }) {
       )}
 
       <Text variant="stamp" tone="muted" accessibilityRole="header">
-        reseñas
+        {t.venueScreen.reviews}
       </Text>
       {reviews.length === 0 ? (
-        <Text tone="muted">aún sin reseñas</Text>
+        <Text tone="muted">{t.venueScreen.noReviews}</Text>
       ) : (
         reviews.map((r) => (
           <View key={r.id} style={styles.review}>
@@ -162,7 +163,7 @@ function Ficha({ page }: { page: VenueFicha }) {
                   {r.score}/10 · @{r.username}
                 </Text>
               </Pressable>
-              {locals.has(r.userId) ? <LocalStamp label="local" /> : null}
+              {locals.has(r.userId) ? <LocalStamp label={t.venueScreen.local} /> : null}
             </View>
           </View>
         ))
@@ -173,10 +174,10 @@ function Ficha({ page }: { page: VenueFicha }) {
 
 // The big average and how many notes it comes from, read as "nota 8,5 de 10, 12 notas".
 function Score({ score, count }: { score: number; count: number }) {
-  const value = score.toString().replace('.', ',');
-  const notes = count === 1 ? '1 nota' : `${count} notas`;
+  const value = score.toString().replace('.', t.common.decimalSeparator);
+  const notes = t.venueScreen.notes(count);
   return (
-    <View style={styles.score} accessible accessibilityLabel={`nota ${value} de 10, ${notes}`}>
+    <View style={styles.score} accessible accessibilityLabel={t.venueScreen.scoreA11y(value, notes)}>
       <Text variant="display">{value}</Text>
       <View>
         <Text tone="muted">/10</Text>
